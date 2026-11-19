@@ -1,0 +1,36 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/format/2025.10",
+  "color": {
+    "surface": {
+      "world": {"$type":"color","$value":"#101827","$description":"Atlas 远景世界背景"},
+      "panel": {"$type":"color","$value":"#162235","$description":"HTML 阅读面板"},
+      "paper": {"$type":"color","$value":"#EEF1E7","$description":"Profile / 文档类内容的纸面"}
+    },
+    "text": {
+      "primary": {"$type":"color","$value":"#EDF0EE","$description":"主要正文"},
+      "muted": {"$type":"color","$value":"#9EABB9","$description":"次要说明"},
+      "annotation": {"$type":"color","$value":"#74889B","$description":"来源与注释"}
+    },
+    "state": {
+      "implemented": {"$type":"color","$value":"#BDE98B","$description":"已实现；与实心锚点配合"},
+      "recorded": {"$type":"color","$value":"#77D5E8","$description":"已记录；与来源线配合"},
+      "hypothesis": {"$type":"color","$value":"#B9A6FF","$description":"当前假设；与虚线或铰链配合"},
+      "toVerify": {"$type":"color","$value":"#FFBF84","$description":"待验收；与空心锚点和开放边配合"},
+      "locked": {"$type":"color","$value":"#6D7888","$description":"尚未开放"}
+    },
+    "route": {
+      "confirmed": {"$type":"color","$value":"#D3E5D1","$description":"已确认路线"},
+      "draft": {"$type":"color","$value":"#8D83A8","$description":"草稿关系"},
+      "open": {"$type":"color","$value":"#FFBF84","$description":"未闭合路线"}
+    }
+  },
+  "shape": {
+    "evidenceAnchor": {"$value":"solid-or-hollow-dot","$description":"证据状态的基础形态"},
+    "decisionHinge": {"$value":"turning-triangle","$description":"判断发生的转向点"},
+    "openEdge": {"$value":"open-cap-line","$description":"下一步或未决问题"}
+  },
+  "type": {
+    "body": {"$type":"fontFamily","$value":"system-ui, 'Microsoft YaHei', sans-serif"},
+    "mono": {"$type":"fontFamily","$value":"ui-monospace, SFMono-Regular, Consolas, monospace"}
+  }
+}

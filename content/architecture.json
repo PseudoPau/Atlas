@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "architecture",
+  "type": "architecture",
+  "title": "Architecture",
+  "status": "locked",
+  "updatedAt": "2026-11-18",
+  "hook": {"question":"建筑项目如何从场地、空间和细部被重新阅读？","summary":"建筑项目的场地、平面、剖面、模型和细部入口。"},
+  "route": [],
+  "claims": [],
+  "relations": [],
+  "next": {"action":"确认第一组可公开建筑素材","dependency":"项目、图纸、模型或照片的公开范围","acceptance":"有一条从 site 到 detail 的可阅读路线"}
+}

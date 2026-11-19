@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "being-graybox",
+  "type": "project",
+  "title": "Being / Graybox",
+  "status": "ongoing",
+  "updatedAt": "2026-11-18",
+  "hook": {"question":"如何改变 AI 协作条件而不让模型替人决定？","summary":"一个改变 AI 协作条件的创作环境。"},
+  "route": [
+    {"id":"q","kind":"question","title":"谁在决定下一步？","text":"","media":[],"sourceRefs":["being-card"],"links":[]},
+    {"id":"m","kind":"move","title":"让材料、范围、条件和候选都能被看见","text":"","media":[],"sourceRefs":["being-card"],"links":[]},
+    {"id":"a","kind":"artifact","title":"候选比较、采用、放弃与恢复","text":"","media":[],"sourceRefs":["being-card"],"links":[]},
+    {"id":"o","kind":"outcome","title":"当前主实现可运行","text":"graybox-mvp 已接真实 Codex，但结构检查不代替实际体验。","media":[],"sourceRefs":["being-card"],"links":[]},
+    {"id":"n","kind":"next","title":"GB1 / GB2","text":"完成一次用户亲自操作与首组场景条件对照。","media":[],"sourceRefs":["being-card"],"links":[]}
+  ],
+  "claims": [
+    {"id":"e1","text":"真实 Codex 接入、输入条件和模型补充假设可以被保存。","status":"recorded","sourceRefs":["being-card"]},
+    {"id":"e2","text":"十场景完整转译和外部用户价值仍未验证。","status":"to-verify","sourceRefs":["being-card"]}
+  ],
+  "relations": [],
+  "next": {"action":"完成 GB1 真实协作和 GB2 首组对照","dependency":"一个具体修改意图与可复查的体验过程","acceptance":"用户能纠正一次模型结果，且采用 / 放弃状态保持一致"}
+}

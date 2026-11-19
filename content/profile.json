@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "profile",
+  "type": "profile",
+  "title": "Profile / CV",
+  "status": "draft",
+  "updatedAt": "2026-11-18",
+  "hook": {
+    "question": "这些作品背后，持续出现的角色和能力是什么？",
+    "summary": "简历、时间线、角色、能力和公开链接。"
+  },
+  "route": [
+    {"id":"position","kind":"context","title":"当前定位","text":"待填写一段简短、可公开的个人定位。","media":[],"sourceRefs":[],"links":[]},
+    {"id":"timeline","kind":"artifact","title":"时间线","text":"按时间记录工作阶段、角色和代表性产出。","media":[],"sourceRefs":[],"links":[]},
+    {"id":"capabilities","kind":"outcome","title":"反复出现的能力","text":"从项目事实中归纳能力，不用空泛标签替代项目证据。","media":[],"sourceRefs":[],"links":[]}
+  ],
+  "claims": [],
+  "relations": [],
+  "next": {"action":"补入已确认的公开履历","dependency":"时间、角色、机构和公开链接核对","acceptance":"可从普通 HTML 页面阅读并打印 / 导出"}
+}

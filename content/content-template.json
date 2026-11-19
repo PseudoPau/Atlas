@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "replace-me",
+  "type": "project",
+  "title": "Replace me",
+  "status": "draft",
+  "updatedAt": "2026-11-18",
+  "hook": {
+    "question": "一句真实的问题或张力",
+    "summary": "一句说明它是什么的短句"
+  },
+  "route": [
+    {
+      "id": "question-1",
+      "kind": "question",
+      "title": "问题",
+      "text": "",
+      "media": [],
+      "sourceRefs": [],
+      "links": []
+    },
+    {
+      "id": "move-1",
+      "kind": "move",
+      "title": "做了什么改变",
+      "text": "",
+      "media": [],
+      "sourceRefs": [],
+      "links": []
+    },
+    {
+      "id": "artifact-1",
+      "kind": "artifact",
+      "title": "可以被查看的对象",
+      "text": "",
+      "media": [],
+      "sourceRefs": [],
+      "links": []
+    }
+  ],
+  "claims": [],
+  "relations": [],
+  "next": {
+    "action": "下一步动作",
+    "dependency": "依赖条件",
+    "acceptance": "完成条件"
+  }
+}

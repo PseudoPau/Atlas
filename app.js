@@ -4,7 +4,7 @@ import { renderProject, bindProjectView, renderInfo } from './project-view.js';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(key){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}},set(key,value){try{sessionStorage.setItem(key,JSON.stringify(value));}catch{}}};
-let projects=[],world=null,ready=false,route='',directoryOpen=false,filter='all',hovered=null,near=null,cleanup=null,originFocus=null,entering=false;
+let projects=[],world=null,ready=false,route='',directoryOpen=false,filter='all',hovered=null,near=null,focusedObject=null,cleanup=null,originFocus=null,entering=false;
 let reduced=store.get('atlas-motion')??matchMedia('(prefers-reduced-motion: reduce)').matches;
 let saved=store.get('atlas-home-v2');
 const keys=new Set();
@@ -13,7 +13,22 @@ function updateInput(){world?.setInput((keys.has('ArrowRight')||keys.has('d')?1:
 function stopInput(){keys.clear();world?.setInput(0,0);}
 function saveHome(){if(world){saved=world.getState();store.set('atlas-home-v2',saved);}}
 function resume(){if(!route&&!directoryOpen){if(saved)world?.restore(saved);else world?.setPaused(false);}}
-function showNear(){const p=hovered||near;if(route||directoryOpen||!p){$('nearCard').hidden=true;return;}$('nearCard').hidden=false;$('nearNumber').textContent=p.number+' / '+p.type;$('nearTitle').textContent=p.title;$('nearSummary').textContent=p.summary;$('nearGo').dataset.id=p.id;for(const [id,label] of labels)label.classList.toggle('active',id===p.id);}
+function showNear(){
+  const object=hovered?null:focusedObject,p=hovered||object||near;
+  const available=!route&&!directoryOpen;
+  document.querySelector('[data-interact]').disabled=!available||!focusedObject;
+  document.querySelector('[data-interact]').setAttribute('aria-label',focusedObject?`${focusedObject.action}：${focusedObject.title}`:'靠近对象后互动');
+  for(const [id,label] of labels)label.classList.toggle('active',available&&id===(object?.projectId||p?.id));
+  if(!available||!p){$('nearCard').hidden=true;return;}
+  $('nearCard').hidden=false;
+  $('nearNumber').textContent=object?({artifact:'展物 / 打开作品',bench:'场地 / 歇一会儿',cube:'CUBE / 玩一下',wall:'场地 / 看看四周',ground:'场地 / 前往'}[object.kind]||'场景互动'):p.number+' / '+p.type;
+  $('nearTitle').textContent=p.title;$('nearSummary').textContent=p.summary;
+  $('nearGo').dataset.id=p.id;$('nearGo').dataset.kind=object?'object':'gate';
+  $('nearGo').textContent=object?`${object.action} →`:'前往这扇门 ↗';
+  $('nearHint').hidden=!object;
+}
+// World owns physical interactions; artifact selections use the same project route as the directory.
+function interactObject(object){if(route||directoryOpen)return;if(object.kind==='artifact'&&object.projectId){openProject(object.projectId);return;}$('status').textContent=object.title+' · '+object.action;}
 function setView(mode){world?.setMode(mode);$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));$('status').textContent=mode==='overview'?'总览 · 点击门前往':'自由探索';document.body.classList.toggle('overview',mode==='overview');}
 function renderDirectory(){const query=$('projectSearch').value.trim().toLowerCase();let count=0;$('projectList').innerHTML=projects.map(p=>{if((filter!=='all'&&p.stage!==filter)||!`${p.title} ${p.summary} ${p.type}`.toLowerCase().includes(query))return '';count++;return `<article class="directory-item"><div class="directory-item-top"><span class="project-number">${esc(p.number)}</span><span class="directory-stage">${esc(p.stageLabel)}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="directory-actions"><button data-go-project="${esc(p.id)}" ${!world?'disabled':''}>前往门口 <span>↗</span></button><button data-open-project="${esc(p.id)}">直接打开 <span>→</span></button></div></article>`;}).join('');$('directoryCount').textContent=String(count).padStart(2,'0');$('emptySearch').hidden=count!==0;}
 function setDirectory(open){if(open===directoryOpen)return;directoryOpen=open;$('directory').hidden=!open;$('directoryShade').hidden=!open;$('directoryToggle').setAttribute('aria-expanded',String(open));if(open){originFocus=document.activeElement;if(!route)saveHome();stopInput();world?.setPaused(true);renderDirectory();$('projectSearch').focus();}else{resume();originFocus?.focus?.({preventScroll:true});}showNear();}
@@ -29,22 +44,24 @@ function renderRoute(){const wasHome=!document.body.classList.contains('reading'
   cleanup=bindProjectView($('projectBody'));$('projectPage').scrollTop=0;$('projectPage').focus({preventScroll:true});showNear();}
 function returnHome(){if(directoryOpen)setDirectory(false);history.pushState(null,'',location.pathname+location.search);route='';document.title='ATLAS — 作品之间';renderRoute();}
 $('directoryToggle').onclick=()=>setDirectory(!directoryOpen);$('closeDirectory').onclick=()=>setDirectory(false);$('directoryShade').onclick=()=>setDirectory(false);$('projectDirectory').onclick=()=>setDirectory(true);
-$('overviewToggle').onclick=()=>setView('overview');$('walkToggle').onclick=()=>setView('walk');$('nearGo').onclick=e=>goTo(e.currentTarget.dataset.id);$('backHome').onclick=returnHome;
+$('overviewToggle').onclick=()=>setView('overview');$('walkToggle').onclick=()=>setView('walk');$('nearGo').onclick=e=>{const button=e.currentTarget;if(button.dataset.kind==='object')world?.activateObject(button.dataset.id);else goTo(button.dataset.id);};$('backHome').onclick=returnHome;
+$('nearCard').onpointerleave=()=>world?.clearObjectHover();
 $('projectSearch').oninput=renderDirectory;
 $('directory').onclick=e=>{const open=e.target.closest('[data-open-project]'),go=e.target.closest('[data-go-project]'),f=e.target.closest('[data-filter]');if(open)openProject(open.dataset.openProject);if(go)goTo(go.dataset.goProject);if(f){filter=f.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===f)));world?.setFilter(filter);renderDirectory();for(const p of projects)labels.get(p.id)?.classList.toggle('dim',filter!=='all'&&p.stage!==filter);}};
 function motionUI(){$('motionToggle').setAttribute('aria-pressed',String(reduced));$('motionToggle').textContent=reduced?'动态已减弱':'减弱动态';}motionUI();$('motionToggle').onclick=()=>{reduced=!reduced;store.set('atlas-motion',reduced);world?.setReducedMotion(reduced);motionUI();};
 $('errorDirectory').onclick=()=>setDirectory(true);$('retry').onclick=()=>location.reload();
 addEventListener('hashchange',renderRoute);addEventListener('popstate',()=>{if(!location.hash)document.title='ATLAS — 作品之间';renderRoute();});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(directoryOpen)setDirectory(false);else if(route)returnHome();else setView('walk');return;}if(route||directoryOpen||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();keys.add(key);updateInput();}if(e.code==='Space'){e.preventDefault();if(!e.repeat)world?.jump();}if(key==='f'&&!e.repeat)world?.flip();});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(directoryOpen)setDirectory(false);else if(route)returnHome();else setView('walk');return;}if(route||directoryOpen||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();keys.add(key);updateInput();}if(e.code==='Space'){e.preventDefault();if(!e.repeat)world?.jump();}if(key==='f'&&!e.repeat)world?.flip();if(key==='e'){e.preventDefault();if(!e.repeat)world?.activateFocused();}});
 addEventListener('keyup',e=>{keys.delete(e.key.length===1?e.key.toLowerCase():e.key);updateInput();});addEventListener('blur',stopInput);document.addEventListener('visibilitychange',()=>{stopInput();if(document.hidden&&!route){saveHome();world?.setPaused(true);}else if(!document.hidden)resume();});addEventListener('pagehide',()=>{if(!route)saveHome();});
 for(const button of document.querySelectorAll('[data-key]')){button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(button.dataset.key);updateInput();};const release=()=>{keys.delete(button.dataset.key);updateInput();};button.onpointerup=release;button.onpointercancel=release;button.onlostpointercapture=release;}
 document.querySelector('[data-jump]').onclick=()=>world?.jump();document.querySelector('[data-flip]').onclick=()=>world?.flip();
+document.querySelector('[data-interact]').onclick=()=>{if(!route&&!directoryOpen)world?.activateFocused();};
 // Keep keyboard focus inside the open directory, while preserving ordinary page navigation.
 $('directory').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const items=[...$('directory').querySelectorAll('button:not([disabled]),input,a[href]')].filter(n=>n.offsetParent!==null);const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}});
-window.atlasDebug={getState:()=>({ready,route,directoryOpen,projectCount:projects.length}),world:()=>world?.getState(),goTo,openProject,returnHome,getWorld:()=>world};
+window.atlasDebug={getState:()=>({ready,route,directoryOpen,projectCount:projects.length,focusedObject:focusedObject?.id||null}),world:()=>world?.getState(),goTo,openProject,returnHome,getWorld:()=>world};
 try{const response=await fetch('./content/projects.json');if(!response.ok)throw Error('项目目录加载失败');const data=await response.json();projects=data.projects.filter(p=>p.visibility==='published');$('projectCount').textContent=String(projects.length).padStart(2,'0');
   for(const p of projects){const label=document.createElement('button');label.className='gate-label';label.innerHTML=`<span>${esc(p.number)}</span><b>${esc(p.title)}</b>`;label.setAttribute('aria-label',`前往 ${p.title}`);label.onclick=()=>goTo(p.id);label.onfocus=()=>{hovered=p;showNear();};label.onblur=()=>{hovered=null;showNear();};label.onpointerenter=()=>{hovered=p;showNear();};label.onpointerleave=()=>{hovered=null;showNear();};$('gateLabels').append(label);labels.set(p.id,label);}
-  try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onEnter:id=>openProject(id,{fromGate:true}),onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');},onFrame:({labels:positions})=>{for(const p of positions){const label=labels.get(p.id);if(!label)continue;label.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`;label.hidden=!p.visible||p.y<130||p.y>innerHeight-75;}}});if(saved)world.restore(saved);}
+  try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,isInteractionOverlay:element=>$('nearCard').contains(element),onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onObjectFocus:object=>{focusedObject=object;showNear();},onInteract:interactObject,onEnter:id=>openProject(id,{fromGate:true}),onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');$('status').textContent=mode==='overview'?'总览 · 点击对象互动':'自由探索';},onFrame:({labels:positions})=>{for(const p of positions){const label=labels.get(p.id);if(!label)continue;label.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`;label.hidden=!p.visible||p.y<130||p.y>innerHeight-75;}}});if(saved)world.restore(saved);}
   catch(error){$('sceneError').hidden=false;$('errorText').textContent='你仍可以从目录直接阅读项目。'+error.message;$('gateLabels').hidden=true;}
   renderDirectory();ready=true;$('loading').hidden=true;renderRoute();
 }catch(error){$('loading').hidden=true;$('sceneError').hidden=false;$('errorText').textContent=error.message;}

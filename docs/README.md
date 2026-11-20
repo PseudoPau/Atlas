@@ -5,6 +5,7 @@
 1. [HANDOFF](../HANDOFF.md)：当前目标、验证、Git 状态和下一步。
 2. [README](../README.md)：启动预览、操作和实现入口。
 3. [AGENTS](../AGENTS.md)：长期约束。
+4. [TODO](TODO.md)：后续素材与内容接入，含 E 盘作品集计划。
 
 打包以仓库根目录为单位，保留代码、`content/`、`assets/`、`vendor/`、`graybox/`、`tests/` 与文档。`test-output/` 是可选测试证据；本地服务进程和浏览器会话不随文件迁移。
 

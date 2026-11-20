@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 2,
+  "updatedAt": "2026-11-20",
+  "note": "visibility describes Atlas listing, not product release. Eight entries are the current preview selection, not a total project limit.",
+  "projects": [
+    {
+      "id": "createjunior",
+      "title": "CreateJunior",
+      "subtitle": "保留喜欢的，改变不合适的。",
+      "summary": "从一把喜欢的餐椅，到适合自己的版本与加工资料。",
+      "stage": "current",
+      "stageLabel": "持续制作",
+      "type": "创作工具",
+      "visual": "chair",
+      "number": "01",
+      "description": "围绕原椅建立基线，把局部调整、部件与制作资料留在同一个版本里。",
+      "sections": [
+        {
+          "title": "只改需要改变的地方",
+          "text": "先保留原椅的特征，再提出有依据的尺寸调整。身体数据与建议绑定；缺少依据时保留原样，而不是套用一组比例公式。"
+        },
+        {
+          "title": "让改动可以被追溯",
+          "text": "工作台已有标注编辑、预览提交、撤销重做与版本加工包。成品图、拆解图、模型、图纸和采购资料保持版本关联。"
+        },
+        {
+          "title": "目前的边界",
+          "text": "网页提交会话任务后，仍需当前聊天领取处理。六板案例有确定性联动，其他构造由 Agent 返回关联修改。任意参考准确复原和实物制作尚待验证。"
+        }
+      ],
+      "facts": [
+        "原版基线与保型规则",
+        "模型标注编辑与撤销重做",
+        "同版本加工包"
+      ],
+      "links": [],
+      "artifactNote": "下图是 Atlas 的交互示意，用来体验成品与拆解的观看方式；不是实际加工模型。",
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
+    },
+    {
+      "id": "spatial-canvas",
+      "title": "Spatial Canvas",
+      "subtitle": "关掉网页，留下来路。",
+      "summary": "把网页跳转记成路径，中断之后沿原路继续。",
+      "stage": "current",
+      "stageLabel": "0.11.0 预览版",
+      "type": "浏览器工具",
+      "visual": "route",
+      "number": "02",
+      "description": "为查资料时不断分叉的探索保留上下文。页面、笔记和路径一起留在本地工作区。",
+      "sections": [
+        {
+          "title": "从中断处继续",
+          "text": "一次探索不只是收藏的网址。它还包括从哪里来、为什么分叉，以及哪些部分已经有了自己的笔记。关闭页面后，这些关系仍能找回。"
+        },
+        {
+          "title": "记录由自己决定",
+          "text": "首次使用先同意记录；随时可以暂停或排除网站。整理预览、保护与撤销帮助清理路径，不把访问自动等同于认可。"
+        },
+        {
+          "title": "可以开始试用",
+          "text": "当前支持 Edge 和 Chrome 预览安装。正式整理采用本地规则，尚未接远程模型；长期真实使用与商店更新仍待验证。"
+        }
+      ],
+      "facts": [
+        "问题、分支与笔记",
+        "暂停记录与网站排除",
+        "清理预览、保护与撤销"
+      ],
+      "links": [
+        {
+          "label": "安装预览版",
+          "url": "https://github.com/PseudoPau/spatial-canvas-releases/releases"
+        }
+      ],
+      "artifactNote": "真实扩展界面，使用原项目标注的演示数据。",
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
+    },
+    {
+      "id": "graybox",
+      "title": "Graybox",
+      "subtitle": "观看、替身、表征与造世界。",
+      "summary": "一个持续发展的作者世界：文章、原物与可进入的空间。",
+      "stage": "current",
+      "stageLabel": "作品持续发展中",
+      "type": "作者作品",
+      "visual": "frame",
+      "number": "03",
+      "destination": "/graybox/exhibition/index.html",
+      "description": "八篇完整论述与空间体验共同展开。直接进入 Graybox 自己的入口。",
+      "sections": [
+        {
+          "title": "进入作品",
+          "text": "从四个问题、引导主线、八篇文章或资料库进入。展厅提供观看与介入，文章保留连续阅读的完整表达。"
+        },
+        {
+          "title": "制作室在作品背后",
+          "text": "创作工作台维护材料、局部生成、候选与版本；它是制作工具，不是与文集、展厅平级的另一个作品。"
+        }
+      ],
+      "facts": [
+        "八篇完整阅读",
+        "展厅与四问题入口",
+        "原物和来源档案"
+      ],
+      "links": [],
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
+    },
+    {
+      "id": "aicad",
+      "title": "aicad",
+      "subtitle": "把不确定的现场，变成可复核的几何。",
+      "summary": "从照片与确认尺寸，建立可校正的货架方案。",
+      "stage": "current",
+      "stageLabel": "重新评估 / 研究",
+      "type": "参数化工具",
+      "visual": "shelf",
+      "number": "04",
+      "description": "围绕工业仓储货架，探索现场资料、人工确认、参数构造与 CAD 交接之间的关系。",
+      "sections": [
+        {
+          "title": "先确认，再生成",
+          "text": "照片里的信息不完整。参数确认把不确定性留在可检查的位置，让后续几何可以校正和复核。"
+        },
+        {
+          "title": "目前做到哪里",
+          "text": "已有离线夹具校验、几何契约、参数编辑与缺依赖反馈。流程方案包含资料输入、参数确认、构造预览、结果检查和交付。"
+        },
+        {
+          "title": "下一道验证",
+          "text": "真实网格与 STEP 输出仍待 CadQuery 环境验收。视觉识别尚未接入网页闭环，连接构造与目标用户价值也需验证。"
+        }
+      ],
+      "facts": [
+        "参数确认",
+        "统一几何契约",
+        "可追溯的交接"
+      ],
+      "links": [],
+      "artifactNote": "参数货架的构成示意，不是已经验收的 CAD 输出。",
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
+    },
+    {
+      "id": "r2r",
+      "title": "R2R",
+      "subtitle": "从研究输入，到可回看的材料。",
+      "summary": "论文检索、分析筛选与研究记录的自动化探索。",
+      "stage": "past",
+      "stageLabel": "轻量维护",
+      "type": "研究自动化",
+      "visual": "papers",
+      "number": "05",
+      "description": "把检索、筛选和记录串成一条研究输入流程。",
+      "sections": [
+        {
+          "title": "研究输入的组织",
+          "text": "当前代码包括 arXiv 检索、模型分析筛选、Notion 写入逻辑与定时工作流。"
+        },
+        {
+          "title": "需要继续核对",
+          "text": "定时服务是否正在稳定运行仍需验证。下一步是论文 ID 去重、可追溯的评分依据与一份真实结果样例。"
+        }
+      ],
+      "facts": [
+        "论文检索",
+        "分析与筛选",
+        "研究记录"
+      ],
+      "links": [],
+      "artifactNote": "流程结构示意；不代表定时服务已经完成运行验收。",
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
+    },
+    {
+      "id": "logigraph",
+      "title": "LogiGraph",
+      "subtitle": "一条关系，应该能回到原文。",
+      "summary": "关于材料、论证和支持／反驳关系的信息组织探索。",
+      "stage": "past",
+      "stageLabel": "概念 / 暂缓",
+      "type": "知识研究",
+      "visual": "nodes",
+      "number": "06",
+      "description": "探索让论证结构可查看、关系有出处的工作方式。",
+      "sections": [
+        {
+          "title": "从关系回到依据",
+          "text": "知识模型试图让支持、反驳与引用关系连回具体材料。先用少量原文检验任务，再判断是否需要独立平台。"
+        },
+        {
+          "title": "目前的形态",
+          "text": "已有产品说明、工程骨架与数据模型；前端欢迎页和后端状态接口存在，AI、画布与扩展尚未形成完整链路。"
+        }
+      ],
+      "facts": [
+        "材料与主张",
+        "关系与出处",
+        "待验证的工作方式"
+      ],
+      "links": [],
+      "artifactNote": "论证关系的概念示意，不是已运行的产品界面。",
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
+    },
+    {
+      "id": "sitescout",
+      "title": "SiteScout",
+      "subtitle": "把开店的假设，放到同一张桌面。",
+      "summary": "关于选址、预算与经营条件的决策工具设想。",
+      "stage": "past",
+      "stageLabel": "方案 / 孵化",
+      "type": "产品探索",
+      "visual": "site",
+      "number": "07",
+      "description": "将开店决策拆成可以讨论、修改和检查的条件。",
+      "sections": [
+        {
+          "title": "让假设可以被修改",
+          "text": "产品方案围绕真实开店决策，区分人流、进店与成交等条件，思考预算变化如何影响经营判断。"
+        },
+        {
+          "title": "目前的阶段",
+          "text": "已有产品背景与技术方案，应用仍处于默认页面。下一步候选是预算与现金变化的单页情景计算器，需要真实任务与数据检验。"
+        }
+      ],
+      "facts": [
+        "预算假设",
+        "选址条件",
+        "情景比较"
+      ],
+      "links": [],
+      "artifactNote": "场地和条件的空间示意，不是实际选址报告。",
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
+    },
+    {
+      "id": "minist",
+      "title": "miniST",
+      "subtitle": "让不同视角，落到同一个问题。",
+      "summary": "角色提示词与摘要模板的协作方法整理。",
+      "stage": "past",
+      "stageLabel": "方法材料",
+      "type": "工作方法",
+      "visual": "blocks",
+      "number": "08",
+      "description": "保留不同角色观察同一任务的角度，研究哪些建议真正改变了判断。",
+      "sections": [
+        {
+          "title": "方法的起点",
+          "text": "目前包含六份角色提示词和摘要模板，没有执行器或协作运行记录。"
+        },
+        {
+          "title": "从真实任务验证",
+          "text": "在具体工作里记录采用和否决了什么建议，再提炼有效模板。材料先服务正在做的项目，不急于独立产品化。"
+        }
+      ],
+      "facts": [
+        "角色提示词",
+        "摘要模板",
+        "待记录的实际使用"
+      ],
+      "links": [],
+      "artifactNote": "角色视角的构成示意，不代表自动协作系统已经实现。",
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
+    }
+  ]
+}

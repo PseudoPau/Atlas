@@ -1,12 +1,30 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ATLAS — 内容世界</title><link rel="stylesheet" href="styles.css"></head>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f0e8"><title>ATLAS — 作品之间</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23c98058' d='M32 3 58 18v29L32 62 6 47V18z'/%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css"></head>
 <body>
-<canvas id="world" aria-label="三维场景：使用方向键或 WASD 驾驶立方体，靠近不同内容入口。也可使用下方按钮进入。"></canvas>
-<header><a href="./index.html" class="brand">ATLAS<span> / A WORLD OF QUESTIONS</span></a><div class="header-right"><span class="prototype">交互实验 03</span><button id="motionToggle" aria-pressed="false">减弱动态</button></div></header>
-<section class="intro" id="intro"><div class="eyebrow">你带着作品，走进内容。</div><h1>一个 Cube。<br>五扇内容之门。</h1><p>三个作品、一个片段入口，<br>还有一扇尚未开放的门。</p></section>
-<div id="gateLabels" class="gate-labels"></div><div class="cube-label" id="cubeLabel">YOU / 你的作品集</div><div class="world-caption">拖动空白处可改变朝向 · 点击门可自动前往</div>
-<aside id="experience" hidden aria-label="展开的内容"><div class="panel-top"><span id="panelIndex"></span><button id="close" aria-label="收起立方体，回到场景">收起 ↗ <kbd>Esc</kbd></button></div><h2 id="question"></h2><p id="questionDescription" class="description"></p><div class="content-tabs" role="group" aria-label="选择展开面"><button data-tab="map" class="active">图与空间</button><button data-tab="evidence">作品切片</button><button data-tab="qa">问与答</button></div><div id="panelBody"></div><div class="panel-note">内容是问题的示意展开，可继续替换成你的图、空间与材料。</div></aside>
-<nav class="quick-entry" aria-label="内容入口"><span class="nav-label">CHOOSE A DOOR</span><div id="gateButtons"></div></nav>
-<footer><div class="controls"><span class="keygroup"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>或 WASD 移动</span><span class="divider"></span><span>碰到门 · 展开</span></div><div class="world-status"><i></i><span id="status" role="status" aria-live="polite">自由探索</span><span id="visited">00 / 03</span></div></footer>
-<div class="touch-pad" aria-label="触屏方向控制"><button data-key="ArrowUp" aria-label="向前">↑</button><div><button data-key="ArrowLeft" aria-label="向左">←</button><button data-key="ArrowDown" aria-label="向后">↓</button><button data-key="ArrowRight" aria-label="向右">→</button></div></div>
-<noscript><div class="no-script">请启用 JavaScript 进入互动场景。</div></noscript><script src="app.js"></script></body></html>
+<a class="skip-link" href="#directoryToggle">跳到项目目录</a>
+<main id="home">
+  <canvas id="world" aria-label="轴测展场。使用方向键或 WASD 移动，空格跳跃，F 翻转；碰门进入项目。也可使用全部项目目录。" tabindex="0"></canvas>
+  <div class="scene-labels" id="gateLabels"></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Atlas 首页">ATLAS<span>作品之间</span></a>
+    <nav class="main-nav" aria-label="网站导航">
+      <button id="directoryToggle" aria-expanded="false" aria-controls="directory">全部项目 <span id="projectCount">—</span></button>
+      <a href="#spark">Spark</a><a href="#about">About</a><a href="#cv">CV</a>
+    </nav>
+  </header>
+  <div class="scene-toolbar"><div class="view-controls" aria-label="场景视图"><button id="walkToggle" aria-pressed="true">漫游</button><button id="overviewToggle" aria-pressed="false">总览 <span>↗</span></button></div><button id="motionToggle" aria-pressed="false" title="减弱镜头和身体动态">减弱动态</button></div>
+  <section class="scene-caption" aria-label="浏览说明"><p class="eyebrow">A FIELD OF WORK</p><h1>在作品之间，<br>走走。</h1><p class="caption-note">每扇门，通向一个正在形成的世界。</p></section>
+  <aside id="nearCard" class="near-card" hidden><span id="nearNumber" class="eyebrow"></span><h2 id="nearTitle"></h2><p id="nearSummary"></p><button id="nearGo">前往这扇门 <span>↗</span></button></aside>
+  <div id="loading" class="loading"><span class="loading-cube"></span><p>正在打开场地</p></div>
+  <div id="sceneError" class="scene-error" hidden><h2>场景暂时无法显示</h2><p id="errorText"></p><button id="errorDirectory">打开项目目录 ↗</button><button id="retry">重新加载</button></div>
+  <footer class="scene-footer"><div class="desktop-controls"><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> / WASD</span><span><kbd>Space</kbd> 跳跃</span><span><kbd>F</kbd> 翻转</span><span>碰门 · 进入</span></div><span class="position-status"><i></i><span id="status" role="status" aria-live="polite">自由探索</span></span></footer>
+  <div class="touch-controls" aria-label="触屏控制"><div class="touch-direction"><button data-key="ArrowUp" aria-label="向前">↑</button><div><button data-key="ArrowLeft" aria-label="向左">←</button><button data-key="ArrowDown" aria-label="向后">↓</button><button data-key="ArrowRight" aria-label="向右">→</button></div></div><div class="touch-actions"><button data-jump aria-label="跳跃">跳</button><button data-flip aria-label="翻转">翻</button></div></div>
+</main>
+<div id="directoryShade" class="directory-shade" hidden></div>
+<aside id="directory" class="directory" hidden aria-label="全部项目"><div class="directory-heading"><div><span class="eyebrow">INDEX OF WORK</span><h2>全部项目 <small id="directoryCount"></small></h2></div><button id="closeDirectory" aria-label="关闭目录">×</button></div><label class="search-label"><span>⌕</span><input id="projectSearch" placeholder="找一个项目…" aria-label="搜索项目"></label><div class="filters" role="group" aria-label="按项目阶段筛选"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="current" aria-pressed="false">正在做</button><button data-filter="past" aria-pressed="false">此前探索</button></div><div id="projectList" class="project-list"></div><p id="emptySearch" hidden>没有符合的项目。试试其他名字。</p><p class="directory-note">沿着场地继续走，也可以直接打开。</p></aside>
+<main id="projectPage" hidden tabindex="-1"><nav class="project-bar"><button id="backHome">← 回到 Atlas</button><a class="brand" href="#">ATLAS</a><button id="projectDirectory">项目目录 ↗</button></nav><div id="projectBody"></div></main>
+<div id="transitionVeil" aria-hidden="true"></div>
+<noscript><div class="scene-error"><h2>Atlas 需要 JavaScript 来展示空间。</h2><p>可先阅读 <a href="README.md">项目说明</a>。</p></div></noscript>
+<script type="module" src="app.js"></script>
+</body></html>

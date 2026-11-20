@@ -9,3 +9,7 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+test-output/
+.preview-server.log
+.preview-server.err

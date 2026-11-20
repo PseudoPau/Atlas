@@ -1,9 +1,9 @@
-# 历史内容草案
+# 项目数据与历史样例
 
-本目录是 2026-11-18 的静态内容与入口样例，app.js 尚未读取，并另外内嵌了一份旧文案。最新事实见 [PROJECTS](../docs/PROJECTS.md)，当前方案见 [提纲](../OUTLINE.md)。
+`projects.json` 是当前运行数据，首页、目录与项目阅读页共同使用。修改项目名称、摘要、阶段、图示类型和正文时，优先修改这份文件。新增或隐藏项目的方法见 [接入约定](../docs/INTEGRATION.md)。
 
-11/20 核对后，三个项目均需迁移：CreateJunior 已有会话任务和版本加工包；Spatial Canvas 为 0.11.0；Graybox 已有问题入口与展厅，制作室属于作品内部。Spark 收录独立写作，可以是完整文章；Graybox 正文通过引用关联。
+其他 JSON 和子目录是 2026-11-18 的历史内容草案，当前运行版本未读取。旧 `open/locked/archived` 状态、Spark/Profile 与 Architecture/Practice 等划分，不代表当前展示结构。
 
-入口需拆分 ongoing/past 阶段与 published/draft/hidden 展示状态，并登记目标页面。当前 Spark/Profile 的 open 与正文 draft 不一致；Architecture/Practice/Profile 需按项目与 About 的归属重新组织。旧 archived 不能直接解释为过去项目不展示。
+项目事实依据见 [PROJECTS](../docs/PROJECTS.md)。Graybox 正文由原项目维护，Atlas 通过本地展览快照接入；Spark 收录独立写作，不复制 Graybox 正文。
 
-实现时先统一入口数据源，再迁移正文与素材。不要将本目录直接作为最新发布数据；仅导入选定展示资产，不复制运行目录与私人素材。接入方式见 [INTEGRATION](../docs/INTEGRATION.md)。
+只导入选定展示资产，不复制运行数据或私人素材。`visibility: published` 表示在 Atlas 展示，不代表项目产品已经正式发布。

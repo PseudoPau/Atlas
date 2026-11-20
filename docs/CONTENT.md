@@ -14,4 +14,4 @@ Graybox 八篇及其项目过程材料留在 Graybox。Spark 收录独立笔记�
 
 作者判断、实现、演示与验证分别表达。图片/模型标明来源、版本和个人贡献；演示数据明确标注。建筑作品与 About 共用素材，前者讲作品，后者讲经历与选择。
 
-来源文件与展示资产分别维护，只导入选定公开材料。事实以 [PROJECTS.md](PROJECTS.md) 及其原生来源为准；旧 content JSON 尚需迁移。
+来源文件与展示资产分别维护，只导入选定公开材料。事实以 [PROJECTS.md](PROJECTS.md) 及其原生来源为准；当前入口和 Atlas 项目正文位于 `content/projects.json`，其他旧 JSON 是未接入的历史样例，不能混作当前数据。

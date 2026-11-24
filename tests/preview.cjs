@@ -171,12 +171,11 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     try {
       await pitPage.goto(BASE);
       await pitPage.waitForFunction(()=>window.atlasDebug?.getState().ready===true);
-      await pitPage.evaluate(()=>window.atlasDebug.getWorld().restore({cube:{x:5.9,z:9.6},mode:'walk'}));
-      await pitPage.keyboard.down('ArrowUp');
+      // Stand at the rim without touching the keys: the pool takes the visitor after 0.4s.
+      await pitPage.evaluate(()=>window.atlasDebug.getWorld().restore({cube:{x:5.8,z:10.75},mode:'walk'}));
       await pitPage.waitForURL('**/graybox/exhibition/index.html*',{timeout:12000});
-      await pitPage.keyboard.up('ArrowUp');
       await pitPage.waitForFunction(()=>!!window.__grayboxExhibition);
-      checks.push('Walking into the hole opens the Graybox exhibition');
+      checks.push('Standing at the rim of the pool opens Graybox after a hesitation');
     } finally { await pitPage.close(); }
 
     await page.goto(BASE); await ready();

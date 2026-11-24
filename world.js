@@ -217,27 +217,24 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const life=createCubeLife({THREE,scene,reducedMotion});
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
-  // A hole the size of the visitor. It is not a gate: you fall in, and Graybox opens.
-  const PIT={x:5.9,z:8.4,size:1.18};
+  // A dark pool at the edge of the territory. Stand at its rim and it takes you.
+  const PIT={x:5.8,z:8.7,r:1.72};
   const pit=new THREE.Group();scene.add(pit);
-  const pitVoid=new THREE.Mesh(new THREE.PlaneGeometry(PIT.size,PIT.size),new THREE.MeshBasicMaterial({color:0x242723}));
-  pitVoid.rotation.x=-Math.PI/2;pitVoid.position.set(PIT.x,.016,PIT.z);pit.add(pitVoid);
-  const pitDeep=new THREE.Mesh(new THREE.PlaneGeometry(PIT.size*.62,PIT.size*.62),new THREE.MeshBasicMaterial({color:0x171a16}));
-  pitDeep.rotation.x=-Math.PI/2;pitDeep.position.set(PIT.x,.0175,PIT.z);pit.add(pitDeep);
-  const rimMat=new THREE.MeshStandardMaterial({color:0xd9d6c8,roughness:1});
-  const rimT=.07,rimH=.06,half=PIT.size/2;
-  box(pit,PIT.size+rimT*2,rimH,rimT,PIT.x,rimH/2,PIT.z-half-rimT/2,rimMat);
-  box(pit,PIT.size+rimT*2,rimH,rimT,PIT.x,rimH/2,PIT.z+half+rimT/2,rimMat);
-  box(pit,rimT,rimH,PIT.size,PIT.x-half-rimT/2,rimH/2,PIT.z,rimMat);
-  box(pit,rimT,rimH,PIT.size,PIT.x+half+rimT/2,rimH/2,PIT.z,rimMat);
-  register(pit,{id:'pit',kind:'pit',title:'一个洞',summary:'和自己一样大。掉进去，进入 Graybox。',action:'掉下去'});
+  const pitWater=new THREE.Mesh(new THREE.CircleGeometry(PIT.r,56),new THREE.MeshStandardMaterial({color:0x1d211d,roughness:.34,metalness:.12}));
+  pitWater.rotation.x=-Math.PI/2;pitWater.position.set(PIT.x,.016,PIT.z);pit.add(pitWater);
+  const pitDeep=new THREE.Mesh(new THREE.CircleGeometry(PIT.r*.58,40),new THREE.MeshBasicMaterial({color:0x121511}));
+  pitDeep.rotation.x=-Math.PI/2;pitDeep.position.set(PIT.x,.018,PIT.z);pit.add(pitDeep);
+  const rimMat=new THREE.MeshStandardMaterial({color:0xd7d3c4,roughness:1});
+  const pitRim=new THREE.Mesh(new THREE.RingGeometry(PIT.r,PIT.r+.18,56),rimMat);
+  pitRim.rotation.x=-Math.PI/2;pitRim.position.set(PIT.x,.02,PIT.z);pit.add(pitRim);
+  register(pit,{id:'pit',kind:'pit',title:'一潭黑水',summary:'站在边上停一下，会掉进去。下面通向 Graybox。',action:'掉下去'});
 
   const cube={x:0,z:centerZ-radius+7.3,vx:0,vz:0};
   let mode='walk',paused=false,disposed=false,inputX=0,inputZ=0,targetId=null,targetPoint=null,resting=false,travelPhase=0,cooldown=1.2,nearId=null,hoverId=null,filter='all';
   let hoveredObject=null,focusedObject=null,focusKey='',lastObjectAction=null,pendingRest=false;
   let jumpY=0,jumpV=0,flipAngle=0,flipRemaining=0,frameId=0,last=0,width=1,height=1,yaw=0;
   let hasMoved=false,jumpCount=0,flipCount=0;
-  let transition=null,transitionId=null,transitionTime=0,unfold=0,transitionYaw=0,pitSink=0;
+  let transition=null,transitionId=null,transitionTime=0,unfold=0,transitionYaw=0,pitSink=0,pitDwell=0;
   const targetCamera=new THREE.Vector3(cube.x,0,cube.z-3.1), look=new THREE.Vector3().copy(targetCamera);
   let currentSpan=13.3,zoom=1;
   const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
@@ -250,7 +247,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   window.addEventListener('resize',resize);resize();
   function setMode(next){if(next!=='overview'&&next!=='walk')return;mode=next;onModeChange(mode);}
   function clearMotion(){cube.vx=0;cube.vz=0;inputX=0;inputZ=0;targetId=null;targetPoint=null;pendingRest=false;}
-  function resetTransition(){transition=null;transitionId=null;transitionTime=0;unfold=0;pitSink=0;body.scale.set(1,1,1);body.rotation.y=0;poseBody(0);}
+  function resetTransition(){transition=null;transitionId=null;transitionTime=0;unfold=0;pitSink=0;pitDwell=0;body.scale.set(1,1,1);body.rotation.y=0;poseBody(0);}
   function setPaused(value){paused=!!value;clearMotion();hoveredObject=null;focusKey='';onObjectFocus(null);if(paused&&transition&&transition!=='entered')resetTransition();if(!paused){resetTransition();cooldown=1.1;const g=nearestGate();if(g&&Math.hypot(cube.x-g.x,cube.z-g.z)<2){cube.x=g.x+g.normal.x*2.25;cube.z=g.z+g.normal.z*2.25;}}}
   function nearestGate(){let closest=null,best=Infinity;for(const g of gates){const d=Math.hypot(cube.x-g.x,cube.z-g.z);if(d<best){best=d;closest=g;}}return closest;}
   function wake(){pendingRest=false;if(resting){resting=false;jumpY=Math.max(jumpY,.67);jumpV=0;life.emit('wake',{x:cube.x,z:cube.z});}}
@@ -269,7 +266,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     focusedObject=descriptor;const key=(descriptor?.id||'')+':'+resting;
     if(key!==focusKey){focusKey=key;onObjectFocus(descriptor?.kind==='bench'&&resting?{...descriptor,title:'歇一会儿',summary:'移动、跳跃或翻转，即可继续探索。',action:'起身'}:descriptor);}
   }
-  function enterPit(){if(paused||transition||resting)return;paused=true;clearMotion();jumpY=jumpV=flipRemaining=flipAngle=0;transition='pit';transitionId='graybox';transitionTime=0;body.scale.set(1,1,1);}
+  function enterPit(){if(paused||transition||resting)return;pitDwell=0;paused=true;clearMotion();jumpY=jumpV=flipRemaining=flipAngle=0;transition='pit';transitionId='graybox';transitionTime=0;body.scale.set(1,1,1);}
   function activateObject(id){if(paused||transition)return;const entry=interactables.get(id);if(!entry)return;const object=entry.descriptor;lastObjectAction=id;
     if(object.kind==='artifact'){clearMotion();onInteract(object);}
     else if(object.kind==='bench'){if(resting)wake();else{goToPoint(bench.position.x,bench.position.z);pendingRest=true;}onInteract(object);}
@@ -305,12 +302,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       if(jumpY>0||jumpV>0){jumpV-=12.5*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(!jumpY)jumpV=0;}
       if(flipRemaining>0){const change=Math.min(flipRemaining,dt*7);flipAngle+=change;flipRemaining-=change;if(flipRemaining===0)flipAngle=0;}
     }
-    if(!paused&&!transition&&Math.hypot(cube.x-PIT.x,cube.z-PIT.z)<.78)enterPit();
+    if(!paused&&!transition){
+      const pitDist=Math.hypot(cube.x-PIT.x,cube.z-PIT.z);
+      if(pitDist<PIT.r-.3)enterPit();
+      else if(pitDist<PIT.r+.55&&Math.hypot(cube.vx,cube.vz)<.9){pitDwell+=dt;if(pitDwell>.4)enterPit();}
+      else pitDwell=0;
+    }
     if(transition==='pit'){
       transitionTime+=dt;
       const fall=Math.min(1,transitionTime/.7);
       pitSink=-fall*fall*2.4;
-      if(fall>=1){transition='entered';cube.x=PIT.x;cube.z=PIT.z+1.55;onEnter('graybox');}
+      if(fall>=1){transition='entered';cube.x=PIT.x;cube.z=PIT.z+PIT.r+1.1;onEnter('graybox');}
     } else if(transition==='impact'||transition==='unfold'){
       transitionTime+=dt;
       const duration=reducedMotion?0:.45;
@@ -335,7 +337,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     body.position.set(cube.x,.43+jumpY+(resting?.67:0)+expression.offsetY+pitSink,cube.z);contact.position.set(cube.x,.014,cube.z);contact.material.opacity=resting?0:.11/(1+lift*1.7);contact.scale.setScalar(1-lift*.24);
     const lean=Math.min(.05,speedNow*.012);
     body.rotation.y=transition?transitionYaw:yaw+expression.rotationY;
-    body.rotation.z=transition?0:expression.rotationZ;
+    body.rotation.z=transition?0:expression.rotationZ+(pitDwell>0?Math.min(.1,pitDwell*.22)*(cube.x>PIT.x?-1:1):0);
     body.rotation.x=transition?0:(reducedMotion?0:lean)+flipAngle+expression.rotationX;
     if(!transition)body.scale.set(expression.scaleX,expression.scaleY,expression.scaleZ);
     if(mode==='overview'){targetCamera.set(0,0,centerZ-radius*.58);}else{targetCamera.set(cube.x*.88,0,cube.z-3.2);}

@@ -6,7 +6,7 @@
 
 版本 v11.24.8。首页只保留四扇门、地面、Cube 和一圈虚线领地；连续弧墙、长椅、展物已删除。四扇门按项目媒介分别建造：木构（CreateJunior）、钢框 + 亚克力（Spatial Canvas）、镀锌货架（aicad）、砖基座 + 漆钢（SiteScout）。
 
-已发布四个项目：CreateJunior、Spatial Canvas、aicad、SiteScout。R2R、LogiGraph、miniST 从首页与目录下架，数据保留在 `content/projects.json`（`visibility: hidden`，可恢复）。Graybox 也不占门，但保留入口：场地右下角有一个和 Cube 一样大的洞，走进去掉入 Graybox 展览，返回时回到掉落前的位置。
+已发布四个项目：CreateJunior、Spatial Canvas、aicad、SiteScout。R2R、LogiGraph、miniST 从首页与目录下架，数据保留在 `content/projects.json`（`visibility: hidden`，可恢复）。Graybox 也不占门，但保留入口：场地右下方有一潭黑水（直径约 3.4 米），站在岸边停 0.4 秒会掉入 Graybox 展览，返回时回到岸边。
 
 建筑空间设计板块待接入：素材在另一台机器上，等打包传入；素材未到前不编造内容。
 

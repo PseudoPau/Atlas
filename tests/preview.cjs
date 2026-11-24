@@ -164,6 +164,21 @@ fs.mkdirSync(OUTPUT, {recursive:true});
       throw error;
     } finally { await grayPage.close(); }
 
+    // The hole is the second way in: walk into it and Graybox opens.
+    const pitPage=await context.newPage();
+    pitPage.setDefaultTimeout(20000);
+    pitPage.on('pageerror',e=>errors.push('Pit journey: '+e.message));
+    try {
+      await pitPage.goto(BASE);
+      await pitPage.waitForFunction(()=>window.atlasDebug?.getState().ready===true);
+      await pitPage.evaluate(()=>window.atlasDebug.getWorld().restore({cube:{x:5.9,z:9.6},mode:'walk'}));
+      await pitPage.keyboard.down('ArrowUp');
+      await pitPage.waitForURL('**/graybox/exhibition/index.html*',{timeout:12000});
+      await pitPage.keyboard.up('ArrowUp');
+      await pitPage.waitForFunction(()=>!!window.__grayboxExhibition);
+      checks.push('Walking into the hole opens the Graybox exhibition');
+    } finally { await pitPage.close(); }
+
     await page.goto(BASE); await ready();
     await page.setViewportSize({width:390,height:844});
     await page.waitForTimeout(450);

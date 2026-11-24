@@ -1,44 +1,44 @@
 # Atlas 接续说明
 
-更新：2026-11-20。以下路径均相对本文件所在的 Git 仓库根目录；外层工作区中的位置是 `outputs/atlas-prototype/`。
+更新：2026-11-24。以下路径均相对本文件所在的 Git 仓库根目录。方向、范围与验收以 [PLAN](PLAN.md) 为准；本文只记当前状态。
 
-## 目标与完成标准
+## 当前状态
 
-制作可上手的个人作品展场，确认视觉、Cube 手感及项目浏览方式。完成标准：用户认可体验，入口与返回顺畅。用户已明确授权本轮推送与文档整理；推送授权不等于视觉验收完成。
+版本 v11.24.8。首页只保留四扇门、地面、Cube 和一圈虚线领地；连续弧墙、长椅、展物已删除。四扇门按项目媒介分别建造：木构（CreateJunior）、钢框 + 亚克力（Spatial Canvas）、镀锌货架（aicad）、砖基座 + 漆钢（SiteScout）。
 
-## 事实与待确认
+已发布四个项目：CreateJunior、Spatial Canvas、aicad、SiteScout。Graybox、R2R、LogiGraph、miniST 已从首页与目录下架，数据保留在 `content/projects.json`（`visibility: hidden`，可恢复）。Graybox 展览快照仍在 `graybox/`，直链可开。
 
-已完成：浅色弧墙与八个数据入口；Cube 移动、跳翻、碰门展开；目录、独立地址及位置恢复；Graybox 展览与八章阅读。新增展物点击/E/触屏互动、长椅休息、空地点击行走、墙面总览；Cube 有尾尘、急停踉跄、撞墙摔倒、自行恢复及落地回弹，减弱动态可关闭身体特效。
-
-进行中：本地视觉评审。部分展物及项目图为已注明的交互示意，不能当作实际产出。Spark、About、CV 只有入口和占位说明，正式文章、建筑作品、履历待补。用户是否认可视觉和手感尚未确认。
+建筑空间设计板块待接入：素材在另一台机器上，等打包传入；素材未到前不编造内容。
 
 ## 关键决定
 
-Cube 是访客；采用留白充足的抽象展场，便于移动和后续扩展。门对应项目，八个仅是当前选择，不设数量上限；目录允许直接阅读。项目保留自身形态，Graybox 进入已有作品，正文仍在原项目维护；Spark 不复制正文，避免两处失配。
+门是唯一物件，也是唯一入口；门数 = 发布项目数 + 1（建筑板块）。门的构造由项目媒介决定，不靠手绘轮廓。Cube 是访客，采用留白充足的场地；目录允许直接阅读。项目保留自身形态，正文由各项目维护。
+
+完整决策记录见 [docs/DECISIONS.md](docs/DECISIONS.md)（2026-11-24 D-012）。
 
 ## 必要文件
 
+- `PLAN.md`：项目计划书（定位、范围、里程碑、验收）。
 - `index.html`、`styles.css`：页面骨架与排版。
-- `app.js`、`world.js`：导航、对象互动及场景；`cube-life.js`：身体反馈与粒子。
+- `app.js`、`world.js`：导航、场景与门的建造；`cube-life.js`：身体反馈与粒子。
 - `content/projects.json`、`project-view.js`：项目登记、正文与展示交互。
-- `graybox/`：展览完整快照及来源说明；`assets/`、`vendor/`：截图、三维依赖和许可证。
-- `README.md`：启动、接入与打包；`AGENTS.md`：长期约束；`docs/README.md`：分类索引；`docs/PROJECTS.md`：项目事实依据；`docs/archive/`：早期文档。
-- `tests/preview.cjs`、`tests/objects.cjs`：浏览器验收；`docs/TODO.md`：E 盘作品集场景化计划；`design/archive/`：视觉探索。旧提纲是设计推演，当前实现以代码和 README 为准。
+- `serve.py`：本地预览（禁用缓存）；`README.md`：启动与接入。
+- `graybox/`：展览快照及来源说明；`assets/`、`vendor/`：截图与三维依赖。
+- `tests/preview.cjs`：导航、返回、深链、移动端验收。
+- `docs/DECISIONS.md`：决策记录；`docs/PROJECTS.md`：项目事实依据；`docs/CUBE.md`：Cube 规则。
 
 ## Git 与迁移
 
-分支 `main`；本轮基准 `7c7dd47b13c8bf9dbae846ea7db1a55b9f7fd129`。新增互动、身体反馈、测试与文档随本文提交。远端为 `https://github.com/PseudoPau/Atlas.git`；换机取包含本文的最新 `main`。
-
-代码、静态资源与文档一并纳入版本管理，无需从其他项目另拷运行资源。交接资料不能代替实际文件。打包整个项目目录，保留 `.git/` 可延续历史；测试证据可选带走，服务日志无需迁移。接续时用 `git status --short` 核对后来新增的本地修改。
+分支 `main`；远端 `https://github.com/PseudoPau/Atlas.git`。代码、静态资源与文档一并纳入版本管理。打包整个项目目录并保留 `.git/`；`test-output/`、服务日志不必迁移。接续时用 `git status --short` 核对本地修改。
 
 ## 验证与环境
 
-本轮已重跑原有浏览器验收，通过门加载、移动跳翻、碰门、目录、深链、Graybox 阅读返回及390px布局。新增对象鼠标/E/触屏互动、坐下起身、尾尘与身体反馈、减弱动态和空地行走另测；结果与截图在忽略的 `test-output/`，迁移可选带走。浏览器模拟不代表真实手机验收。
+`tests/preview.cjs` 十项通过：数据驱动的门、移动与加减速、跳跃翻转、总览、目录与返回、远门导航、返回冷却、深链与真实截图、Graybox 快照阅读与返回、390 宽布局与触屏移动。浏览器为 Chromium 无头，不代表真实手机与其他浏览器。
 
-未验证：真人视觉验收、真实手机、其他浏览器及 Spatial 安装试用。新机需支持 WebGL 的浏览器与 Python；在仓库根运行 `python -m http.server 4173 --bind 127.0.0.1`，打开 `http://127.0.0.1:4173/`。无需构建；本机服务进程不随文件迁移。重跑测试另需 Node、Playwright，并设置 `PLAYWRIGHT_MODULE`、`BROWSER_EXECUTABLE` 为新机路径。位置记忆存在浏览器会话中，不跨设备。
+新机需支持 WebGL 的浏览器与 Python：在仓库根运行 `python3 serve.py`，打开 `http://127.0.0.1:4173/`。无需构建。重跑测试另需 Node、Playwright，并设置 `PLAYWRIGHT_MODULE`、`BROWSER_EXECUTABLE`。
 
-## 下一步（计划）
+未验证：真人视觉验收、真实手机、Safari、公开部署路径。
 
-1. 启动预览，让用户确认视觉、控制与进入体验。
-2. 按反馈调整；补齐选定素材后，重跑受影响流程。
-3. 后续按用户安排从 E 盘作品集选图纸、模型和创作片段接入场景；本轮不读取、不导入，具体目录待指定。
+## 下一步
+
+按 [PLAN](PLAN.md) 的 M1：修正 CreateJunior（01，现读成条案）与 SiteScout（04，招牌不可见）两扇门，补第五扇建筑石门；然后等建筑素材进入 M2。构图（门偏右上、左侧空）与“每扇门可辨识”的人工验收一并处理。

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "updatedAt": "2026-11-20",
-  "note": "visibility describes Atlas listing, not product release. Eight entries are the current preview selection, not a total project limit.",
+  "note": "visibility describes Atlas listing, not product release. 2026-11-24: graybox, r2r, logigraph, minist are not part of the current portfolio; an architecture section will be added.",
   "projects": [
     {
       "id": "createjunior",
@@ -106,8 +106,9 @@
         "原物和来源档案"
       ],
       "links": [],
-      "visibility": "published",
-      "updatedAt": "2026-11-20"
+      "visibility": "hidden",
+      "updatedAt": "2026-11-20",
+      "note": "2026-11-24 用户确认：暂不放进作品集首页，数据保留可恢复。"
     },
     {
       "id": "aicad",
@@ -172,8 +173,9 @@
       ],
       "links": [],
       "artifactNote": "流程结构示意；不代表定时服务已经完成运行验收。",
-      "visibility": "published",
-      "updatedAt": "2026-11-20"
+      "visibility": "hidden",
+      "updatedAt": "2026-11-20",
+      "note": "2026-11-24 用户确认：暂不放进作品集首页，数据保留可恢复。"
     },
     {
       "id": "logigraph",
@@ -203,8 +205,9 @@
       ],
       "links": [],
       "artifactNote": "论证关系的概念示意，不是已运行的产品界面。",
-      "visibility": "published",
-      "updatedAt": "2026-11-20"
+      "visibility": "hidden",
+      "updatedAt": "2026-11-20",
+      "note": "2026-11-24 用户确认：暂不放进作品集首页，数据保留可恢复。"
     },
     {
       "id": "sitescout",
@@ -265,8 +268,9 @@
       ],
       "links": [],
       "artifactNote": "角色视角的构成示意，不代表自动协作系统已经实现。",
-      "visibility": "published",
-      "updatedAt": "2026-11-20"
+      "visibility": "hidden",
+      "updatedAt": "2026-11-20",
+      "note": "2026-11-24 用户确认：暂不放进作品集首页，数据保留可恢复。"
     }
   ]
 }

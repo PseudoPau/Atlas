@@ -49,9 +49,10 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     });
     assert(graphics.version&&graphics.width>0&&graphics.height>0&&!graphics.lost,'WebGL must render');
     const registry=await page.evaluate(async()=>await (await fetch('content/projects.json')).json());
-    assert.equal(registry.projects.length,8,'Expected eight actual project entries, not a three-door cap');
-    assert.equal((await world()).gates.length,8);
-    checks.push('Eight data-driven project gates and active WebGL');
+    const published=registry.projects.filter(p=>p.visibility==='published');
+    assert(published.length>=3,'Atlas must list the current portfolio, not a fixed door count');
+    assert.equal((await world()).gates.length,published.length,'Gates must follow the published list');
+    checks.push('Data-driven gates match the published portfolio and WebGL is active');
     await shot('atlas-home');
 
     const initial=await world();
@@ -90,7 +91,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     checks.push('Overview and roaming share one world');
 
     await clickFirst(['#directoryToggle','#directory-toggle','[data-action="directory"]']);
-    assert.equal(await page.locator('[data-open-project]').count(),8,'Directory must include every project');
+    assert.equal(await page.locator('[data-open-project]').count(),published.length,'Directory must include every published project');
     await page.locator('[data-open-project="createjunior"]').click();
     await page.waitForURL('**/#project/createjunior');
     assert(await page.locator('article[data-project="createjunior"]').isVisible());
@@ -107,9 +108,9 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     checks.push('Directory opening, stable project address, refresh and return');
 
     await clickFirst(['#directoryToggle','#directory-toggle','[data-action="directory"]']);
-    await clickFirst(['[data-go-project="minist"]','[data-locate-project="minist"]']);
-    await page.waitForURL('**/#project/minist',{timeout:30000});
-    assert(await page.locator('article[data-project="minist"]').isVisible());
+    await clickFirst(['[data-go-project="sitescout"]','[data-locate-project="sitescout"]']);
+    await page.waitForURL('**/#project/sitescout',{timeout:30000});
+    assert(await page.locator('article[data-project="sitescout"]').isVisible());
     checks.push('Distant gate navigation physically reaches collision and opens project');
     await clickFirst(['#backHome','#back-home','[data-action="back"]']);
     await page.waitForFunction(()=>!location.hash.startsWith('#project/'));
@@ -134,11 +135,8 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     grayPage.on('requestfailed',r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
     grayPage.on('response',r=>{if(r.status()>=400)httpErrors.push({url:r.url(),status:r.status()});});
     try {
-      await grayPage.goto(BASE);
-      await grayPage.waitForFunction(()=>window.atlasDebug?.getState().ready===true);
-      const grayOrigin=await grayPage.evaluate(()=>window.atlasDebug.world());
-      await grayPage.locator('#directoryToggle').click();
-      await grayPage.locator('[data-open-project="graybox"]').click();
+      // Graybox is no longer in the Atlas listing; its snapshot is still served for direct reading.
+      await grayPage.goto(BASE+'graybox/exhibition/index.html');
       await grayPage.waitForURL('**/graybox/exhibition/index.html*');
       await grayPage.waitForFunction(()=>!!window.__grayboxExhibition?.getScene()&&document.getElementById('loading').hidden);
       await grayPage.waitForLoadState('networkidle');
@@ -158,11 +156,9 @@ fs.mkdirSync(OUTPUT, {recursive:true});
       await grayPage.locator('.atlas-return').click();
       await grayPage.waitForFunction(()=>window.atlasDebug?.getState().ready===true);
       assert.equal((await grayPage.evaluate(()=>window.atlasDebug.getState())).route,'');
-      const grayReturned=await grayPage.evaluate(()=>window.atlasDebug.world());
-      assert(distance(grayOrigin,grayReturned)<.03,'Graybox return must preserve the originating Atlas position');
       await grayPage.waitForTimeout(1400);
       assert(!grayPage.url().includes('/graybox/'),'Graybox return must not reopen immediately');
-      checks.push('Real browser journey: Atlas → Graybox WebGL → eight-chapter reader → Atlas, preserving origin');
+      checks.push('Graybox snapshot still opens its WebGL exhibition, eight-chapter reader and returns to Atlas');
     } catch(error) {
       await grayPage.screenshot({path:path.join(OUTPUT,'atlas-graybox-failure.png'),fullPage:true}).catch(()=>{});
       throw error;

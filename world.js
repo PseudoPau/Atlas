@@ -21,7 +21,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     interactables.set(descriptor.id, {group, descriptor});
     pickRoots.push(group);
   }
-  const radius = Math.max(20, projects.length * 2.7), centerZ = 12;
+  const radius = Math.max(14, projects.length * 2.6), centerZ = 12;
   const spacing = Math.min(.29, 2.05 / Math.max(1, projects.length - 1));
   const arcStart = -(projects.length - 1) * spacing / 2;
   const palette = {wall:0xeae7dd, edge:0x77766c, warm:0xba7856, cube:0xc98058, sage:0xa9b5a1, pale:0xdadbd0};
@@ -29,6 +29,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const paleMaterial = new THREE.MeshStandardMaterial({color:0xe4e1d6, roughness:1});
   const darkMaterial = new THREE.MeshStandardMaterial({color:0x5c685c, roughness:1});
   const rustMaterial = new THREE.MeshStandardMaterial({color:palette.warm, roughness:1});
+  // Gate materials: each project is built from its own construction, not from a shape.
+  const woodMat=new THREE.MeshStandardMaterial({color:0xc9a882,roughness:.86});
+  const woodMat2=new THREE.MeshStandardMaterial({color:0xd8bb95,roughness:.86});
+  const steelMat=new THREE.MeshStandardMaterial({color:0x4f554f,roughness:.55,metalness:.35});
+  const galvMat=new THREE.MeshStandardMaterial({color:0xb6bab0,roughness:.5,metalness:.28});
+  const brickMat=new THREE.MeshStandardMaterial({color:0xb5715a,roughness:.95});
+  const paintedMat=new THREE.MeshStandardMaterial({color:0xd9cfc0,roughness:.8});
+  const paperMat=new THREE.MeshStandardMaterial({color:0xf7f4ea,roughness:1});
+  const brassMat=new THREE.MeshStandardMaterial({color:0xb08d4f,roughness:.4,metalness:.6});
+  const acrylicMat=new THREE.MeshStandardMaterial({color:0xdde5df,roughness:.35,transparent:true,opacity:.3,depthWrite:false});
+  const orangeMat=new THREE.MeshStandardMaterial({color:0xc98058,roughness:.6});
   const lineMaterial = new THREE.LineBasicMaterial({color:palette.edge, transparent:true, opacity:.46});
   const highlightMaterial = new THREE.MeshBasicMaterial({color:0xc28660, transparent:true, opacity:.12, depthWrite:false});
   const ambient = new THREE.HemisphereLight(0xfffefa, 0xc9c7bf, 2.3); scene.add(ambient);
@@ -43,6 +54,11 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(160,160), new THREE.MeshStandardMaterial({color:0xf3f0e8, roughness:1}));
   ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
   register(ground,{id:'ground',kind:'ground',title:'去那里',summary:'点击空地，让 Cube 走过去。',action:'前往'});
+  // A dashed ring marks the visitor's territory: the only place the body is asked to be.
+  const ringPts=[];for(let i=0;i<=180;i++){const a=i/180*Math.PI*2;ringPts.push(new THREE.Vector3(Math.cos(a)*5.2,.015,centerZ-radius+7.3+Math.sin(a)*5.2));}
+  const ringGeo=new THREE.BufferGeometry().setFromPoints(ringPts);
+  const ring=new THREE.Line(ringGeo,new THREE.LineDashedMaterial({color:palette.edge,dashSize:.28,gapSize:.34,transparent:true,opacity:.5}));
+  ring.computeLineDistances();scene.add(ring);
 
   function edges(mesh, opacity=.42) {
     const mat = lineMaterial.clone(); mat.opacity = opacity;
@@ -116,40 +132,64 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
         face([point(v,b,.23),point(u,a,.23),point(u,a,0),point(v,b,0)],[lower(v),lower(u),lower(u),lower(v)]);
       }
     };
-    surface(-half,-archRadius,false);surface(-archRadius,archRadius,true);surface(archRadius,half,false);
-    for(const [u,top,side] of [[-half,height,-1],[half,height,1],[-archRadius,spring,1],[archRadius,spring,-1]]){
-      face([point(u,0,0),point(u,0,.23),point(u,top,.23),point(u,top,0)],constant([side*Math.cos(u/radius),0,side*Math.sin(u/radius)]));
-    }
-    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(wallVertices,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(wallNormals,3));
-    const wall=new THREE.Mesh(geometry,wallMaterial);wall.castShadow=true;wall.receiveShadow=true;group.add(wall);
-    wall.userData.interaction={id:'wall',kind:'wall',title:'作品的全景',summary:'拉远一点，看看所有项目之间的位置。',action:'切换总览'};pickRoots.push(wall);
-    if(!interactables.has('wall'))interactables.set('wall',{group:wall,descriptor:wall.userData.interaction});
-    const topEdge=[];for(let j=0;j<=36;j++)topEdge.push(point(-half+2*half*j/36,height,.23));pathLine(group,topEdge,palette.edge,.35);
-    for(const u of [-half,half])pathLine(group,[point(u,0,.23),point(u,height,.23)],palette.edge,.14);
-    const revealMat=new THREE.MeshStandardMaterial({color:index===1?palette.sage:0xd8d6ca,roughness:1,side:THREE.DoubleSide});
-    // A narrow coloured reveal follows the arch, while its opening remains traversable.
-    const archPts=[];archPts.push(new THREE.Vector3(-1.05,.04,.265),new THREE.Vector3(-1.05,spring,.265));
-    for(let j=0;j<=32;j++){const t=Math.PI-j/32*Math.PI;archPts.push(new THREE.Vector3(Math.cos(t)*1.05,spring+Math.sin(t)*1.05,.265));}
-    archPts.push(new THREE.Vector3(1.05,.04,.265));
-    const arch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts),80,.035,5,false),revealMat);group.add(arch);
-    const threshold=new THREE.Mesh(new THREE.PlaneGeometry(2.05,1.5),highlightMaterial.clone());threshold.rotation.x=-Math.PI/2;threshold.position.set(0,.012,.62);group.add(threshold);
-    const opening=new THREE.Shape();opening.moveTo(-1.04,0);opening.lineTo(1.04,0);opening.lineTo(1.04,spring);opening.absarc(0,spring,1.04,0,Math.PI,false);opening.lineTo(-1.04,0);opening.closePath();
-    const hit=new THREE.Mesh(new THREE.ShapeGeometry(opening,24),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));hit.position.set(0,0,.28);hit.userData.id=project.id;group.add(hit);gateMeshes.push(hit);
+    // Only the gates remain. Each one is built from the project's own material logic.
+    const threshold=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.4),highlightMaterial.clone());threshold.rotation.x=-Math.PI/2;threshold.position.set(0,.012,.55);group.add(threshold);
+    const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.2,3.0),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));hit.position.set(0,1.5,.55);hit.userData.id=project.id;group.add(hit);gateMeshes.push(hit);
     hit.userData.interaction={id:project.id,kind:'gate',projectId:project.id};pickRoots.push(hit);
-    const artifact=representative(group,project.visual,index);
-    // Treat each assembled exhibit as one object, including the empty space of a frame.
-    const artifactHit=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.85,1.35),new THREE.MeshBasicMaterial({visible:false}));artifactHit.position.y=.95;artifact.add(artifactHit);
-    const artifactNames={chair:'椅子的另一种可能',route:'沿着路径想一想',frame:'走进 Graybox',shelf:'打开工具架',papers:'翻阅桌上的材料',nodes:'打开推理关系',site:'查看场地模型',blocks:'拆开工作方法'};
-    register(artifact,{id:'artifact:'+project.id,kind:'artifact',projectId:project.id,title:artifactNames[project.visual]||project.title,summary:project.summary,action:'打开 '+project.title});
-    gates.push({id:project.id,project,angle,x,z,normal,group,threshold,reveal:revealMat,hit,baseReveal:revealMat.color.clone()});
+    if(project.visual==='chair'){
+      // Furniture: turned posts, a crest rail as lintel, one brass pin for the alteration.
+      box(group,.17,2.6,.17,-1.05,1.3,0,woodMat);
+      box(group,.17,2.6,.17,1.05,1.3,0,woodMat);
+      box(group,2.72,.24,.22,0,2.72,0,woodMat2);
+      box(group,2.2,.13,.17,0,1.98,0,woodMat);
+      const pin=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.22,10),brassMat);
+      pin.rotation.z=Math.PI/2;pin.position.set(1.14,1.2,0);group.add(pin);
+    } else if(project.visual==='route'){
+      // Browser paths: one frame split in two, a sheet of acrylic, and the line that comes back.
+      box(group,.07,3.0,.07,-1.12,1.5,0,steelMat);
+      box(group,.07,3.0,.07,1.12,1.5,0,steelMat);
+      box(group,2.31,.07,.07,0,2.97,0,steelMat);
+      box(group,2.31,.04,.04,0,.03,0,steelMat);
+      box(group,.06,2.4,.06,-.34,1.2,0,steelMat);
+      const sheet=new THREE.Mesh(new THREE.BoxGeometry(1.42,2.6,.02),acrylicMat);sheet.position.set(-.79,1.42,0);group.add(sheet);
+      const cableCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.34,2.4,0),new THREE.Vector3(.1,2.9,0),new THREE.Vector3(.74,2.64,0),new THREE.Vector3(1.1,2.05,0)]);
+      const cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,40,.022,5,false),orangeMat);group.add(cable);
+      const dot=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),orangeMat);dot.position.set(1.1,2.05,0);group.add(dot);
+    } else if(project.visual==='shelf'){
+      // Racking: slotted uprights, two beams, a brace, bolted joints.
+      box(group,.09,3.0,.09,-1.15,1.5,0,galvMat);
+      box(group,.09,3.0,.09,1.15,1.5,0,galvMat);
+      box(group,2.39,.12,.1,0,2.55,0,galvMat);
+      box(group,2.39,.1,.1,0,.15,0,galvMat);
+      const brace=new THREE.Mesh(new THREE.BoxGeometry(2.95,.05,.05),galvMat);
+      brace.position.set(0,1.35,0);brace.rotation.z=Math.atan2(2.4,2.3);brace.castShadow=true;group.add(brace);
+      for(const [bx,by] of [[-1.15,2.55],[1.15,2.55],[-1.15,.15],[1.15,.15]]){
+        const bolt=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),steelMat);bolt.position.set(bx,by,0);group.add(bolt);
+      }
+    } else if(project.visual==='site'){
+      // A shopfront that has not opened: brick base, painted frame, blank sign, awning.
+      box(group,.55,.5,.55,-1.02,.25,0,brickMat);
+      box(group,.55,.5,.55,1.02,.25,0,brickMat);
+      box(group,.12,2.4,.15,-1.08,1.45,0,paintedMat);
+      box(group,.12,2.4,.15,1.08,1.45,0,paintedMat);
+      box(group,2.28,.16,.15,0,2.62,0,paintedMat);
+      box(group,2.7,.07,.62,0,2.78,.2,orangeMat);
+      box(group,1.9,.46,.09,0,3.05,0,paperMat);
+      box(group,2.75,.13,.55,0,.065,.14,paleMaterial);
+    } else {
+      box(group,.17,2.8,.17,-1.05,1.4,0,woodMat);
+      box(group,.17,2.8,.17,1.05,1.4,0,woodMat);
+      box(group,2.72,.22,.22,0,2.9,0,woodMat2);
+    }
+    gates.push({id:project.id,project,angle,x,z,normal,group,threshold,hit});
   });
   // One quiet shared bench, away from the thresholds.
-  const bench=new THREE.Group();scene.add(bench);bench.position.set(-3,0,centerZ-radius+4.1);
+  const bench=new THREE.Group();bench.position.set(-3,0,centerZ-radius+4.1);
   box(bench,2.2,.13,.52,0,.59,0);
   box(bench,.13,.53,.45,-.85,.27,0);box(bench,.13,.53,.45,.85,.27,0);
-  register(bench,{id:'bench',kind:'bench',title:'坐一会儿',summary:'让 Cube 歇歇脚，从长椅看一眼展场。移动即可起身。',action:'坐下看看'});
 
-  const body=new THREE.Group();scene.add(body);
+
+  const body=new THREE.Group();body.rotation.order='YXZ';scene.add(body);
   const cubeMaterial=new THREE.MeshStandardMaterial({color:palette.cube,roughness:.93});
   // Six actual panels share ground-edge hinges; the lid is attached to the back.
   box(body,.82,.035,.82,0,.028,0,cubeMaterial);
@@ -180,11 +220,11 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const cube={x:0,z:centerZ-radius+7.3,vx:0,vz:0};
   let mode='walk',paused=false,disposed=false,inputX=0,inputZ=0,targetId=null,targetPoint=null,resting=false,travelPhase=0,cooldown=1.2,nearId=null,hoverId=null,filter='all';
   let hoveredObject=null,focusedObject=null,focusKey='',lastObjectAction=null,pendingRest=false;
-  let jumpY=0,jumpV=0,flipAngle=0,flipRemaining=0,frameId=0,last=0,width=1,height=1;
+  let jumpY=0,jumpV=0,flipAngle=0,flipRemaining=0,frameId=0,last=0,width=1,height=1,yaw=0;
   let hasMoved=false,jumpCount=0,flipCount=0;
   let transition=null,transitionId=null,transitionTime=0,unfold=0,transitionYaw=0;
   const targetCamera=new THREE.Vector3(cube.x,0,cube.z-3.1), look=new THREE.Vector3().copy(targetCamera);
-  let currentSpan=13.3;
+  let currentSpan=13.3,zoom=1;
   const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
   const cameraOffset=new THREE.Vector3(9,18,24);
   const clockPoint=new THREE.Vector3();
@@ -205,7 +245,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   function focusProject(id){goTo(id);}
   function setInput(x,z){inputX=Number.isFinite(x)?x:0;inputZ=Number.isFinite(z)?z:0;if(inputX||inputZ){wake();hoveredObject=null;hoverId=null;onHover(null);targetId=null;targetPoint=null;hasMoved=true;if(mode==='overview')setMode('walk');}}
   function jump(){if(paused||jumpY>.001)return;wake();jumpV=4.7;jumpCount++;life.emit('jump',{x:cube.x,z:cube.z});hasMoved=true;}
-  function flip(){if(paused||flipRemaining>0)return;wake();flipCount++;flipRemaining=Math.PI*2;if(jumpY<.01)jumpV=3.7;life.emit('roll',{x:cube.x,z:cube.z});hasMoved=true;}
+  function flip(){if(paused||flipRemaining>0)return;wake();flipCount++;flipRemaining=Math.PI*2;if(jumpY<.01)jumpV=4.9;life.emit('roll',{x:cube.x,z:cube.z});hasMoved=true;}
   const objectPosition=new THREE.Vector3();
   function updateObjectFocus(){
     let descriptor=hoveredObject;
@@ -227,6 +267,10 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   function pointerLeave(event){if(event?.relatedTarget&&isInteractionOverlay(event.relatedTarget))return;hoverId=null;hoveredObject=null;canvas.style.cursor='default';onHover(null);updateObjectFocus();}
   function pointerClick(event){if(paused)return;const hit=pick(event);if(!hit)return;const {descriptor,point}=hit;if(descriptor.kind==='gate')goTo(descriptor.projectId);else if(descriptor.kind==='ground')goToPoint(point.x,point.z);else activateObject(descriptor.id);}
   canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerleave',pointerLeave);canvas.addEventListener('click',pointerClick);
+  // Wheel / trackpad zoom: the visitor can lean in on a body or a gate without changing mode.
+  const zoomBy=amount=>{zoom=Math.max(.5,Math.min(1.9,zoom*amount));};
+  const wheelZoom=event=>{event.preventDefault();zoomBy(Math.exp(event.deltaY*.0009));};
+  canvas.addEventListener('wheel',wheelZoom,{passive:false});
   function tick(t){if(disposed)return;frameId=requestAnimationFrame(tick);const dt=Math.min(last?(t-last)/1000:1/60,.035);last=t;cooldown=Math.max(0,cooldown-dt);
     if(!paused){
       let desiredX=0,desiredZ=0;
@@ -242,7 +286,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       if(r>limit){cube.x=radialX/r*limit;cube.z=centerZ+radialZ/r*limit;const outward=(cube.vx*radialX+cube.vz*radialZ)/r;if(outward>0){if(outward>2.5)life.emit(outward>3.8?'fall':'stumble',{x:cube.x,z:cube.z,vx:cube.vx,vz:cube.vz});cube.vx-=outward*radialX/r;cube.vz-=outward*radialZ/r;}}
       cube.z=Math.min(cube.z,centerZ+2);
       if(jumpY>0||jumpV>0){jumpV-=12.5*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(!jumpY)jumpV=0;}
-      if(flipRemaining>0){const change=Math.min(flipRemaining,dt*10);flipAngle+=change;flipRemaining-=change;if(flipRemaining===0)flipAngle=0;}
+      if(flipRemaining>0){const change=Math.min(flipRemaining,dt*7);flipAngle+=change;flipRemaining-=change;if(flipRemaining===0)flipAngle=0;}
     }
     if(transition==='impact'||transition==='unfold'){
       transitionTime+=dt;
@@ -262,31 +306,35 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       }
     }
     const expression=life.update({dt,speed:Math.hypot(cube.vx,cube.vz),vx:cube.vx,vz:cube.vz,x:cube.x,z:cube.z,jumpY,grounded:jumpY<.001,paused,transition,flipAngle});
-    body.position.set(cube.x,.43+jumpY+(resting?.67:0)+expression.offsetY,cube.z);contact.position.set(cube.x,.014,cube.z);contact.material.opacity=resting?0:.11/(1+jumpY);contact.scale.setScalar(1-jumpY*.13);
-    body.rotation.y=transition?transitionYaw:0;
-    body.rotation.z=transition||reducedMotion?0:-cube.vx*.02+expression.rotationZ;
-    body.rotation.x=transition||reducedMotion?0:cube.vz*.02+flipAngle+expression.rotationX;
+    const speedNow=Math.hypot(cube.vx,cube.vz);
+    if(!transition&&speedNow>.35){const targetYaw=Math.atan2(cube.vx,cube.vz);const turn=Math.atan2(Math.sin(targetYaw-yaw),Math.cos(targetYaw-yaw));yaw+=turn*(reducedMotion?1:Math.min(1,dt*9));}
+    const lift=jumpY+Math.max(0,expression.offsetY);
+    body.position.set(cube.x,.43+jumpY+(resting?.67:0)+expression.offsetY,cube.z);contact.position.set(cube.x,.014,cube.z);contact.material.opacity=resting?0:.11/(1+lift*1.7);contact.scale.setScalar(1-lift*.24);
+    const lean=Math.min(.05,speedNow*.012);
+    body.rotation.y=transition?transitionYaw:yaw+expression.rotationY;
+    body.rotation.z=transition?0:expression.rotationZ;
+    body.rotation.x=transition?0:(reducedMotion?0:lean)+flipAngle+expression.rotationX;
     if(!transition)body.scale.set(expression.scaleX,expression.scaleY,expression.scaleZ);
     if(mode==='overview'){targetCamera.set(0,0,centerZ-radius*.58);}else{targetCamera.set(cube.x*.88,0,cube.z-3.2);}
     const lerp=reducedMotion?1:1-Math.exp(-dt*3.6);look.lerp(targetCamera,lerp);
-    const aspect=width/height;const walkSpan=aspect<.85?17.2:13.3;const overviewSpan=Math.max(17,(radius*Math.sin(Math.max(.5,(projects.length)*spacing/2))+4)/Math.max(.5,aspect));
-    const wantedSpan=mode==='overview'?overviewSpan:walkSpan;currentSpan+=(wantedSpan-currentSpan)*lerp;
+    const aspect=width/height;const walkSpan=aspect<.85?13.8:10.4;const overviewSpan=Math.max(17,(radius*Math.sin(Math.max(.5,(projects.length)*spacing/2))+4)/Math.max(.5,aspect));
+    const wantedSpan=(mode==='overview'?overviewSpan:walkSpan)*zoom;currentSpan+=(wantedSpan-currentSpan)*lerp;
     camera.left=-currentSpan*aspect;camera.right=currentSpan*aspect;camera.top=currentSpan;camera.bottom=-currentSpan;camera.position.copy(look).add(cameraOffset);camera.lookAt(look);camera.updateProjectionMatrix();
     const near=nearestGate();const newNear=near&&Math.hypot(cube.x-near.x,cube.z-near.z)<4.5?near.id:null;if(newNear!==nearId){nearId=newNear;onNear(newNear?near.project:null);}
-    for(const g of gates){const hot=g.id===nearId||g.id===hoverId||g.id===targetId;const matched=filter==='all'||!filter||g.project.stage===filter;g.threshold.material.opacity=hot?.19:.035;g.reveal.color.copy(g.baseReveal);if(hot)g.reveal.color.set(0xc99170);if(!matched)g.threshold.material.opacity=.015;}
+    for(const g of gates){const hot=g.id===nearId||g.id===hoverId||g.id===targetId;const matched=filter==='all'||!filter||g.project.stage===filter;g.threshold.material.opacity=hot?.2:.04;if(!matched)g.threshold.material.opacity=.015;}
     updateObjectFocus();
     renderer.render(scene,camera);
-    onFrame({labels:gates.map(g=>({id:g.id,...projectScreen(g.x,4.7,g.z)})),cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
+    onFrame({labels:gates.map(g=>({id:g.id,...projectScreen(g.x,3.35,g.z)})),cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
   }
   frameId=requestAnimationFrame(tick);
   return {
-    setInput,jump,flip,goTo,goToPoint,activateObject,activateFocused,focusProject,setMode,setPaused,clearObjectHover:()=>pointerLeave(),
+    setInput,jump,flip,goTo,goToPoint,activateObject,activateFocused,focusProject,setMode,setPaused,setZoom:zoomBy,clearObjectHover:()=>pointerLeave(),
     setReducedMotion(value){reducedMotion=!!value;life.setReducedMotion(reducedMotion);},
     setFilter(value){filter=value||'all';},
-    getState(){return{cube:{...cube},mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
+    getState(){return{cube:{...cube},yaw,zoom,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
     restore(state){if(state?.cube&&Number.isFinite(state.cube.x)&&Number.isFinite(state.cube.z)){cube.x=state.cube.x;cube.z=state.cube.z;}if(state?.mode)setMode(state.mode);resting=!!state?.resting;life.reset();if(resting)life.emit('rest',{x:cube.x,z:cube.z});jumpY=jumpV=flipRemaining=flipAngle=0;setPaused(false);},
     getScreenPosition(id){const g=worldGate(id);return g?projectScreen(g.x,1.6,g.z+.3):null;},
     getObjectScreenPosition(id){const entry=interactables.get(id);if(!entry)return null;entry.group.getWorldPosition(objectPosition);const y=entry.descriptor.kind==='wall'?3.7:entry.descriptor.kind==='cube'?0:entry.descriptor.kind==='bench'?.61:.8;return projectScreen(objectPosition.x,objectPosition.y+y,objectPosition.z);},
-    dispose(){disposed=true;cancelAnimationFrame(frameId);life.dispose();window.removeEventListener('resize',resize);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerleave',pointerLeave);canvas.removeEventListener('click',pointerClick);scene.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){for(const m of Array.isArray(obj.material)?obj.material:[obj.material])m.dispose();}});renderer.dispose();}
+    dispose(){disposed=true;cancelAnimationFrame(frameId);life.dispose();window.removeEventListener('resize',resize);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerleave',pointerLeave);canvas.removeEventListener('click',pointerClick);canvas.removeEventListener('wheel',wheelZoom);scene.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){for(const m of Array.isArray(obj.material)?obj.material:[obj.material])m.dispose();}});renderer.dispose();}
   };
 }

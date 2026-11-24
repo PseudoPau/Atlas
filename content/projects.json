@@ -119,7 +119,7 @@
       "stageLabel": "重新评估 / 研究",
       "type": "参数化工具",
       "visual": "shelf",
-      "number": "04",
+      "number": "03",
       "description": "围绕工业仓储货架，探索现场资料、人工确认、参数构造与 CAD 交接之间的关系。",
       "sections": [
         {
@@ -218,7 +218,7 @@
       "stageLabel": "方案 / 孵化",
       "type": "产品探索",
       "visual": "site",
-      "number": "07",
+      "number": "04",
       "description": "将开店决策拆成可以讨论、修改和检查的条件。",
       "sections": [
         {

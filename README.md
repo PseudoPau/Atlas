@@ -58,4 +58,5 @@ python3 serve.py
 - [项目计划书](PLAN.md)：定位、范围、里程碑、验收。
 - [接续说明](HANDOFF.md)：当前状态、验证、下一步。
 - [决策记录](docs/DECISIONS.md)、[项目事实](docs/PROJECTS.md)、[Cube 规则](docs/CUBE.md)。
+- [待办](docs/TODO.md)：下一步能动手的事。
 - [长期约束](AGENTS.md)。

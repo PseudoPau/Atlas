@@ -72,3 +72,21 @@ Atlas 是纯静态站点，没有构建步骤、没有后端。任何静态托�
 
 - 个人备案不允许经营性内容（支付、广告、会员）。
 - 迁移时只改 DNS，不删旧站，验证通过再切。
+
+## 过渡方案对比（无备案）
+
+| 平台 | 大陆表现 | 结论 |
+|---|---|---|
+| Gitee Pages | 2024 年已下线，个人不再可用 | 不可行 |
+| GitHub Pages | 可访问，平均延迟 300–500ms，整页 4 秒以上，部分运营商间歇超时 | 只能当过渡与备用 |
+| Cloudflare Pages | 时通时断，看运营商 | 只能当过渡 |
+| EdgeOne Pages / ESA Pages | 国内厂商的边缘托管，默认域名是否走大陆节点需实测；大陆加速一般仍要求备案域名 | 可花十分钟试，不押注 |
+| 阿里云 OSS / 腾讯云 COS + CDN | 快且稳 | 正式方案，需备案 |
+
+结论：**过渡期用 GitHub Pages（零账号、零成本），正式地址等备案。** 简历上先放 PDF 和 GitHub，Atlas 等备案后再作为主链接。
+
+### GitHub Pages 分支部署
+
+1. 仓库 Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`，目录 `/ (root)`。
+2. 等一分钟，地址为 `https://pseudoppau.github.io/Atlas/`。
+3. 仓库根已放 `.nojekyll`，避免 Jekyll 处理静态文件。

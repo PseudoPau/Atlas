@@ -1,6 +1,6 @@
 # Atlas
 
-**在线：<https://pseudopau.github.io/Atlas/>**（GitHub Pages；大陆访问偏慢，正式域名与备案见 [DEPLOY.md](DEPLOY.md)）
+**在线：<https://pseudopau.github.io/Atlas/>**（GitHub Pages；大陆访问偏慢）
 
 个人作品的索引页：场地里只有门，每扇门通向一个项目，Cube 是访客在场地里的身体。
 
@@ -59,10 +59,3 @@ python3 serve.py
 
 纯静态站，不需要构建。托管与步骤见 [部署说明](DEPLOY.md)；本地预览用 `serve.py`，真机验收用线上地址。
 
-## 文档
-
-- [项目计划书](PLAN.md)：定位、范围、里程碑、验收。
-- [接续说明](HANDOFF.md)：当前状态、验证、下一步。
-- [决策记录](docs/DECISIONS.md)、[项目事实](docs/PROJECTS.md)、[Cube 规则](docs/CUBE.md)。
-- [待办](docs/TODO.md)：下一步能动手的事。
-- [长期约束](AGENTS.md)。

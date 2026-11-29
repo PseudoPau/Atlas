@@ -1,5 +1,7 @@
 # Atlas
 
+**在线：<https://pseudopau.github.io/Atlas/>**（GitHub Pages；大陆访问偏慢，正式域名与备案见 [DEPLOY.md](DEPLOY.md)）
+
 个人作品的索引页：场地里只有门，每扇门通向一个项目，Cube 是访客在场地里的身体。
 
 ## 这是什么

@@ -88,7 +88,7 @@
       "type": "作者作品",
       "visual": "frame",
       "number": "03",
-      "destination": "/graybox/exhibition/index.html",
+      "destination": "./graybox/exhibition/index.html",
       "description": "八篇完整论述与空间体验共同展开。直接进入 Graybox 自己的入口。",
       "sections": [
         {

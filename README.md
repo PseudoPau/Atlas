@@ -53,6 +53,10 @@ python3 serve.py
 
 新增或下架项目改 `content/projects.json` 的 `visibility`；门的样式跟随项目数据的 `visual` 字段（`chair` / `route` / `shelf` / `site`）。
 
+## 上线
+
+纯静态站，不需要构建。托管与步骤见 [部署说明](DEPLOY.md)；本地预览用 `serve.py`，真机验收用线上地址。
+
 ## 文档
 
 - [项目计划书](PLAN.md)：定位、范围、里程碑、验收。

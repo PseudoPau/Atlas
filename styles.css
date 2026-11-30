@@ -16,3 +16,6 @@
 #fallbackList a:hover{border-color:var(--ink)}
 #fallbackList small{color:var(--muted);font-size:12px;margin-left:auto;text-align:right}
 @media(max-width:800px){.fallback{padding:64px 22px 48px}}
+
+.meta-label span{color:var(--line);font-size:13px}
+.meta-label b{color:var(--muted);letter-spacing:.06em}

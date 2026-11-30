@@ -27,7 +27,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const pathBounds={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
   for(let i=0;i<=60;i++){const p=path.getPointAt(i/60);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
   const pathCenter=new THREE.Vector3((pathBounds.minX+pathBounds.maxX)/2,0,(pathBounds.minZ+pathBounds.maxZ)/2);
-  const pathSlots=[.14,.38,.58,.76];
+  const pathSlots=[.22,.42,.62,.80];
   const palette = {wall:0xeae7dd, edge:0x77766c, warm:0xba7856, cube:0xc98058, sage:0xa9b5a1, pale:0xdadbd0};
   const wallMaterial = new THREE.MeshStandardMaterial({color:palette.wall, roughness:1});
   const paleMaterial = new THREE.MeshStandardMaterial({color:0xe4e1d6, roughness:1});
@@ -132,44 +132,55 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const pos=path.getPointAt(t), tan=path.getTangentAt(t);
     // Gates are forks beside the road, not on it.
     const side=index%2?1:-1, perp={x:-tan.z,z:tan.x};
-    const x=pos.x+perp.x*side*4.2, z=pos.z+perp.z*side*4.2;
+    const x=pos.x+perp.x*side*4.6, z=pos.z+perp.z*side*4.6;
     const normal={x:-perp.x*side,z:-perp.z*side};
     const facing=Math.atan2(normal.x,normal.z);
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
     // A gate is a loose line drawing: no mass, no material, no perfect arch.
-    const gw=2.0+seed()*.75, gh=2.55+seed()*.95, shoulder=.64+seed()*.08;
-    const tiltZ=(seed()-.5)*.1, tiltX=(seed()-.5)*.05;
-    const tints=[0xa8804f,0x4f554f,0x8b9187,0xb5715a];
-    const ink=new THREE.MeshBasicMaterial({color:tints[index%tints.length],transparent:true,opacity:.92});
-    const ghost=new THREE.MeshBasicMaterial({color:tints[index%tints.length],transparent:true,opacity:.26});
-    const threshold=new THREE.Mesh(new THREE.PlaneGeometry(gw+.3,1.3),highlightMaterial.clone());threshold.rotation.x=-Math.PI/2;threshold.position.set(0,.012,.55);group.add(threshold);
-    const hit=new THREE.Mesh(new THREE.PlaneGeometry(gw,gh),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));hit.position.set(0,gh/2,.55);hit.userData.id=project.id;group.add(hit);gateMeshes.push(hit);
+    const tints={createjunior:0xa8804f,'spatial-canvas':0x4f554f,aicad:0x8b9187,sitescout:0xb5715a};
+    const tint=tints[project.id]??0x77766c;
+    const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+    const tintEdges=m=>{for(const c of m.children)if(c.isLineSegments)c.material.color.setHex(tint);return m;};
+    const part=(w,h,d,px,py,pz)=>{const m=box(group,w,h,d,px,py,pz,wire);m.castShadow=false;m.receiveShadow=false;return tintEdges(m);};
+    const stroke=(a,b,opacity=.7)=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);group.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:tint,transparent:true,opacity})));};
+    let gh=.8,gw=2.4;
+    if(project.id==='createjunior'){
+      part(.9,.2,.5,-.2,.28,0);part(.62,.16,.4,.3,.58,.1);part(.4,.14,.3,.02,.86,-.04);
+      stroke([-.5,.06,0],[.5,.06,0],.4);
+      gh=1.05;
+    } else if(project.id==='spatial-canvas'){
+      for(let k=0;k<3;k++){const m=part(.95,1.25,.05,0,.62,0);m.rotation.y=(k-1)*.3;m.position.x=(k-1)*.12;}
+      gh=1.35;
+    } else if(project.id==='aicad'){
+      part(.09,1.5,.09,-.62,.75,0);part(.09,1.5,.09,.62,.75,0);
+      part(1.33,.09,.09,0,1.5,0);part(1.33,.09,.09,0,.35,0);
+      stroke([-.8,.05,0],[.8,1.95,0],.45);stroke([.8,.05,0],[-.8,1.95,0],.45);
+      gh=1.8;
+    } else {
+      part(1.6,.16,1.05,0,.18,0);part(.45,.5,.35,-.35,.5,.15);part(.3,.34,.3,.4,.42,-.1);
+      for(let k=-1;k<=1;k++)stroke([-.75,.27,k*.32],[.75,.27,k*.32],.35);
+      gh=.85;
+    }
+    const threshold=new THREE.Mesh(new THREE.PlaneGeometry(gw,1.5),highlightMaterial.clone());threshold.rotation.x=-Math.PI/2;threshold.position.set(0,.012,0);group.add(threshold);
+    const hit=new THREE.Mesh(new THREE.PlaneGeometry(gw,gh+.5),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));hit.position.set(0,(gh+.5)/2,0);group.add(hit);
+    gateMeshes.push(hit);
     hit.userData.interaction={id:project.id,kind:'gate',projectId:project.id};pickRoots.push(hit);
-    const art=new THREE.Group();art.rotation.z=tiltZ;art.rotation.x=tiltX;group.add(art);
-    const outline=[];const jitter=.035;
-    for(let i=0;i<=7;i++){const t=i/7;outline.push(new THREE.Vector3(-gw/2+(seed()-.5)*jitter,gh*shoulder*t,.5));}
-    for(let i=1;i<=18;i++){const t=-1+2*i/18;outline.push(new THREE.Vector3(t*gw/2+(seed()-.5)*jitter,gh*shoulder+Math.sqrt(Math.max(0,1-t*t))*(gh-gh*shoulder),.5));}
-    for(let i=1;i<=7;i++){const t=1-i/7;outline.push(new THREE.Vector3(gw/2+(seed()-.5)*jitter,gh*shoulder*t,.5));}
-    const curve=new THREE.CatmullRomCurve3(outline,false,'catmullrom',.3);
-    const stroke=new THREE.Mesh(new THREE.TubeGeometry(curve,170,.019,5,false),ink);art.add(stroke);
-    const echo=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map(v=>new THREE.Vector3(v.x+.03,v.y+.02,v.z)),false,'catmullrom',.3),120,.011,4,false),ghost);art.add(echo);
-    const baseLine=new THREE.Mesh(new THREE.PlaneGeometry(gw+.34,.035),ghost);baseLine.rotation.x=-Math.PI/2;baseLine.position.set(0,.014,.5);group.add(baseLine);
-    const labelY=gh+.5;
+    const labelY=gh+.55;
     gates.push({id:project.id,project,facing,x,z,normal,group,threshold,hit,labelY});
   });
   // Everything that is not a project still lives in the field as a small artifact,
   // drawn with the same loose line as the gates.
   const infoObjects=[];
   const infoDefs=[
-    {route:'cv',title:'CV',summary:'履历与联系方式，直接阅读和下载。',action:'打开 CV',t:.10,side:-1,kind:'board'},
-    {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',t:.30,side:1,kind:'papers'},
-    {route:'about',title:'About',summary:'我是谁、怎么工作、能联系谁。',action:'打开 About',t:.48,side:-1,kind:'table'}
+    {route:'cv',title:'CV',summary:'履历与联系方式，直接阅读和下载。',action:'打开 CV',t:.05,side:-1,kind:'board'},
+    {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',t:.09,side:1,kind:'papers'},
+    {route:'about',title:'About',summary:'我是谁、怎么工作、能联系谁。',action:'打开 About',t:.14,side:-1,kind:'table'}
   ];
   infoDefs.forEach((def,i)=>{
     const rnd=mulberry32(777+i*53);
     const pos=path.getPointAt(def.t),tan=path.getTangentAt(def.t);
     const px=-tan.z,pz=tan.x;
-    const x=pos.x+px*def.side*2.2,z=pos.z+pz*def.side*2.2;
+    const x=pos.x+px*def.side*3.1,z=pos.z+pz*def.side*3.1;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
     const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
     const solid=(w,h,d,x,y,z)=>{const m=box(group,w,h,d,x,y,z,wire);m.castShadow=false;m.receiveShadow=false;return m;};
@@ -412,7 +423,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     for(const g of gates){const hot=g.id===nearId||g.id===hoverId||g.id===targetId;const matched=filter==='all'||!filter||g.project.stage===filter;g.threshold.material.opacity=hot?.2:.04;if(!matched)g.threshold.material.opacity=.015;}
     updateObjectFocus();
     renderer.render(scene,camera);
-    onFrame({labels:gates.map(g=>({id:g.id,...projectScreen(g.x,g.labelY,g.z)})),info:infoObjects.map(o=>({id:o.descriptor.id,...projectScreen(o.x,1.95,o.z)})),cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
+    onFrame({labels:gates.map(g=>({id:g.id,...projectScreen(g.x,g.labelY,g.z)})),info:infoObjects.map(o=>({id:o.descriptor.id,...projectScreen(o.x,1.95,o.z)})),water:{id:'graybox',...projectScreen(PIT.x,2.4,PIT.z)},cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
   }
   frameId=requestAnimationFrame(tick);
   return {

@@ -81,16 +81,20 @@ $('directory').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const item
 window.atlasDebug={showFallback:()=>renderFallback(),getState:()=>({ready,route,directoryOpen,projectCount:projects.length,focusedObject:focusedObject?.id||null}),world:()=>world?.getState(),goTo,openProject,returnHome,getWorld:()=>world};
 try{const response=await fetch('./content/projects.json');if(!response.ok)throw Error('项目目录加载失败');const data=await response.json();allProjects=data.projects;projects=allProjects.filter(p=>p.visibility==='published');$('projectCount').textContent=String(projects.length).padStart(2,'0');
   for(const p of projects.filter(p=>p.gate!==false)){const label=document.createElement('button');label.className='gate-label';label.innerHTML=`<span>${esc(p.number)}</span><b>${esc(p.title)}</b>`;label.setAttribute('aria-label',`前往 ${p.title}`);label.onclick=()=>goTo(p.id);label.onfocus=()=>{hovered=p;showNear();};label.onblur=()=>{hovered=null;showNear();};label.onpointerenter=()=>{hovered=p;showNear();};label.onpointerleave=()=>{hovered=null;showNear();};$('gateLabels').append(label);labels.set(p.id,label);}
-  try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,isInteractionOverlay:element=>$('nearCard').contains(element),onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onObjectFocus:object=>{focusedObject=object;showNear();},onInteract:interactObject,onEnter:id=>openProject(id,{fromGate:true}),visitor,onMark:showMark,onGateArrive:id=>{arrived=id?(projects.find(p=>p.id===id)||allProjects.find(p=>p.id===id)||null):null;showNear();},onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');$('status').textContent=mode==='overview'?'总览 · 点击对象互动':'自由探索';},onFrame:({labels:positions,info:infoPositions})=>{for(const p of [...(positions||[]),...(infoPositions||[])]){const label=labels.get(p.id);if(!label)continue;const lx=Math.min(Math.max(p.x,72),innerWidth-72);label.style.transform=`translate(${lx}px,${p.y}px) translate(-50%,-100%)`;label.hidden=!p.visible||p.y<120||p.y>innerHeight-70;}}});if(saved)world.restore(saved);
-    const infoNumbers={cv:'05',spark:'06',about:'07'};
+  try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,isInteractionOverlay:element=>$('nearCard').contains(element),onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onObjectFocus:object=>{focusedObject=object;showNear();},onInteract:interactObject,onEnter:id=>openProject(id,{fromGate:true}),visitor,onMark:showMark,onGateArrive:id=>{arrived=id?(projects.find(p=>p.id===id)||allProjects.find(p=>p.id===id)||null):null;showNear();},onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');$('status').textContent=mode==='overview'?'总览 · 点击对象互动':'自由探索';},onFrame:({labels:positions,info:infoPositions,water})=>{const all=[...(positions||[]),...(infoPositions||[])];if(water)all.push(water);for(const p of all){const label=labels.get(p.id);if(!label)continue;const lx=Math.min(Math.max(p.x,72),innerWidth-72);label.style.transform=`translate(${lx}px,${p.y}px) translate(-50%,-100%)`;label.hidden=!p.visible||p.y<120||p.y>innerHeight-70;}}});if(saved)world.restore(saved);
+    const infoNumbers={cv:'◦',spark:'◦',about:'◦'};
     for(const item of world.getState().interactables.filter(i=>i.kind==='info')){
       const key=item.id.split(':')[1];
-      const label=document.createElement('button');label.className='gate-label';
+      const label=document.createElement('button');label.className='gate-label meta-label';
       label.innerHTML=`<span>${infoNumbers[key]||''}</span><b>${esc(item.title)}</b>`;
       label.setAttribute('aria-label',`前往 ${item.title}`);
       label.onclick=()=>world.goToPoint(item.x,item.z);
       $('gateLabels').append(label);labels.set(item.id,label);
-    }}
+    }
+    const gb=projects.find(p=>p.id==='graybox');
+    if(gb){const pit=world.getState().pit;const label=document.createElement('button');label.className='gate-label';
+      label.innerHTML=`<span>${esc(gb.number)}</span><b>${esc(gb.title)}</b>`;label.setAttribute('aria-label','前往 Graybox 的水面');
+      label.onclick=()=>world.goToPoint(pit.x,pit.z);$('gateLabels').append(label);labels.set(gb.id,label);}}
   catch(error){$('gateLabels').hidden=true;renderFallback();}
   renderDirectory();ready=true;$('loading').hidden=true;renderRoute();
 }catch(error){$('loading').hidden=true;$('errorText').textContent=error.message;renderFallback();}

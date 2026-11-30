@@ -68,7 +68,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   register(grass,{id:'grass',kind:'grass',title:'草地',summary:'点一下，种一朵花。',action:'种花'});
   const pathGroup=new THREE.Group();scene.add(pathGroup);
   // The path is a river: a soft band of water with flow marks drifting downstream.
-  const riverW=0.95;
+  const riverW=0.5;
   const riverMat=new THREE.MeshStandardMaterial({color:0xb6cdd0,roughness:.72,metalness:.03,side:THREE.DoubleSide});
   const flowMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.65});
   const flowMarks=[];
@@ -79,7 +79,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       const p0=c.getPointAt(t0),p1=c.getPointAt(t1);
       const a0=c.getTangentAt(t0),a1=c.getTangentAt(t1);
       const n0={x:-a0.z,z:a0.x},n1={x:-a1.z,z:a1.x};
-      const w0=riverW*(0.82+0.34*Math.abs(Math.sin(t0*7.5+1.3))),w1=riverW*(0.82+0.34*Math.abs(Math.sin(t1*7.5+1.3)));
+      const w0=riverW,w1=riverW;
       pos.push(p0.x+n0.x*w0,.004,p0.z+n0.z*w0, p0.x-n0.x*w0,.004,p0.z-n0.z*w0, p1.x+n1.x*w1,.004,p1.z+n1.z*w1);
       pos.push(p0.x-n0.x*w0,.004,p0.z-n0.z*w0, p1.x-n1.x*w1,.004,p1.z-n1.z*w1, p1.x+n1.x*w1,.004,p1.z+n1.z*w1);
     }
@@ -88,6 +88,28 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     for(let k=0;k<9;k++){
       const mark=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.012,0),new THREE.Vector3(0,.012,0)]),flowMat);
       pathGroup.add(mark);flowMarks.push({curve:c,mark,t:(k/9+Math.random()*.04)%1});
+    }
+  }
+  // A thin path connects each artifact back to its river bank.
+  const linkMat=new THREE.LineDashedMaterial({color:0x8b8f83,dashSize:.32,gapSize:.3,transparent:true,opacity:.6});
+  function nearestOnRiver(x,z){
+    let best=null;
+    for(const c of allPaths)for(let i=0;i<=50;i++){const t=i/50;const p=c.getPointAt(t);const d=Math.hypot(x-p.x,z-p.z);if(!best||d<best.d)best={d,p};}
+    return best;
+  }
+  function link(p){
+    const near=nearestOnRiver(p.x,p.z); if(!near)return;
+    const mid={x:(near.p.x+p.x)/2+(Math.random()-.5)*.3,z:(near.p.z+p.z)/2+(Math.random()-.5)*.3};
+    const pts=[new THREE.Vector3(near.p.x,.01,near.p.z),new THREE.Vector3(mid.x,.01,mid.z),new THREE.Vector3(p.x,.01,p.z)];
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),linkMat);line.computeLineDistances();scene.add(line);
+  }
+  // A hill is a few hand-drawn contour rings.
+  function hill(p,rings,strength){
+    for(let r=0;r<rings;r++){
+      const rr=1.9+r*.85, pts=[];
+      for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;const wobble=1+Math.sin(a*3+r)*.06+ (Math.random()-.5)*.05;pts.push(new THREE.Vector3(p.x+Math.cos(a)*rr*wobble,.012,p.z+Math.sin(a)*rr*wobble));}
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.5-strength*.06}));
+      scene.add(line);
     }
   }
   // Scattered marks: the field is a drawing, not a lawn.
@@ -165,7 +187,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const pos=rightPath.getPointAt(t), tan=rightPath.getTangentAt(t);
     // Gates are forks beside the road, not on it.
     const side=index%2?1:-1, perp={x:-tan.z,z:tan.x};
-    const x=pos.x+perp.x*side*1.7, z=pos.z+perp.z*side*1.7;
+    const x=pos.x+perp.x*side*3.8, z=pos.z+perp.z*side*3.8;
     const normal={x:-perp.x*side,z:-perp.z*side};
     const facing=Math.atan2(normal.x,normal.z);
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
@@ -216,7 +238,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const rnd=mulberry32(777+i*53);
     const pos=leftPath.getPointAt(def.t),tan=leftPath.getTangentAt(def.t);
     const px=-tan.z,pz=tan.x;
-    const x=pos.x+px*def.side*2.1,z=pos.z+pz*def.side*2.1;
+    const x=pos.x+px*def.side*3.4,z=pos.z+pz*def.side*3.4;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
     const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
     const formScale=1.4,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
@@ -278,6 +300,13 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   // Rotate around the body's centre, while keeping the unfolding hinges at ground level.
   for(const child of body.children)child.position.y-=.43;
   register(body,{id:'cube',kind:'cube',title:'这是你',summary:'轻点一下，翻个跟头。也可以按 F。',action:'翻个跟头'});
+  for(const g of gates){link({x:g.x,z:g.z});}
+  for(const o of infoObjects){link({x:o.x,z:o.z});}
+  // Two POIs sit in new terrain: a hill under aicad, a low mound under SiteScout.
+  for(const g of gates){
+    if(g.project.id==='aicad'){hill({x:g.x,z:g.z},3,1);g.hill=1;}
+    if(g.project.id==='sitescout'){hill({x:g.x,z:g.z},2,.4);g.mound=1;}
+  }
   const life=createCubeLife({THREE,scene,reducedMotion});
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
@@ -288,11 +317,14 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const blobSeed=mulberry32(123);
   const blob2d=[];
   for(let i=0;i<=32;i++){const a=i/32*Math.PI*2;const rr=PIT.r*(0.72+(blobSeed()-.5)*0.42+Math.sin(a*2.7)*0.09);blob2d.push(new THREE.Vector2(PIT.x+Math.cos(a)*rr,-(PIT.z+Math.sin(a)*rr)));}
-  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshStandardMaterial({color:0x8fb0b6,roughness:.5,metalness:.05}));
+  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshStandardMaterial({color:0xdfe9ea,roughness:.22,metalness:.12,transparent:true,opacity:.94}));
   water.rotation.x=-Math.PI/2;water.position.y=.016;pit.add(water);
   const rimPts=blob2d.map(v=>new THREE.Vector3(v.x,.02,-v.y));
   const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rimPts),new THREE.LineBasicMaterial({color:palette.edge,transparent:true,opacity:.75}));
   pit.add(rim);
+  // A faint, offset reflection: the surface reads as a mirror, not a lake.
+  const ghostCube=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.72),new THREE.MeshBasicMaterial({color:0x6d7a74,transparent:true,opacity:.13,depthWrite:false}));
+  ghostCube.position.set(PIT.x-.55,.12,PIT.z+.45);ghostCube.rotation.y=.4;pit.add(ghostCube);
   register(pit,{id:'pit',kind:'pit',title:'一潭黑水',summary:'走到水上，感叹号之后掉进去。下面通向 Graybox。',action:'掉下去'});
   const gateMarkCanvas=document.createElement('canvas');gateMarkCanvas.width=128;gateMarkCanvas.height=128;
   const gateMarkCtx=gateMarkCanvas.getContext('2d');
@@ -385,7 +417,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const zoomBy=amount=>{zoom=Math.max(.5,Math.min(1.9,zoom*amount));};
   const wheelZoom=event=>{event.preventDefault();zoomBy(Math.exp(event.deltaY*.0009));};
   canvas.addEventListener('wheel',wheelZoom,{passive:false});
-  function tick(t){if(disposed)return;frameId=requestAnimationFrame(tick);const dt=Math.min(last?(t-last)/1000:1/60,.035);last=t;cooldown=Math.max(0,cooldown-dt);
+  function tick(t){if(disposed)return;frameId=requestAnimationFrame(tick);const prevCubeX=cube.x,prevCubeZ=cube.z;const dt=Math.min(last?(t-last)/1000:1/60,.035);last=t;cooldown=Math.max(0,cooldown-dt);
     if(!paused){
       let desiredX=0,desiredZ=0;
       if(targetId){const g=worldGate(targetId);const offset=travelPhase===0?2.4:.05;const tx=g.x+g.normal.x*offset,tz=g.z+g.normal.z*offset;const distance=Math.hypot(tx-cube.x,tz-cube.z);if(distance<.4&&travelPhase===0)travelPhase=1;const speed=Math.min(6.6,Math.max(1.4,distance*3.4));if(distance>.01){desiredX=(tx-cube.x)/distance*speed;desiredZ=(tz-cube.z)/distance*speed;}}
@@ -458,7 +490,10 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const wantedSpan=(mode==='overview'?overviewSpan:walkSpan)*zoom;currentSpan+=(wantedSpan-currentSpan)*lerp;
     camera.left=-currentSpan*aspect;camera.right=currentSpan*aspect;camera.top=currentSpan;camera.bottom=-currentSpan;camera.position.copy(look).add(cameraOffset);camera.lookAt(look);camera.updateProjectionMatrix();
     if(arrivePulse>0)arrivePulse=Math.max(0,arrivePulse-dt*2.2);
-    if(arrivedGate&&!inputX&&!inputZ&&!targetId&&!targetPoint){dwell+=dt;gateMarkSprite.visible=true;gateMarkSprite.position.set(cube.x,1.9+Math.sin(dwell*8)*.04,cube.z);if(dwell>.7){dwell=0;gateMarkSprite.visible=false;enterGate(arrivedGate);}}else{dwell=0;gateMarkSprite.visible=false;}
+    if(arrivedGate){
+      const still=Math.abs(cube.x-prevCubeX)<.02&&Math.abs(cube.z-prevCubeZ)<.02;
+      if(still){dwell+=dt;gateMarkSprite.visible=true;gateMarkSprite.position.set(cube.x,1.9+Math.sin(dwell*8)*.04,cube.z);if(dwell>.7){dwell=0;gateMarkSprite.visible=false;enterGate(arrivedGate);}}else{dwell=0;gateMarkSprite.visible=false;}
+    }else{dwell=0;gateMarkSprite.visible=false;}
     for(const f of flowMarks){f.t+=dt*.05;if(f.t>1)f.t-=1;const p=f.curve.getPointAt(f.t),tn=f.curve.getTangentAt(f.t);const attr=f.mark.geometry.attributes.position;attr.setXYZ(0,p.x-tn.x*.34,.012,p.z-tn.z*.34);attr.setXYZ(1,p.x+tn.x*.34,.012,p.z+tn.z*.34);attr.needsUpdate=true;}
     if(arrivedGate){const ag=worldGate(arrivedGate);if(!ag||Math.hypot(cube.x-ag.x,cube.z-ag.z)>2.2){arrivedGate=null;onGateArrive(null);}}
     const near=nearestGate();const newNear=near&&Math.hypot(cube.x-near.x,cube.z-near.z)<4.5?near.id:null;if(newNear!==nearId){nearId=newNear;onNear(newNear?near.project:null);}
@@ -477,7 +512,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     setInput,jump,flip,goTo,goToPoint,enterGate,activateObject,activateFocused,focusProject,setMode,setPaused,setZoom:zoomBy,clearObjectHover:()=>pointerLeave(),
     setReducedMotion(value){reducedMotion=!!value;life.setReducedMotion(reducedMotion);},
     setFilter(value){filter=value||'all';},
-    getState(){return{cube:{...cube},flowers:flowers.length,onGrass:onGrass(cube.x,cube.z),trample:trample.length,pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
+    getState(){return{cube:{...cube},arrivedGate,flowers:flowers.length,onGrass:onGrass(cube.x,cube.z),trample:trample.length,pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
     restore(state){if(state?.cube&&Number.isFinite(state.cube.x)&&Number.isFinite(state.cube.z)){cube.x=state.cube.x;cube.z=state.cube.z;}if(state?.mode)setMode(state.mode);resting=!!state?.resting;life.reset();if(resting)life.emit('rest',{x:cube.x,z:cube.z});jumpY=jumpV=flipRemaining=flipAngle=0;setPaused(false);},
     getScreenPosition(id){const g=worldGate(id);return g?projectScreen(g.x,1.6,g.z+.3):null;},
     getPathScreenPosition(t){const p=rightPath.getPointAt(Math.max(0,Math.min(1,t)));return projectScreen(p.x,.2,p.z);},

@@ -302,6 +302,20 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     art.add(new THREE.Mesh(new THREE.TubeGeometry(curve,170,.02,5,false),ink));
     art.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map(v=>new THREE.Vector3(v.x+.03,v.y+.02,v.z)),false,'catmullrom',.3),120,.012,4,false),ghost));
     const baseLine=new THREE.Mesh(new THREE.PlaneGeometry(gw+.34,.035),ghost);baseLine.rotation.x=-Math.PI/2;baseLine.position.set(0,.014,.5);form.add(baseLine);
+    // A small site plan on the ground inside the circle, like the reference's plots.
+    const ps=mulberry32(500+index*71);
+    const plan=new THREE.Group();plan.rotation.x=-Math.PI/2;plan.rotation.z=(ps()-.5)*.5;plan.position.y=.028;form.add(plan);
+    const plotW=gw*1.05,plotH=gw*.8,plotPts=[];
+    for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,j=()=>(ps()-.5)*.05;plotPts.push([Math.cos(a)*plotW/2+j(),Math.sin(a)*plotH/2+j(),0]);}
+    pathLine(plan,[...plotPts,plotPts[0]],0x3c4138,.5);
+    for(let k=0;k<2;k++){
+      const bw=.3+ps()*.34,bh=.22+ps()*.26,bx=(-.28+k*.52)*plotW,by=(ps()-.5)*plotH*.45;
+      pathLine(plan,[[bx,by+bh/2,0],[bx+bw,by+bh/2,0],[bx+bw,by-bh/2,0],[bx,by-bh/2,0],[bx,by+bh/2,0]],0x3c4138,.62);
+      pathLine(plan,[[bx+bw*.55,by+bh/2,0],[bx+bw*.55,by-bh/2,0]],0x3c4138,.35);
+    }
+    for(let k=0;k<7;k++){const hx0=-plotW*.46+k*.075,hy0=-plotH*.42;pathLine(plan,[[hx0,hy0,0],[hx0+.07,hy0+.18,0]],0x3c4138,.3);}
+    for(let k=0;k<3;k++){const tx=(ps()-.5)*plotW*.75,ty=(ps()-.5)*plotH*.7,r=.05+ps()*.04,c=[];for(let i=0;i<=14;i++){const a=i/14*Math.PI*2;c.push([tx+Math.cos(a)*r,ty+Math.sin(a)*r,0]);}pathLine(plan,c,0x3c4138,.45);}
+
     // A few contour arcs lap around the circle, like a map.
     const car=mulberry32(1200+index*53);
     for(const [scale,alpha] of [[1.5,.45],[1.85,.3]]){

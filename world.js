@@ -25,21 +25,21 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   // on the right branch, and the water closes the right branch.
   const makeRiver=points=>new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');
   const forkPt=new THREE.Vector3(0,0,0);
-  const mainPath=makeRiver([[-16,6],[-8,4.5],[-3,1.8],[0,0]]);
-  const leftPath=makeRiver([[0,0],[-5,-1.6],[-11,-4]]);
-  const rightPath=makeRiver([[0,0],[5,-1.4],[11,-3.6],[16,-5.6]]);
-  // The river continues far past the sheet, so it fills the frame at any zoom.
-  const mainTail=makeRiver([[-48,8.5],[-32,7],[-16,6]]);
-  const rightTail=makeRiver([[16,-5.6],[26,-6.6],[38,-7.4],[52,-8]]);
+  // Reference-2 course: a long run across the sheet, one rounded turn, then out below.
+  const mainPath=makeRiver([[-16,7],[-8,7.1],[-2,6.7],[4,5.4],[10,2.4],[13,-2.2]]);
+  const leftPath=makeRiver([[-8,7.1],[-9.6,3.4],[-10.6,-.6],[-10.5,-4.6]]);
+  const rightPath=makeRiver([[13,-2.2],[14,-8],[14,-16],[14,-26]]);
+  const mainTail=makeRiver([[-50,7.4],[-32,7.1],[-16,7]]);
+  const rightTail=makeRiver([[14,-26],[14,-40]]);
   const allPaths=[mainTail,mainPath,leftPath,rightPath,rightTail];
   const onBranch=(c,t,side)=>{const p=c.getPointAt(t),tan=c.getTangentAt(t),nx=-tan.z,nz=tan.x;return{x:p.x+nx*side*4.4,z:p.z+nz*side*4.4,angle:Math.atan2(tan.x,tan.z)};};
   const layoutRand=(()=>{let sd=9731;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};})();
   const turned=o=>({...o,angle:o.angle+(layoutRand()-.5)*1.15});
   const artifactLayout={
-    createjunior:turned(onBranch(rightPath,.16,1)),
-    'spatial-canvas':turned(onBranch(rightPath,.46,-1)),
-    aicad:turned(onBranch(rightPath,.72,1)),
-    sitescout:turned(onBranch(rightPath,.92,-1))
+    createjunior:turned(onBranch(mainPath,.46,1)),
+    'spatial-canvas':turned(onBranch(mainPath,.74,-1)),
+    aicad:turned(onBranch(rightPath,.34,1)),
+    sitescout:turned(onBranch(rightPath,.74,-1))
   };
   const pavilionAt={x:-8.6,z:-4.6};
   const infoLayout={
@@ -89,22 +89,20 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     }));
     return new THREE.Shape([...sides[0],...sides[1].reverse()]);
   }
-  // The river is one bold ink line, laid out like the reference's thick black stroke.
-  const inkLineMat=new THREE.MeshBasicMaterial({color:0x2b2f2a,side:THREE.DoubleSide});
-  function band(c,w,y){
-    const pos=[];
-    for(let i=0;i<200;i++){
-      const t0=i/200,t1=(i+1)/200;
-      const p0=c.getPointAt(t0),p1=c.getPointAt(t1);
-      const a0=c.getTangentAt(t0),a1=c.getTangentAt(t1);
-      pos.push(p0.x-a0.z*w,y,p0.z+a0.x*w, p0.x+a0.z*w,y,p0.z-a0.x*w, p1.x-a1.z*w,y,p1.z+a1.x*w);
-      pos.push(p0.x+a0.z*w,y,p0.z-a0.x*w, p1.x+a1.z*w,y,p1.z-a1.x*w, p1.x-a1.z*w,y,p1.z+a1.x*w);
+  for(const c of [...allPaths].reverse()){
+    for(const [padding,y,mat] of [[.2,.025,bankMat],[0,.038,riverMat]]){
+      const mesh=new THREE.Mesh(new THREE.ShapeGeometry(riverShape(c,padding)),mat);
+      mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.receiveShadow=true;pathGroup.add(mesh);
     }
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
-    const mesh=new THREE.Mesh(g,inkLineMat);mesh.receiveShadow=true;pathGroup.add(mesh);
+    // Curved, staggered streaks follow the stream with several lengths and lanes.
+    const count=Math.round(c.getLength()/6);
+    for(let k=0;k<count;k++){
+      const points=Array.from({length:8},()=>new THREE.Vector3());
+      const mark=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),flowMat);
+      pathGroup.add(mark);
+      flowMarks.push({curve:c,mark,t:k/count,lane:Math.sin(k*2.4)*.48,length:.25+(k%4)*.16});
+    }
   }
-  for(const c of allPaths)band(c,.2,.05);
-
   // Reuse sampled bank segments for terrain masking and body queries. Avoid
   // constructing millions of curve vectors while drawing the extended field.
   const riverSamples=allPaths.map(curve=>({curve,points:Array.from({length:361},(_,i)=>curve.getPointAt(i/360))}));
@@ -429,7 +427,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
   // A dark pool at the edge of the territory. Stand at its rim and it takes you.
-  const PIT={x:-13.4,z:8.2,r:1.9};
+  const PIT={x:-19,z:1.5,r:1.9};
   const pit=new THREE.Group();scene.add(pit);
   const poolPts=[];
   for(let i=0;i<16;i++){

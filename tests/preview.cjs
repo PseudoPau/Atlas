@@ -110,9 +110,11 @@ fs.mkdirSync(OUTPUT, {recursive:true});
 
     await clickFirst(['#directoryToggle','#directory-toggle','[data-action="directory"]']);
     await clickFirst(['[data-go-project="sitescout"]','[data-locate-project="sitescout"]']);
+    await page.waitForFunction(()=>document.getElementById('nearGo').dataset.kind==='arrived',{timeout:30000});
+    await page.locator('#nearGo').click();
     await page.waitForURL('**/#project/sitescout',{timeout:30000});
     assert(await page.locator('article[data-project="sitescout"]').isVisible());
-    checks.push('Distant gate navigation physically reaches collision and opens project');
+    checks.push('Distant gate navigation arrives, then a confirm opens the project');
     await clickFirst(['#backHome','#back-home','[data-action="back"]']);
     await page.waitForFunction(()=>!location.hash.startsWith('#project/'));
     await page.waitForTimeout(1400);

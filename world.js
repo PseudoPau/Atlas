@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import { createCubeLife } from './cube-life.js';
 
 /** A small exhibition landscape. The host owns page navigation; this module owns the body. */
-export function createWorld({canvas, projects = [], reducedMotion = false, onNear = () => {}, onEnter = () => {}, onHover = () => {}, onObjectFocus = () => {}, onInteract = () => {}, isInteractionOverlay = () => false, onModeChange = () => {}, onFrame = () => {}, onGateArrive = () => {}, onMark = () => {}, visitor = ''}) {
+export function createWorld({canvas, projects = [], reducedMotion = false, onNear = () => {}, onEnter = () => {}, onHover = () => {}, onObjectFocus = () => {}, onInteract = () => {}, isInteractionOverlay = () => false, onModeChange = () => {}, onFrame = () => {}, onGateArrive = () => {}, onMark = () => {}, onSound = () => {}, visitor = ''}) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
   renderer.setClearColor(0xffffff);
@@ -24,11 +24,11 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   // A road that forks: products on the right branch, meta on the left branch,
   // and the water at the end of the right branch.
   const forkPt=new THREE.Vector3(0,0,0);
-  // The road crosses the screen horizontally: it enters from the left,
-  // forks in the middle, and runs out to the right where the water waits.
-  const mainPath=new THREE.CatmullRomCurve3([new THREE.Vector3(-13,0,4.6),new THREE.Vector3(-8,0,2.9),new THREE.Vector3(-3.6,0,1.3),forkPt],false,'catmullrom',.5);
-  const leftPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(-2.8,0,-1.3),new THREE.Vector3(-6,0,-2.8),new THREE.Vector3(-9.5,0,-4.4)],false,'catmullrom',.5);
-  const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(4.2,0,-1.6),new THREE.Vector3(8.6,0,-3.2),new THREE.Vector3(12.4,0,-4.6),new THREE.Vector3(15.5,0,-5.8)],false,'catmullrom',.5);
+  // The river crosses the screen: it enters from the left, forks in the middle,
+  // and runs out to the right where its water pools.
+  const mainPath=new THREE.CatmullRomCurve3([new THREE.Vector3(-14.5,0,5.2),new THREE.Vector3(-11,0,3.8),new THREE.Vector3(-8.4,0,5.2),new THREE.Vector3(-5.6,0,3.4),new THREE.Vector3(-2.6,0,1.4),forkPt],false,'catmullrom',.5);
+  const leftPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(-2.4,0,-1.8),new THREE.Vector3(-4.6,0,-1.2),new THREE.Vector3(-7,0,-3.4),new THREE.Vector3(-9.6,0,-5)],false,'catmullrom',.5);
+  const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(3.2,0,-1.8),new THREE.Vector3(5.6,0,-3.6),new THREE.Vector3(8.2,0,-2.4),new THREE.Vector3(10.6,0,-4.6),new THREE.Vector3(12.6,0,-4.2),new THREE.Vector3(15,0,-6)],false,'catmullrom',.5);
   const allPaths=[mainPath,leftPath,rightPath];
   const pathBounds={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
   for(const c of allPaths)for(let i=0;i<=40;i++){const p=c.getPointAt(i/40);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
@@ -67,14 +67,47 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   grass.rotation.x=-Math.PI/2;grass.position.y=-.01;grass.receiveShadow=true;scene.add(grass);
   register(grass,{id:'grass',kind:'grass',title:'草地',summary:'点一下，种一朵花。',action:'种花'});
   const pathGroup=new THREE.Group();scene.add(pathGroup);
-  // One dashed line per branch: a route, not a band.
-  const roadMat=new THREE.LineDashedMaterial({color:0x8b8f83,dashSize:.5,gapSize:.38,transparent:true,opacity:.75});
+  // The path is a river: a soft band of water with flow marks drifting downstream.
+  const riverW=1.28;
+  const riverMat=new THREE.MeshStandardMaterial({color:0xb6cdd0,roughness:.72,metalness:.03,side:THREE.DoubleSide});
+  const flowMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.65});
+  const flowMarks=[];
   for(const c of allPaths){
-    const rpts=[];
-    for(let i=0;i<=120;i++){const tt=i/120;const p=c.getPointAt(tt);rpts.push(new THREE.Vector3(p.x+(Math.random()-.5)*.05,.015,p.z+(Math.random()-.5)*.05));}
-    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(rpts),roadMat);line.computeLineDistances();pathGroup.add(line);
+    const pos=[];
+    for(let i=0;i<140;i++){
+      const t0=i/140,t1=(i+1)/140;
+      const p0=c.getPointAt(t0),p1=c.getPointAt(t1);
+      const a0=c.getTangentAt(t0),a1=c.getTangentAt(t1);
+      const n0={x:-a0.z,z:a0.x},n1={x:-a1.z,z:a1.x};
+      const w0=riverW*(0.82+0.34*Math.abs(Math.sin(t0*7.5+1.3))),w1=riverW*(0.82+0.34*Math.abs(Math.sin(t1*7.5+1.3)));
+      pos.push(p0.x+n0.x*w0,.004,p0.z+n0.z*w0, p0.x-n0.x*w0,.004,p0.z-n0.z*w0, p1.x+n1.x*w1,.004,p1.z+n1.z*w1);
+      pos.push(p0.x-n0.x*w0,.004,p0.z-n0.z*w0, p1.x-n1.x*w1,.004,p1.z-n1.z*w1, p1.x+n1.x*w1,.004,p1.z+n1.z*w1);
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+    const mesh=new THREE.Mesh(g,riverMat);mesh.receiveShadow=true;pathGroup.add(mesh);
+    for(let k=0;k<9;k++){
+      const mark=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.012,0),new THREE.Vector3(0,.012,0)]),flowMat);
+      pathGroup.add(mark);flowMarks.push({curve:c,mark,t:(k/9+Math.random()*.04)%1});
+    }
   }
-  const clearingMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
+  // Scattered marks: the field is a drawing, not a lawn.
+  const markMat=new THREE.LineBasicMaterial({color:0x8d9683,transparent:true,opacity:.38});
+  const markGroup=new THREE.Group();scene.add(markGroup);
+  const markPositions=[];
+  for(let i=0;i<160;i++){
+    const angle=Math.random()*Math.PI*2, len=.12+Math.random()*.34;
+    const x=(Math.random()-.5)*34, z=(Math.random()-.5)*22-2;
+    markPositions.push(x,0.012,z, x+Math.cos(angle)*len,0.012,z+Math.sin(angle)*len);
+  }
+  const markGeo=new THREE.BufferGeometry();markGeo.setAttribute('position',new THREE.Float32BufferAttribute(markPositions,3));
+  markGroup.add(new THREE.LineSegments(markGeo,markMat));
+  function riverAt(x,z){
+    let best=null;
+    for(const c of allPaths)for(let i=0;i<=40;i++){const t=i/40;const p=c.getPointAt(t);const d=Math.hypot(x-p.x,z-p.z);if(!best||d<best.d)best={d,curve:c,t};}
+    if(!best||best.d>riverW*.9)return null;
+    const tan=best.curve.getTangentAt(best.t);
+    return {x:tan.x,z:tan.z};
+  }
   function edges(mesh, opacity=.42) {
     const mat = lineMaterial.clone(); mat.opacity = opacity;
     const edge = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 22),mat);
@@ -169,9 +202,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     hit.userData.interaction={id:project.id,kind:'gate',projectId:project.id};pickRoots.push(hit);
     const labelY=ghS+.6;
     const edgeLines=[];form.traverse(o=>{if(o.isLineSegments)edgeLines.push(o);});
-    const ring=new THREE.Mesh(new THREE.RingGeometry(1.15*formScale,1.3*formScale,48),new THREE.MeshBasicMaterial({color:0xb4693f,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
-    ring.rotation.x=-Math.PI/2;ring.position.y=.02;group.add(ring);
-    gates.push({id:project.id,project,facing,x,z,normal,group,threshold,hit,labelY,tint,edgeLines,ring});
+    gates.push({id:project.id,project,facing,x,z,normal,group,threshold,hit,labelY,tint,edgeLines});
   });
   // Everything that is not a project still lives in the field as a small artifact,
   // drawn with the same loose line as the gates.
@@ -203,24 +234,15 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     hitBox.position.y=.8;hitBox.castShadow=false;form.add(hitBox);
     const descriptor={id:'info:'+def.route,kind:'info',route:def.route,title:def.title,summary:def.summary,action:def.action};
     const edgeLines=[];form.traverse(o=>{if(o.isLineSegments)edgeLines.push(o);});
-    const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,1.66,40),new THREE.MeshBasicMaterial({color:0xb4693f,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
-    ring.rotation.x=-Math.PI/2;ring.position.y=.02;group.add(ring);
     register(group,descriptor);
-    infoObjects.push({group,x,z,descriptor,ring,edgeLines});
+    infoObjects.push({group,x,z,descriptor,edgeLines});
   });
 
-  // A small white clearing under every artifact, so the wire form reads on grass.
-  const clearings=[...gates.map(g=>({x:g.x,z:g.z})),...infoObjects.map(o=>({x:o.x,z:o.z}))];
-  for(const p of clearings){
-    const d=new THREE.Mesh(new THREE.CircleGeometry(1.9,32),clearingMat);d.rotation.x=-Math.PI/2;d.position.set(p.x,.005,p.z);pathGroup.add(d);
-  }
   // Grass slows the body down and keeps a pressed trace behind it.
   function onGrass(x,z){
     let best=1e9;
     for(const c of allPaths)for(let i=0;i<=60;i++){const p=c.getPointAt(i/60);const d=Math.hypot(x-p.x,z-p.z);if(d<best)best=d;}
-    if(best<1.15)return false;
-    for(const p of clearings)if(Math.hypot(x-p.x,z-p.z)<1.8)return false;
-    return true;
+    return best>=riverW*1.02;
   }
   const trample=[];
   const trampleMat=new THREE.MeshBasicMaterial({color:0xa8b794,transparent:true,opacity:.38,depthWrite:false});
@@ -266,7 +288,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const blobSeed=mulberry32(123);
   const blob2d=[];
   for(let i=0;i<=32;i++){const a=i/32*Math.PI*2;const rr=PIT.r*(0.72+(blobSeed()-.5)*0.42+Math.sin(a*2.7)*0.09);blob2d.push(new THREE.Vector2(PIT.x+Math.cos(a)*rr,-(PIT.z+Math.sin(a)*rr)));}
-  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshStandardMaterial({color:0x9fb4b6,roughness:.55,metalness:.04}));
+  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshStandardMaterial({color:0x8fb0b6,roughness:.5,metalness:.05}));
   water.rotation.x=-Math.PI/2;water.position.y=.016;pit.add(water);
   const rimPts=blob2d.map(v=>new THREE.Vector3(v.x,.02,-v.y));
   const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rimPts),new THREE.LineBasicMaterial({color:palette.edge,transparent:true,opacity:.75}));
@@ -279,12 +301,12 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const alertTex=new THREE.CanvasTexture(alertCanvas);
   const pitAlertSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:alertTex,transparent:true,depthWrite:false}));
   pitAlertSprite.visible=false;pitAlertSprite.scale.set(.9,.9,1);scene.add(pitAlertSprite);
-  let pitAlert=0;
+  let pitAlert=0,poolIntent=false,dwell=0;
 
   const c0=mainPath.getPointAt(0.72);const cube={x:c0.x,z:c0.z,vx:0,vz:0};
   let mode='walk',paused=false,disposed=false,inputX=0,inputZ=0,targetId=null,targetPoint=null,resting=false,travelPhase=0,cooldown=1.2,nearId=null,hoverId=null,filter='all';
   let hoveredObject=null,focusedObject=null,focusKey='',lastObjectAction=null,pendingRest=false;
-  let jumpY=0,jumpV=0,flipAngle=0,flipRemaining=0,frameId=0,last=0,width=1,height=1,yaw=0;
+  let stepClock=0,jumpY=0,jumpV=0,flipAngle=0,flipRemaining=0,frameId=0,last=0,width=1,height=1,yaw=0;
   let hasMoved=false,jumpCount=0,flipCount=0;
   let transition=null,transitionId=null,transitionTime=0,unfold=0,transitionYaw=0,pitSink=0,arrivedGate=null,arrivePulse=0,hairlineOpacity=.1;
   const targetCamera=new THREE.Vector3(cube.x,0,cube.z-3.1), look=new THREE.Vector3().copy(targetCamera);
@@ -299,17 +321,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   window.addEventListener('resize',resize);resize();
   function setMode(next){if(next!=='overview'&&next!=='walk')return;mode=next;onModeChange(mode);}
   function clearMotion(){cube.vx=0;cube.vz=0;inputX=0;inputZ=0;targetId=null;targetPoint=null;pendingRest=false;}
-  function resetTransition(){transition=null;transitionId=null;transitionTime=0;unfold=0;pitSink=0;pitAlert=0;if(pitAlertSprite)pitAlertSprite.visible=false;body.scale.set(1,1,1);body.rotation.y=0;poseBody(0);}
+  function resetTransition(){transition=null;transitionId=null;transitionTime=0;unfold=0;pitSink=0;pitAlert=0;poolIntent=false;if(pitAlertSprite)pitAlertSprite.visible=false;body.scale.set(1,1,1);body.rotation.y=0;poseBody(0);}
   function setPaused(value){paused=!!value;clearMotion();hoveredObject=null;focusKey='';onObjectFocus(null);if(paused&&transition&&transition!=='entered')resetTransition();if(!paused){resetTransition();cooldown=1.1;const g=nearestGate();if(g&&Math.hypot(cube.x-g.x,cube.z-g.z)<2){cube.x=g.x+g.normal.x*2.25;cube.z=g.z+g.normal.z*2.25;}}}
   function nearestGate(){let closest=null,best=Infinity;for(const g of gates){const d=Math.hypot(cube.x-g.x,cube.z-g.z);if(d<best){best=d;closest=g;}}return closest;}
   function wake(){pendingRest=false;if(resting){resting=false;jumpY=Math.max(jumpY,.67);jumpV=0;life.emit('wake',{x:cube.x,z:cube.z});}}
   function sit(){clearMotion();resting=true;jumpY=jumpV=flipRemaining=flipAngle=0;cube.x=bench.position.x;cube.z=bench.position.z;life.emit('rest',{x:cube.x,z:cube.z});setMode('overview');}
-  function goTo(id){const g=worldGate(id);if(!g)return;arrivedGate=null;onGateArrive(null);wake();resetTransition();paused=false;targetPoint=null;targetId=id;travelPhase=0;inputX=inputZ=0;cooldown=.1;hasMoved=true;setMode('walk');}
+  function goTo(id){const g=worldGate(id);if(!g)return;if(arrivedGate===id){enterGate(id);return;}arrivedGate=null;onGateArrive(null);wake();resetTransition();paused=false;targetPoint=null;targetId=id;travelPhase=0;inputX=inputZ=0;cooldown=.1;hasMoved=true;setMode('walk');}
   function goToPoint(x,z){if(paused||!Number.isFinite(x)||!Number.isFinite(z))return;wake();targetId=null;targetPoint={x,z};inputX=inputZ=0;hasMoved=true;setMode('walk');}
   function focusProject(id){goTo(id);}
   function setInput(x,z){inputX=Number.isFinite(x)?x:0;inputZ=Number.isFinite(z)?z:0;if(inputX||inputZ){if(arrivedGate){arrivedGate=null;onGateArrive(null);}wake();hoveredObject=null;hoverId=null;onHover(null);targetId=null;targetPoint=null;hasMoved=true;if(mode==='overview')setMode('walk');}}
-  function enterGate(id){const g=worldGate(id);if(!g)return;arrivedGate=null;onGateArrive(null);wake();resetTransition();paused=true;clearMotion();jumpY=jumpV=flipRemaining=flipAngle=0;transition='impact';transitionId=id;transitionTime=0;transitionYaw=g.facing;}
-  function jump(){if(paused||jumpY>.001)return;wake();jumpV=4.7;jumpCount++;life.emit('jump',{x:cube.x,z:cube.z});hasMoved=true;}
+  function enterGate(id){const g=worldGate(id);if(!g)return;onSound('enter');arrivedGate=null;onGateArrive(null);wake();resetTransition();paused=true;clearMotion();jumpY=jumpV=flipRemaining=flipAngle=0;transition='impact';transitionId=id;transitionTime=0;transitionYaw=g.facing;}
+  function jump(){if(paused||jumpY>.001)return;wake();onSound('jump');jumpV=4.7;jumpCount++;life.emit('jump',{x:cube.x,z:cube.z});hasMoved=true;}
   function flip(){if(paused||flipRemaining>0)return;wake();flipCount++;flipRemaining=Math.PI*2;if(jumpY<.01)jumpV=4.9;life.emit('roll',{x:cube.x,z:cube.z});hasMoved=true;}
   const objectPosition=new THREE.Vector3();
   function updateObjectFocus(){
@@ -319,7 +341,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     focusedObject=descriptor;const key=(descriptor?.id||'')+':'+resting;
     if(key!==focusKey){focusKey=key;onObjectFocus(descriptor?.kind==='bench'&&resting?{...descriptor,title:'歇一会儿',summary:'移动、跳跃或翻转，即可继续探索。',action:'起身'}:descriptor);}
   }
-  function enterPit(){if(paused||transition||resting)return;pitAlert=0;pitAlertSprite.visible=false;paused=true;clearMotion();jumpY=jumpV=flipRemaining=flipAngle=0;transition='pit';transitionId='graybox';transitionTime=0;body.scale.set(1,1,1);}
+  function enterPit(){if(paused||transition||resting)return;onSound('splash');pitAlert=0;poolIntent=false;pitAlertSprite.visible=false;paused=true;clearMotion();jumpY=jumpV=flipRemaining=flipAngle=0;transition='pit';transitionId='graybox';transitionTime=0;body.scale.set(1,1,1);}
   function activateObject(id){if(paused||transition)return;const entry=interactables.get(id);if(!entry)return;const object=entry.descriptor;lastObjectAction=id;
     if(object.kind==='artifact'){clearMotion();onInteract(object);}
     else if(object.kind==='bench'){if(resting)wake();else{goToPoint(bench.position.x,bench.position.z);pendingRest=true;}onInteract(object);}
@@ -346,6 +368,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const size=.1+Math.random()*.06;
     for(let j=0;j<3;j++){const a=j/3*Math.PI*2+Math.random()*.3;const pts=[new THREE.Vector3(-Math.cos(a)*size,0,-Math.sin(a)*size),new THREE.Vector3(Math.cos(a)*size,0,Math.sin(a)*size)];g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),flowerMats[k]));}
     flowers.push(g);
+    onSound('flower');
     onMark({x:point.x,z:point.z,name:visitor,time:Date.now(),screen:projectScreen(point.x,.3,point.z),color:k});
   }
   function pointerClick(event){if(paused)return;const hit=pick(event);if(!hit)return;const {descriptor,point}=hit;if(descriptor.kind==='gate'){if(arrivedGate===descriptor.projectId)enterGate(descriptor.projectId);else goTo(descriptor.projectId);}else if(descriptor.kind==='grass')plantFlower(point);else if(descriptor.kind==='ground')goToPoint(point.x,point.z);else activateObject(descriptor.id);}
@@ -361,18 +384,25 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       else if(targetPoint){const dx=targetPoint.x-cube.x,dz=targetPoint.z-cube.z,distance=Math.hypot(dx,dz);if(distance<.12){targetPoint=null;if(pendingRest)sit();}else{const speed=Math.min(5.6,distance*3);desiredX=dx/distance*speed;desiredZ=dz/distance*speed;}}
       else if(inputX||inputZ){camera.getWorldDirection(cameraForward);cameraForward.y=0;cameraForward.normalize();cameraRight.set(-cameraForward.z,0,cameraForward.x);const len=Math.max(1,Math.hypot(inputX,inputZ));desiredX=(cameraRight.x*inputX-cameraForward.x*inputZ)/len*5.6;desiredZ=(cameraRight.z*inputX-cameraForward.z*inputZ)/len*5.6;}
       if(onGrass(cube.x,cube.z)){desiredX*=.52;desiredZ*=.52;}
+      if(!targetId&&!targetPoint&&!arrivedGate){const cur=riverAt(cube.x,cube.z);if(cur&&Math.hypot(cube.x-PIT.x,cube.z-PIT.z)>PIT.r+.5){desiredX+=cur.x*1.05;desiredZ+=cur.z*1.05;}}
       const deltaX=desiredX-cube.vx,deltaZ=desiredZ-cube.vz,deltaLength=Math.hypot(deltaX,deltaZ);const moving=desiredX||desiredZ;const step=(moving?13.5:18)*dt;if(deltaLength<=step){cube.vx=desiredX;cube.vz=desiredZ;}else{cube.vx+=deltaX/deltaLength*step;cube.vz+=deltaZ/deltaLength*step;}
       cube.x+=cube.vx*dt;cube.z+=cube.vz*dt;
       const g=nearestGate();const dist=g?Math.hypot(cube.x-g.x,cube.z-g.z):999;
-      if(g&&dist<.96&&cooldown===0&&hasMoved&&arrivedGate!==g.id){cube.x=g.x+g.normal.x*.78;cube.z=g.z+g.normal.z*.78;clearMotion();cooldown=.6;jumpY=jumpV=flipRemaining=flipAngle=0;arrivedGate=g.id;arrivePulse=1;onGateArrive(g.id);}
+      if(g&&dist<.96&&cooldown===0&&hasMoved&&arrivedGate!==g.id&&(inputX||inputZ||targetId)&&(!targetId||g.id===targetId)){cube.x=g.x+g.normal.x*.78;cube.z=g.z+g.normal.z*.78;clearMotion();cooldown=.6;jumpY=jumpV=flipRemaining=flipAngle=0;arrivedGate=g.id;arrivePulse=1;onSound('arrive');onGateArrive(g.id);}
 
+      const wasAirborne=jumpY>.001;
       if(jumpY>0||jumpV>0){jumpV-=12.5*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(!jumpY)jumpV=0;}
+      if(wasAirborne&&jumpY<.001)onSound('land');
+      const grounded=jumpY<.001;
+      if(grounded&&Math.hypot(cube.vx,cube.vz)>1.1){stepClock+=dt;const onRiver=!!riverAt(cube.x,cube.z);const gap=onRiver?.42:.34;if(stepClock>gap){stepClock=0;onSound(onGrass(cube.x,cube.z)?'step':'waterstep');}}
       if(flipRemaining>0){const change=Math.min(flipRemaining,dt*7);flipAngle+=change;flipRemaining-=change;if(flipRemaining===0)flipAngle=0;}
     }
     if(!paused&&!transition){
       const pitDist=Math.hypot(cube.x-PIT.x,cube.z-PIT.z);
-      if(pitDist<PIT.r-.55){clearMotion();pitAlert+=dt;}
-      else pitAlert=Math.max(0,pitAlert-dt*2);
+      if(pitDist<PIT.r-.55){
+        if(inputX||inputZ||targetId||targetPoint)poolIntent=true;
+        if(poolIntent){clearMotion();hasMoved=true;pitAlert+=dt;}
+      } else {poolIntent=false;pitAlert=0;}
       pitAlertSprite.visible=pitAlert>0;
       if(pitAlert>0){
         const pop=1+Math.sin(pitAlert*13)*.09;
@@ -420,16 +450,15 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const wantedSpan=(mode==='overview'?overviewSpan:walkSpan)*zoom;currentSpan+=(wantedSpan-currentSpan)*lerp;
     camera.left=-currentSpan*aspect;camera.right=currentSpan*aspect;camera.top=currentSpan;camera.bottom=-currentSpan;camera.position.copy(look).add(cameraOffset);camera.lookAt(look);camera.updateProjectionMatrix();
     if(arrivePulse>0)arrivePulse=Math.max(0,arrivePulse-dt*2.2);
+    if(arrivedGate&&!inputX&&!inputZ&&!targetId&&!targetPoint){dwell+=dt;if(dwell>.9){dwell=0;enterGate(arrivedGate);}}else dwell=0;
+    for(const f of flowMarks){f.t+=dt*.05;if(f.t>1)f.t-=1;const p=f.curve.getPointAt(f.t),tn=f.curve.getTangentAt(f.t);const attr=f.mark.geometry.attributes.position;attr.setXYZ(0,p.x-tn.x*.34,.012,p.z-tn.z*.34);attr.setXYZ(1,p.x+tn.x*.34,.012,p.z+tn.z*.34);attr.needsUpdate=true;}
     if(arrivedGate){const ag=worldGate(arrivedGate);if(!ag||Math.hypot(cube.x-ag.x,cube.z-ag.z)>2.2){arrivedGate=null;onGateArrive(null);}}
     const near=nearestGate();const newNear=near&&Math.hypot(cube.x-near.x,cube.z-near.z)<4.5?near.id:null;if(newNear!==nearId){nearId=newNear;onNear(newNear?near.project:null);}
     for(const g of gates){const hot=g.id===nearId||g.id===hoverId||g.id===targetId;const matched=filter==='all'||!filter||g.project.stage===filter;
       g.threshold.material.opacity=hot?hairlineOpacity:.03;
-      if(g.ring)g.ring.material.opacity=hot?.55:0;
       for(const e of g.edgeLines)e.material.color.setHex(hot?0xb4693f:g.tint);
-      if(g.id===arrivedGate&&arrivePulse>0){g.ring.material.opacity=Math.max(g.ring.material.opacity,arrivePulse*.8);g.ring.scale.setScalar(1+arrivePulse*.15);}else g.ring.scale.setScalar(1);
       if(!matched)g.threshold.material.opacity=.012;}
     for(const info of infoObjects){const hot=focusedObject&&focusedObject.id===info.descriptor.id;
-      info.ring.material.opacity=hot?.5:0;
       for(const e of info.edgeLines)e.material.color.setHex(hot?0xb4693f:0x77766c);}
     updateObjectFocus();
     renderer.render(scene,camera);

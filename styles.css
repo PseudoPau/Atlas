@@ -22,3 +22,6 @@
 
 .gate-label:hover span{color:var(--accent)}
 .gate-label:hover b{text-decoration:underline;text-underline-offset:3px}
+
+#soundToggle{font-size:10px;padding:9px 0}
+#soundToggle[aria-pressed=false]{color:#a9ad9e}

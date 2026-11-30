@@ -76,8 +76,8 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     const braking=await world();
     assert(speed(braking)<speed(moving),'Released direction must decelerate');
     await page.waitForTimeout(1000);
-    assert(speed(await world())<.08,'Cube must stop instead of drifting');
-    checks.push('Real keyboard acceleration, release deceleration and controlled stop');
+    assert(speed(await world())<1.8,'Cube settles to the river current instead of sliding');
+    checks.push('Real keyboard acceleration, release deceleration and river current');
 
     await page.keyboard.press('Space');
     await page.waitForTimeout(120);
@@ -124,7 +124,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
 
     await clickFirst(['#directoryToggle','#directory-toggle','[data-action="directory"]']);
     await clickFirst(['[data-go-project="sitescout"]','[data-locate-project="sitescout"]']);
-    await page.waitForFunction(()=>document.getElementById('nearGo').dataset.kind==='arrived',{timeout:30000});
+    await page.waitForFunction(()=>{const b=document.getElementById('nearGo');return b.dataset.kind==='arrived'&&(document.getElementById('nearTitle').textContent||'').includes('SiteScout');},{timeout:30000});
     await page.locator('#nearGo').click();
     await page.waitForURL('**/#project/sitescout',{timeout:30000});
     assert(await page.locator('article[data-project="sitescout"]').isVisible());
@@ -191,7 +191,10 @@ fs.mkdirSync(OUTPUT, {recursive:true});
       // Step onto the water: a warning mark appears, then Graybox opens.
       const pitCenter=await pitPage.evaluate(()=>window.atlasDebug.world().pit);
       await pitPage.evaluate(({x,z})=>window.atlasDebug.getWorld().restore({cube:{x,z},mode:'walk'}),pitCenter);
+      // The pool needs a deliberate step: hold a direction while standing on the water.
+      await pitPage.keyboard.down('ArrowUp'); await pitPage.waitForTimeout(250);
       await pitPage.waitForFunction(()=>window.atlasDebug.world().pitAlert>0,{timeout:6000});
+      await pitPage.keyboard.up('ArrowUp');
       await pitPage.waitForURL(url=>url.href.startsWith(GRAYBOX),{timeout:12000});
       await pitPage.waitForFunction(()=>!!window.__grayboxExhibition);
       checks.push('Stepping onto the pool raises a warning, then opens Graybox');

@@ -160,6 +160,34 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   }
   const contourGeo=new THREE.BufferGeometry();contourGeo.setAttribute('position',new THREE.Float32BufferAttribute(contourPts,3));
   scene.add(new THREE.LineSegments(contourGeo,new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.17})));
+
+  // Terrain is told apart by patterns, as on a drawn map.
+  const patchMat=new THREE.LineBasicMaterial({color:0x8f9a86,transparent:true,opacity:.17});
+  function patch(cx,cz,r,kind){
+    const pts=[];
+    const add=(x,z,xx,zz)=>{if(quietGround(x,z)&&quietGround(xx,zz))pts.push(x,.017,z,xx,.017,zz);};
+    if(kind==='hatch'||kind==='cross'){
+      for(const ang of kind==='cross'?[Math.PI/4,-Math.PI/4]:[Math.PI/4]){
+        const d={x:Math.cos(ang),z:Math.sin(ang)},n={x:-d.z,z:d.x};
+        for(let off=-r;off<=r;off+=.62){
+          const half=Math.sqrt(Math.max(0,r*r-off*off));if(half<.15)continue;
+          const bx=cx+n.x*off,bz=cz+n.z*off;
+          for(let h=-half;h<half;h+=.45){const e=Math.min(half,h+.45);add(bx+d.x*h,bz+d.z*h,bx+d.x*e,bz+d.z*e);}
+        }
+      }
+    } else if(kind==='dots'){
+      for(let i=0;i<170;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*r;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;add(x-.05,z,x+.05,z);add(x,z-.05,x,z+.05);}
+    } else {
+      for(let i=0;i<120;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*r;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;const len=.14+Math.random()*.2;add(x,z,x+Math.cos(a)*len,z+Math.sin(a)*len);}
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+    scene.add(new THREE.LineSegments(g,patchMat));
+  }
+  const fieldRand=mulberry32(829);
+  for(let i=0;i<12;i++){
+    const x=(i%5-2)*23+(fieldRand()-.5)*7,z=(Math.floor(i/5)-1)*23+(fieldRand()-.5)*6;
+    patch(x,z,8+fieldRand()*5,['hatch','dots','cross','dashes'][i%4]);
+  }
   // Decks span the local normal of the stream, with their feet on dry land.
   const bridges=[];
   function bridge(curve,t){
@@ -261,73 +289,32 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const {x,z}=layout,normal={x:Math.sin(layout.angle),z:Math.cos(layout.angle)},facing=layout.angle;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
     const formScale=1.14,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
-    let gh=3.2,gw=3.2,depth=2.4;
+    let gh=2.4,gw=2.4,depth=1.6;
     if(project.id==='createjunior'){
-      // Cantilever study: a joint, a folded seat plane and its drawn continuation.
-      box(form,.18,2.7,.22,-.84,1.43,-.45,graphiteMat);
-      box(form,.12,1.4,.18,.85,.78,-.45,oxideMat);
-      box(form,2.65,.10,1.28,.2,1.42,.06,paperMat);
-      sheet(form,[[-.92,1.48,-.59],[-.92,2.65,-.59],[.14,2.65,-.59],[.14,1.48,-.59]],paperMat);
-      box(form,1.28,.07,.1,-.27,2.19,-.68,oxideMat);
-      for(const z of [-.48,.57]){
-        pathLine(form,[[-1.38,.08,z],[-.84,.08,z],[-.84,1.43,z],[1.55,1.43,z]],0x343833,.7);
-        pathLine(form,[[.85,1.42,z],[.85,.08,z],[1.22,.08,z]],0x343833,.7);
-      }
-      box(form,.32,.28,.31,-.84,1.42,-.45,oxideMat);
-      for(let i=0;i<8;i++)pathLine(form,[[-.86,1.58+i*.12,-.598],[.08,1.7+i*.12,-.598]],0x64665e,.36);
-      draftingBox(form,2.85,2.7,1.5,.1);
-      dimension(form,[-1.4,.06,1.02],[1.56,.06,1.02]);
-      gh=2.95;gw=3.25;depth=2.3;
+      // A chair: seat, back, four legs.
+      box(form,1.35,.13,.95,0,.62,0,paperMat);
+      box(form,1.35,1.0,.12,0,1.2,-.42,paperMat);
+      for(const [lx,lz] of [[-.56,-.4],[.56,-.4],[-.56,.4],[.56,.4]])box(form,.1,.62,.1,lx,.31,lz,graphiteMat);
+      box(form,.9,.06,.08,0,.69,.42,oxideMat);
+      gh=1.7;gw=1.7;depth=1.1;
     }else if(project.id==='spatial-canvas'){
-      // A continuous curved exhibition section; sparse collage cut-outs sit on it.
-      const curve=t=>[Math.sin(t)*2.65,0,(1-Math.cos(t))*2.65-.7];
-      const positions=[],indices=[];
-      for(let i=0;i<=36;i++){
-        const [x,,z]=curve(-.86+i/36*1.72);positions.push(x,.42,z,x,2.02,z);
-        if(i<36){const a=i*2;indices.push(a,a+1,a+3,a,a+3,a+2);}
-      }
-      const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setIndex(indices);
-      form.add(new THREE.Mesh(geometry,paperMat));
-      for(const y of [.42,2.02])pathLine(form,Array.from({length:37},(_,i)=>{const [x,,z]=curve(-.86+i/36*1.72);return[x,y,z];}),0x3f423b,.75);
-      for(const t of [-.86,.86]){const [x,,z]=curve(t);pathLine(form,[[x,.42,z],[x,2.02,z]],0x3f423b,.7);}
-      for(const [t,w,h,y] of [[-.65,.45,.64,1.12],[-.29,.25,.3,1.14],[.08,.61,.95,1.18],[.49,.36,.43,1.08]]){
-        const [x,,z]=curve(t),panel=box(form,w,h,.025,x,y,z+.028,graphiteMat,false);panel.rotation.y=-t;
-        const joint=box(form,.09,.1,.04,x+w*.32,y-.1,z+.055,oxideMat,false);joint.rotation.y=-t;
-      }
-      for(const y of [.25,.34])pathLine(form,Array.from({length:37},(_,i)=>{const [x,,z]=curve(-.9+i/36*1.8);return[x,y,z+.42];}),0x99583c,.85);
-      for(const t of [-.77,-.25,.28,.78]){const [x,,z]=curve(t);pathLine(form,[[x-.13,.03,z+.63],[x,.34,z+.42],[x+.13,.03,z+.63]],0x99583c,.8);}
-      const arc=Array.from({length:37},(_,i)=>{const [x,,z]=curve(-.96+i/36*1.92);return[x,.035,z+1.12];});
-      draftLine(form,arc,0xb07b53,.55);
-      gh=2.2;gw=4.5;depth=3.2;
+      // Fanned pages, like open tabs or a folding map.
+      for(let k=0;k<3;k++){const m=box(form,1.2,1.55,.06,0,.78,0,paperMat);m.rotation.y=(k-1)*.45;m.position.x=(k-1)*.12;}
+      pathLine(form,[[-1.05,.08,0],[1.05,.08,0]],0x343833,.5);
+      gh=1.75;gw=2.4;depth=1.4;
     }else if(project.id==='aicad'){
-      // Interlocking section planes with one heavy cut and a partial wire volume.
-      box(form,.18,2.75,.88,-1.12,1.46,-.24,graphiteMat);
-      box(form,2.66,.13,1.42,.12,1.15,0,paperMat);
-      box(form,2.22,.08,.84,-.1,2.46,-.26,paperMat);
-      box(form,.12,2.26,.13,1.15,1.2,.52,oxideMat);
-      sheet(form,[[.2,.12,-.56],[.2,2.8,-.56],[.9,2.8,-.56],[.9,.12,-.56]],tracingMat);
-      for(let i=0;i<10;i++)pathLine(form,[[-1.02+i*.22,1.223,-.59],[-.83+i*.22,1.223,.6]],0x60665a,.37);
-      pathLine(form,[[-1.32,.08,.61],[-1.32,2.82,.61],[1.48,2.82,.61],[1.48,.08,.61]],0x373d35,.7);
-      pathLine(form,[[-1.32,2.82,.61],[-1.32,2.82,-.69],[1.48,2.82,-.69],[1.48,2.82,.61]],0x373d35,.55);
-      box(form,.45,.28,.3,-1.05,1.17,.56,oxideMat);
-      dimension(form,[-1.58,.07,1.05],[1.6,.07,1.05]);
-      draftLine(form,[[0,.04,-1.02],[0,.04,1.28]],0x8d755e,.4);
-      gh=3;gw=3.6;depth=2.6;
+      // A shelf frame and one construction line.
+      box(form,.1,2.3,.1,-.8,1.15,0,graphiteMat);
+      box(form,.1,2.3,.1,.8,1.15,0,graphiteMat);
+      for(const y of [.55,1.15,1.75])box(form,1.7,.09,.75,0,y,0,paperMat);
+      pathLine(form,[[-1.15,.05,0],[1.15,2.6,0]],0x8d755e,.4);
+      gh=2.45;gw=2.0;depth=1.2;
     }else{
-      // A stepped terrain section, its thin upright cut and the plan drawn below.
-      for(let k=0;k<4;k++){
-        const width=3.15-k*.56,height=.14+k*.22;
-        box(form,width,height,.56,-k*.14,height/2+.04,.84-k*.53,k===2?stoneMat:paperMat);
-      }
-      const cut=[[-1.35,.12,-.68],[-1.35,1.86,-.68],[-.82,1.86,-.68],[-.82,1.35,-.68],[.3,1.35,-.68],[.3,2.25,-.68],[.75,2.25,-.68],[.75,.12,-.68]];
-      sheet(form,cut,paperMat);
-      box(form,.43,.87,.035,-1.08,1.05,-.65,graphiteMat,false);
-      box(form,.07,1.04,.08,.5,.98,-.52,oxideMat,false);
-      pathLine(form,[[-1.7,.05,1.25],[-1.7,.05,-1.07],[1.64,.05,-1.07],[1.64,.05,.3]],0x4d5147,.5);
-      for(let k=0;k<9;k++)pathLine(form,[[-1.3+k*.3,.19,.6],[-1.14+k*.3,.19,1.07]],0x5c6158,.4);
-      dimension(form,[-1.7,.06,1.4],[1.63,.06,1.4]);
-      draftLine(form,[[-1.92,.035,-.4],[1.85,.035,-.4]],0x9a6950,.5);
-      gh=2.45;gw=4;depth=3.1;
+      // A map pin on its plot: pole, flag, base.
+      box(form,1.6,.12,1.05,0,.06,0,stoneMat);
+      box(form,.1,1.3,.1,0,.7,0,graphiteMat);
+      sheet(form,[[-.42,1.32,0],[.5,1.32,0],[.5,.95,0],[-.42,.95,0]],oxideMat);
+      gh=1.55;gw=1.9;depth=1.2;
     }
     // A subtle ground shadow seats each specimen without a common icon tile.
     const contact=new THREE.Mesh(new THREE.CircleGeometry(gw*.59,48),new THREE.MeshBasicMaterial({color:0x6d705e,transparent:true,opacity:.025,depthWrite:false}));

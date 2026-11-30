@@ -38,7 +38,7 @@ export function bindProjectView(container){
 }
 export function renderInfo(kind){
   const info={
-    spark:{name:'Spark',title:'一些独立的想法。',text:'这里将收录独立文章、短笔记与尚未归入项目的观察。完整文章也可以是一颗 Spark。',note:'首批独立稿件仍在选择中。Graybox 的八篇文章保留在作品内部，不在这里重复保存。',link:'./graybox/exhibition/index.html',linkLabel:'去 Graybox 阅读'},
+    spark:{name:'Spark',title:'一些独立的想法。',text:'短小的写作：方法、观察、对工具的随手记。',note:'第一篇还在路上。这里会是一个按日期排的列表，不是 Graybox 的摘录。'},
     about:{name:'About',title:'建筑、工具，以及创作中的选择。',text:'这个工作桌将用图纸、模型与过程材料，讲述建筑生涯和工作方式如何变化。具体作品仍有各自的项目入口。',note:'本轮先体验空间与导航。建筑作品、个人职责和经历材料尚未选入，当前不展示虚构案例或履历。'},
     cv:{name:'CV',title:'履历与联系方式。',text:'简历会在这里提供直接阅读和下载，不需要通过游戏操作解锁。',note:'正式简历与联系方式尚未接入本地预览。'}
   }[kind]||{name:'Atlas',title:'回到作品中。',text:'请从项目目录选择一个入口。',note:''};

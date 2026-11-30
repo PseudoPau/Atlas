@@ -65,14 +65,14 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sitePts.map(p=>new THREE.Vector3(p.x,.008,-p.y))),new THREE.LineBasicMaterial({color:0x9a9a8e,transparent:true,opacity:.65})));
   const pathGroup=new THREE.Group();scene.add(pathGroup);
   // River banks are continuous filled silhouettes, rather than equal-width roads.
-  const riverMat=new THREE.MeshBasicMaterial({color:0xc1cbd4,side:THREE.DoubleSide});
-  const bankMat=new THREE.MeshBasicMaterial({color:0xedede5,side:THREE.DoubleSide});
-  const flowMat=new THREE.LineBasicMaterial({color:0xf4faf6,transparent:true,opacity:.48});
+  const riverMat=new THREE.MeshBasicMaterial({color:0xb9c6d1,side:THREE.DoubleSide});
+  const bankMat=new THREE.MeshBasicMaterial({color:0xf6f6ee,side:THREE.DoubleSide});
+  const flowMat=new THREE.LineBasicMaterial({color:0xf4faf6,transparent:true,opacity:.3});
   const flowMarks=[];
   const riverCourse=mainPath;
   function riverWidth(c,t){
-    const base=.34;
-    return base*(1+.12*Math.sin(t*Math.PI*2-.4)+.07*Math.sin(t*Math.PI*4+.8));
+    const base=.3;
+    return base*(1+.045*Math.sin(t*Math.PI*2-.4));
   }
   function riverPoint(c,t,offset=0,y=.052){
     const u=c.closed?((t%1)+1)%1:THREE.MathUtils.clamp(t,0,1),p=c.getPointAt(u),v=c.getTangentAt(u);
@@ -80,7 +80,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   }
   function riverShape(c,padding=0){
     const sides=[1,-1].map(side=>Array.from({length:241},(_,i)=>{
-      const t=i/240,p=riverPoint(c,t,side*(riverWidth(c,t)+padding+.035*Math.sin(t*Math.PI*12+side*.8)));
+      const t=i/240,p=riverPoint(c,t,side*(riverWidth(c,t)+padding+.012*Math.sin(t*Math.PI*6+side*.8)));
       return new THREE.Vector2(p.x,-p.z);
     }));
     return new THREE.Shape([...sides[0],...sides[1].reverse()]);
@@ -91,7 +91,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.receiveShadow=true;pathGroup.add(mesh);
     }
     // Curved, staggered streaks follow the stream with several lengths and lanes.
-    const count=Math.round(c.getLength()/3.4);
+    const count=Math.round(c.getLength()/6);
     for(let k=0;k<count;k++){
       const points=Array.from({length:8},()=>new THREE.Vector3());
       const mark=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),flowMat);

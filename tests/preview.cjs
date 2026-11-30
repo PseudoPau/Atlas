@@ -54,6 +54,13 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     assert(published.length>=3,'Atlas must list the current portfolio, not a fixed door count');
     assert.equal((await world()).gates.length,published.filter(p=>p.gate!==false).length,'Gates follow the published product list');
     checks.push('Data-driven gates match the published portfolio and WebGL is active');
+    const labelBoxes=await page.evaluate(()=>[...document.querySelectorAll('.gate-label')].filter(el=>!el.hidden).map(el=>{const b=el.getBoundingClientRect();return{id:el.querySelector('b')?.textContent,n:el.querySelector('span')?.textContent,x:b.x,y:b.y,w:b.width,h:b.height};}));
+    assert(labelBoxes.length>=5,'Labels must exist for every entry');
+    const ids=labelBoxes.map(l=>l.id); assert.equal(new Set(ids).size,ids.length,'Each entry has exactly one label');
+    for(let i=0;i<labelBoxes.length;i++)for(let j=i+1;j<labelBoxes.length;j++){const a=labelBoxes[i],b=labelBoxes[j];assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),`Labels overlap: ${a.id} / ${b.id}`);}
+    for(const l of labelBoxes){assert(l.x>=0&&l.x+l.w<=1441,`Label of ${l.id} leaves the viewport`);}
+    checks.push('Every entry label is unique, inside the viewport and does not overlap');
+
     await shot('atlas-home');
 
     const initial=await world();
@@ -107,6 +114,13 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     await page.waitForFunction(()=>!location.hash.startsWith('#project/'));
     await page.waitForTimeout(200);
     checks.push('Directory opening, stable project address, refresh and return');
+    await page.evaluate(()=>window.atlasDebug.openProject('aicad'));
+    await page.waitForFunction(()=>location.hash==='#project/aicad');
+    await page.goBack();
+    await page.waitForFunction(()=>!document.getElementById('home').hidden,{timeout:8000});
+    assert.equal(await page.evaluate(()=>location.hash),'','Browser back must return to the field');
+    checks.push('Browser back returns from a project to the field');
+
 
     await clickFirst(['#directoryToggle','#directory-toggle','[data-action="directory"]']);
     await clickFirst(['[data-go-project="sitescout"]','[data-locate-project="sitescout"]']);

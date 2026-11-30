@@ -102,7 +102,7 @@
       "visual": "frame",
       "number": "03",
       "destination": "graybox",
-      "description": "一件作者作品：八个切片的连续阅读，加一个可以进入的三维展厅。",
+      "description": "一件作者作品：八个切片的连续阅读，加一个可以进入的三维展厅。走到路尽头的水面，就能进去。",
       "sections": [
         {
           "title": "八个切片",
@@ -116,12 +116,12 @@
       "facts": [
         "八篇完整阅读",
         "可进入的三维展厅",
-        "门与水潭两个入口"
+        "水潭入口"
       ],
       "links": [
         {
           "label": "在线展览",
-          "url": "https://pseudopau.github.io/Atlas/graybox/exhibition/"
+          "url": "https://pseudopau.github.io/graybox/"
         },
         {
           "label": "GitHub 仓库",

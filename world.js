@@ -5,14 +5,14 @@ import { createCubeLife } from './cube-life.js';
 export function createWorld({canvas, projects = [], reducedMotion = false, onNear = () => {}, onEnter = () => {}, onHover = () => {}, onObjectFocus = () => {}, onInteract = () => {}, isInteractionOverlay = () => false, onModeChange = () => {}, onFrame = () => {}, onGateArrive = () => {}, onMark = () => {}, onSound = () => {}, visitor = ''}) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-  renderer.setClearColor(0xffffff);
+  renderer.setClearColor(0xefeee7);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff);
+  scene.background = new THREE.Color(0xefeee7);
   const camera = new THREE.OrthographicCamera(-20, 20, 14, -14, .1, 180);
   const objects = [], gateMeshes = [], gates = [];
   const pickRoots = [], interactables = new Map();
@@ -64,10 +64,22 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   sunlight.shadow.normalBias = .04; sunlight.shadow.bias = -.00015;
   sunlight.shadow.radius = 5; scene.add(sunlight);
   // Green hatched grass everywhere; a white path cut through it.
-  function grassTexture(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.fillStyle='#e2ebdb';g.fillRect(0,0,32,32);g.strokeStyle='#c6d7bb';g.lineWidth=1;for(let i=-32;i<64;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i+32,32);g.stroke();g.beginPath();g.moveTo(i,32);g.lineTo(i+32,0);g.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(90,90);return t;}
-  const grass=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshStandardMaterial({map:grassTexture(),roughness:1}));
+  const grass=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshStandardMaterial({color:0xefeee7,roughness:1}));
   grass.rotation.x=-Math.PI/2;grass.position.y=-.01;grass.receiveShadow=true;scene.add(grass);
   register(grass,{id:'grass',kind:'grass',title:'草地',summary:'点一下，种一朵花。',action:'种花'});
+  const sitePts=[];
+  for(let i=0;i<=72;i++){
+    const a=i/72*Math.PI*2;
+    const rx=21.5,rz=15.5;
+    const wob=1+Math.sin(a*3+.6)*.05+Math.sin(a*5+2.1)*.035;
+    sitePts.push(new THREE.Vector2(Math.cos(a)*rx*wob,Math.sin(a)*rz*wob-2));
+  }
+  const siteShape=new THREE.Shape(sitePts);
+  const sitePlate=new THREE.Mesh(new THREE.ShapeGeometry(siteShape),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide}));
+  sitePlate.rotation.x=-Math.PI/2;sitePlate.position.y=.004;sitePlate.receiveShadow=true;scene.add(sitePlate);
+  // ShapeGeometry mirrors z once rotated, so draw the outline from the same mirrored points.
+  const siteLine=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sitePts.map(p=>new THREE.Vector3(p.x,.006,-p.y))),new THREE.LineBasicMaterial({color:0xc9c8bb,transparent:true,opacity:.9}));
+  scene.add(siteLine);
   const pathGroup=new THREE.Group();scene.add(pathGroup);
   // The path is a river: a soft band of water with flow marks drifting downstream.
   const riverW=0.5;
@@ -126,17 +138,14 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const contourGeo=new THREE.BufferGeometry();contourGeo.setAttribute('position',new THREE.Float32BufferAttribute(contourPts,3));
   scene.add(new THREE.LineSegments(contourGeo,new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.42})));
   // Bridges: a deck across the water and two rails, drawn as loose lines.
-  function bridge(curve,t,len=1.35){
-    const p=curve.getPointAt(t), tan=curve.getTangentAt(t), n={x:-tan.z,z:tan.x};
-    const pts=[];
-    const a={x:p.x-n.x*len,z:p.z-n.z*len}, b={x:p.x+n.x*len,z:p.z+n.z*len};
-    for(const off of [-.16,.16]){
-      const dx=tan.x*off, dz=tan.z*off;
-      pts.push(new THREE.Vector3(a.x+dx,.05,a.z+dz),new THREE.Vector3(b.x+dx,.05,b.z+dz));
-      pts.push(new THREE.Vector3(a.x+dx,.32,a.z+dz),new THREE.Vector3(b.x+dx,.32,b.z+dz));
+  function bridge(curve,t,len=1.7){
+    const p=curve.getPointAt(t), tan=curve.getTangentAt(t);
+    const g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=Math.atan2(tan.x,tan.z);scene.add(g);
+    const deckMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95});
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(.9,.1,len*2),deckMat);deck.position.y=.22;deck.castShadow=true;deck.receiveShadow=true;g.add(deck);edges(deck,.85);
+    for(const sx of [-.42,.42]){
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(.07,.42,len*2),deckMat);rail.position.set(sx,.47,0);g.add(rail);edges(rail,.85);
     }
-    for(const e of [a,b]){pts.push(new THREE.Vector3(e.x-tan.x*.16,.05,e.z-tan.z*.16),new THREE.Vector3(e.x-tan.x*.16,.32,e.z-tan.z*.16));}
-    scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x6f7566,transparent:true,opacity:.7})));
   }
   bridge(mainPath,.55);bridge(rightPath,.3);bridge(tribPath,.5);
 
@@ -256,9 +265,9 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     // A gate is a loose line drawing: no mass, no material, no perfect arch.
     const tints={createjunior:0xa8804f,'spatial-canvas':0x4f554f,aicad:0x8b9187,sitescout:0xb5715a};
     const tint=tints[project.id]??0x77766c;
-    const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+    const wire=new THREE.MeshStandardMaterial({color:0xf6f2e7,roughness:.95});
     const formScale=1.65,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
-    const tintEdges=m=>{for(const c of m.children)if(c.isLineSegments)c.material.color.setHex(tint);return m;};
+    const tintEdges=m=>{for(const c of m.children)if(c.isLineSegments){c.material.color.setHex(tint);c.material.opacity=.95;}return m;};
     const part=(w,h,d,px,py,pz)=>{const m=box(form,w,h,d,px,py,pz,wire);m.castShadow=false;m.receiveShadow=false;return tintEdges(m);};
     const stroke=(a,b,opacity=.7)=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);form.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:tint,transparent:true,opacity})));};
     let gh=.8,gw=2.4;
@@ -302,7 +311,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const px=-tan.z,pz=tan.x;
     const x=pos.x+px*def.side*4.6,z=pos.z+pz*def.side*4.6;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
-    const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+    const wire=new THREE.MeshStandardMaterial({color:0xf6f2e7,roughness:.95});
     const formScale=1.4,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
     const solid=(w,h,d,x,y,z)=>{const m=box(form,w,h,d,x,y,z,wire);m.castShadow=false;m.receiveShadow=false;return m;};
     if(def.kind==='papers'){

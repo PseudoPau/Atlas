@@ -25,3 +25,12 @@
 
 #soundToggle{font-size:10px;padding:9px 0}
 #soundToggle[aria-pressed=false]{color:#a9ad9e}
+
+/* label chips */
+.gate-label{display:inline-flex;align-items:center;gap:7px;background:#ffffff;border:1px solid #d4d5c8;border-radius:999px;padding:5px 11px;box-shadow:0 2px 10px rgba(52,58,48,.06);text-shadow:none}
+.gate-label span{font:10px ui-monospace,SFMono-Regular,monospace;color:var(--muted);margin:0;letter-spacing:.02em}
+.gate-label b{font-size:12px;letter-spacing:.02em}
+.gate-label:after{display:none}
+.gate-label:hover{border-color:var(--accent)}
+.gate-label:hover span{color:var(--accent)}
+.gate-label:hover b{text-decoration:none}

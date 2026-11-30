@@ -21,9 +21,13 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     interactables.set(descriptor.id, {group, descriptor});
     pickRoots.push(group);
   }
-  const radius = Math.max(14, projects.length * 2.6), centerZ = 12;
-  const spacing = Math.min(.29, 2.05 / Math.max(1, projects.length - 1));
-  const arcStart = -(projects.length - 1) * spacing / 2;
+  // A winding path. Gates are forks along it; the water is at its far end.
+  const pathCtrl=[new THREE.Vector3(-9,0,11),new THREE.Vector3(2,0,9),new THREE.Vector3(7,0,5),new THREE.Vector3(2,0,-1),new THREE.Vector3(-6,0,-6),new THREE.Vector3(0,0,-13)];
+  const path=new THREE.CatmullRomCurve3(pathCtrl,false,'catmullrom',.5);
+  const pathBounds={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
+  for(let i=0;i<=60;i++){const p=path.getPointAt(i/60);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
+  const pathCenter=new THREE.Vector3((pathBounds.minX+pathBounds.maxX)/2,0,(pathBounds.minZ+pathBounds.maxZ)/2);
+  const pathSlots=[.14,.38,.58,.76];
   const palette = {wall:0xeae7dd, edge:0x77766c, warm:0xba7856, cube:0xc98058, sage:0xa9b5a1, pale:0xdadbd0};
   const wallMaterial = new THREE.MeshStandardMaterial({color:palette.wall, roughness:1});
   const paleMaterial = new THREE.MeshStandardMaterial({color:0xe4e1d6, roughness:1});
@@ -54,11 +58,6 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(160,160), new THREE.MeshStandardMaterial({color:0xf3f0e8, roughness:1}));
   ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
   register(ground,{id:'ground',kind:'ground',title:'去那里',summary:'点击空地，让 Cube 走过去。',action:'前往'});
-  // A dashed ring marks the visitor's territory: the only place the body is asked to be.
-  const ringPts=[];for(let i=0;i<=180;i++){const a=i/180*Math.PI*2;ringPts.push(new THREE.Vector3(Math.cos(a)*5.2,.015,centerZ-radius+7.3+Math.sin(a)*5.2));}
-  const ringGeo=new THREE.BufferGeometry().setFromPoints(ringPts);
-  const ring=new THREE.Line(ringGeo,new THREE.LineDashedMaterial({color:palette.edge,dashSize:.28,gapSize:.34,transparent:true,opacity:.5}));
-  ring.computeLineDistances();scene.add(ring);
 
   function edges(mesh, opacity=.42) {
     const mat = lineMaterial.clone(); mat.opacity = opacity;
@@ -110,31 +109,15 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
 
   const mulberry32=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 
-  projects.forEach((project,index)=>{
+  const gateProjects=projects.filter(p=>p.gate!==false);
+  gateProjects.forEach((project,index)=>{
     const seed=mulberry32(37+index*131);
-    const angle=arcStart+index*spacing+(seed()-.5)*.07;
-    const rr=radius+(seed()-.5)*1.7;
-    const x=rr*Math.sin(angle), z=centerZ-rr*Math.cos(angle);
-    const normal={x:-Math.sin(angle),z:Math.cos(angle)};
-    const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=-angle;scene.add(group);
-    const wallVertices=[], wallNormals=[];
-    const point=(u,y,d)=>[radius*Math.sin(u/radius),y,d+radius*(1-Math.cos(u/radius))];
-    const face=(p,n)=>{for(const i of [0,1,2,0,2,3]){wallVertices.push(...p[i]);wallNormals.push(...n[i]);}};
-    const constant=(n)=>[n,n,n,n];
-    const surface=(from,to,isArch)=>{
-      const steps=Math.max(12,Math.ceil((to-from)*14));
-      for(let j=0;j<steps;j++){
-        const u=from+(to-from)*j/steps,v=from+(to-from)*(j+1)/steps;
-        const low=a=>isArch?spring+Math.sqrt(Math.max(0,archRadius*archRadius-a*a)):0;
-        const a=low(u),b=low(v), normal=q=>[-Math.sin(q/radius),0,Math.cos(q/radius)];
-        const nu=normal(u),nv=normal(v),neg=n=>n.map(x=>-x);
-        face([point(u,a,.23),point(v,b,.23),point(v,height,.23),point(u,height,.23)],[nu,nv,nv,nu]);
-        face([point(v,b,0),point(u,a,0),point(u,height,0),point(v,height,0)],[neg(nv),neg(nu),neg(nu),neg(nv)]);
-        face([point(u,height,.23),point(v,height,.23),point(v,height,0),point(u,height,0)],constant([0,1,0]));
-        const lower=q=>isArch?[-q/archRadius*Math.cos(q/radius),-Math.sqrt(Math.max(0,archRadius*archRadius-q*q))/archRadius,-q/archRadius*Math.sin(q/radius)]:[0,-1,0];
-        face([point(v,b,.23),point(u,a,.23),point(u,a,0),point(v,b,0)],[lower(v),lower(u),lower(u),lower(v)]);
-      }
-    };
+    const t=pathSlots[index]??(0.08+0.9*index/Math.max(1,gateProjects.length-1));
+    const pos=path.getPointAt(t), tan=path.getTangentAt(t);
+    const x=pos.x, z=pos.z;
+    const normal={x:-tan.x,z:-tan.z};
+    const facing=Math.atan2(tan.x,tan.z);
+    const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
     // A gate is a loose line drawing: no mass, no material, no perfect arch.
     const gw=2.0+seed()*.75, gh=2.55+seed()*.95, shoulder=.64+seed()*.08;
     const tiltZ=(seed()-.5)*.1, tiltX=(seed()-.5)*.05;
@@ -154,10 +137,10 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const echo=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map(v=>new THREE.Vector3(v.x+.03,v.y+.02,v.z)),false,'catmullrom',.3),120,.011,4,false),ghost);art.add(echo);
     const baseLine=new THREE.Mesh(new THREE.PlaneGeometry(gw+.34,.035),ghost);baseLine.rotation.x=-Math.PI/2;baseLine.position.set(0,.014,.5);group.add(baseLine);
     const labelY=gh+.5;
-    gates.push({id:project.id,project,angle,x,z,normal,group,threshold,hit,labelY});
+    gates.push({id:project.id,project,facing,x,z,normal,group,threshold,hit,labelY});
   });
   // One quiet shared bench, away from the thresholds.
-  const bench=new THREE.Group();bench.position.set(-3,0,centerZ-radius+4.1);
+  const bench=new THREE.Group();bench.position.set(-5,0,9.5);
   box(bench,2.2,.13,.52,0,.59,0);
   box(bench,.13,.53,.45,-.85,.27,0);box(bench,.13,.53,.45,.85,.27,0);
 
@@ -191,16 +174,26 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
   // A dark pool at the edge of the territory. Stand at its rim and it takes you.
-  const PIT={x:5.8,z:8.7,r:1.72};
+  const endPt=path.getPointAt(.97);
+  const PIT={x:endPt.x,z:endPt.z,r:2.3};
   const pit=new THREE.Group();scene.add(pit);
-  const pitWater=new THREE.Mesh(new THREE.CircleGeometry(PIT.r,56),new THREE.MeshStandardMaterial({color:0x1d211d,roughness:.34,metalness:.12}));
-  pitWater.rotation.x=-Math.PI/2;pitWater.position.set(PIT.x,.016,PIT.z);pit.add(pitWater);
-  const pitDeep=new THREE.Mesh(new THREE.CircleGeometry(PIT.r*.58,40),new THREE.MeshBasicMaterial({color:0x121511}));
-  pitDeep.rotation.x=-Math.PI/2;pitDeep.position.set(PIT.x,.018,PIT.z);pit.add(pitDeep);
-  const rimMat=new THREE.MeshStandardMaterial({color:0xd7d3c4,roughness:1});
-  const pitRim=new THREE.Mesh(new THREE.RingGeometry(PIT.r,PIT.r+.18,56),rimMat);
-  pitRim.rotation.x=-Math.PI/2;pitRim.position.set(PIT.x,.02,PIT.z);pit.add(pitRim);
-  register(pit,{id:'pit',kind:'pit',title:'一潭黑水',summary:'站在边上停一下，会掉进去。下面通向 Graybox。',action:'掉下去'});
+  const blobSeed=mulberry32(123);
+  const blob2d=[];
+  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2;const rr=PIT.r*(0.72+(blobSeed()-.5)*0.42+Math.sin(a*2.7)*0.09);blob2d.push(new THREE.Vector2(PIT.x+Math.cos(a)*rr,PIT.z+Math.sin(a)*rr));}
+  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshStandardMaterial({color:0x1d211d,roughness:.34,metalness:.12}));
+  water.rotation.x=-Math.PI/2;water.position.y=.016;pit.add(water);
+  const rimPts=blob2d.map(v=>new THREE.Vector3(v.x,.02,v.y));
+  const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rimPts),new THREE.LineBasicMaterial({color:palette.edge,transparent:true,opacity:.75}));
+  pit.add(rim);
+  // The road: two hand-drawn lines along the path.
+  const roadSeed=mulberry32(7);
+  const roadMat=new THREE.LineBasicMaterial({color:palette.edge,transparent:true,opacity:.4});
+  for(const side of [1,-1]){
+    const rpts=[];
+    for(let i=0;i<=140;i++){const tt=i/140;const p=path.getPointAt(tt);const tan=path.getTangentAt(tt);const px=-tan.z,pz=tan.x;rpts.push(new THREE.Vector3(p.x+px*side*.8+(roadSeed()-.5)*.07,.015,p.z+pz*side*.8+(roadSeed()-.5)*.07));}
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rpts),roadMat));
+  }
+  register(pit,{id:'pit',kind:'pit',title:'一潭黑水',summary:'走到水上，感叹号之后掉进去。下面通向 Graybox。',action:'掉下去'});
   const alertCanvas=document.createElement('canvas');alertCanvas.width=128;alertCanvas.height=128;
   const alertCtx=alertCanvas.getContext('2d');
   alertCtx.fillStyle='#2f342e';alertCtx.font='bold 112px -apple-system,PingFang SC,sans-serif';
@@ -210,7 +203,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   pitAlertSprite.visible=false;pitAlertSprite.scale.set(.9,.9,1);scene.add(pitAlertSprite);
   let pitAlert=0;
 
-  const cube={x:0,z:centerZ-radius+7.3,vx:0,vz:0};
+  const c0=path.getPointAt(0.05);const cube={x:c0.x,z:c0.z,vx:0,vz:0};
   let mode='walk',paused=false,disposed=false,inputX=0,inputZ=0,targetId=null,targetPoint=null,resting=false,travelPhase=0,cooldown=1.2,nearId=null,hoverId=null,filter='all';
   let hoveredObject=null,focusedObject=null,focusKey='',lastObjectAction=null,pendingRest=false;
   let jumpY=0,jumpV=0,flipAngle=0,flipRemaining=0,frameId=0,last=0,width=1,height=1,yaw=0;
@@ -234,7 +227,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   function wake(){pendingRest=false;if(resting){resting=false;jumpY=Math.max(jumpY,.67);jumpV=0;life.emit('wake',{x:cube.x,z:cube.z});}}
   function sit(){clearMotion();resting=true;jumpY=jumpV=flipRemaining=flipAngle=0;cube.x=bench.position.x;cube.z=bench.position.z;life.emit('rest',{x:cube.x,z:cube.z});setMode('overview');}
   function goTo(id){const g=worldGate(id);if(!g)return;wake();resetTransition();paused=false;targetPoint=null;targetId=id;travelPhase=0;inputX=inputZ=0;cooldown=.1;hasMoved=true;setMode('walk');}
-  function goToPoint(x,z){if(paused||!Number.isFinite(x)||!Number.isFinite(z))return;wake();targetId=null;const dx=x,dz=z-centerZ,r=Math.hypot(dx,dz),limit=radius-1.2;targetPoint={x:r>limit?dx/r*limit:x,z:Math.min(centerZ+2,r>limit?centerZ+dz/r*limit:z)};inputX=inputZ=0;hasMoved=true;setMode('walk');}
+  function goToPoint(x,z){if(paused||!Number.isFinite(x)||!Number.isFinite(z))return;wake();targetId=null;targetPoint={x,z};inputX=inputZ=0;hasMoved=true;setMode('walk');}
   function focusProject(id){goTo(id);}
   function setInput(x,z){inputX=Number.isFinite(x)?x:0;inputZ=Number.isFinite(z)?z:0;if(inputX||inputZ){wake();hoveredObject=null;hoverId=null;onHover(null);targetId=null;targetPoint=null;hasMoved=true;if(mode==='overview')setMode('walk');}}
   function jump(){if(paused||jumpY>.001)return;wake();jumpV=4.7;jumpCount++;life.emit('jump',{x:cube.x,z:cube.z});hasMoved=true;}
@@ -275,11 +268,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       const deltaX=desiredX-cube.vx,deltaZ=desiredZ-cube.vz,deltaLength=Math.hypot(deltaX,deltaZ);const moving=desiredX||desiredZ;const step=(moving?13.5:18)*dt;if(deltaLength<=step){cube.vx=desiredX;cube.vz=desiredZ;}else{cube.vx+=deltaX/deltaLength*step;cube.vz+=deltaZ/deltaLength*step;}
       cube.x+=cube.vx*dt;cube.z+=cube.vz*dt;
       const g=nearestGate();const dist=g?Math.hypot(cube.x-g.x,cube.z-g.z):999;
-      if(g&&dist<.96&&cooldown===0&&hasMoved){const id=g.id;cube.x=g.x+g.normal.x*.78;cube.z=g.z+g.normal.z*.78;paused=true;clearMotion();cooldown=1.2;jumpY=jumpV=flipRemaining=flipAngle=0;transition='impact';transitionId=id;transitionTime=0;transitionYaw=-g.angle;}
-      // Inner face of the curved wall. Door collision is handled before this clamp.
-      const radialX=cube.x,radialZ=cube.z-centerZ,r=Math.hypot(radialX,radialZ),limit=radius-.52;
-      if(r>limit){cube.x=radialX/r*limit;cube.z=centerZ+radialZ/r*limit;const outward=(cube.vx*radialX+cube.vz*radialZ)/r;if(outward>0){if(outward>2.5)life.emit(outward>3.8?'fall':'stumble',{x:cube.x,z:cube.z,vx:cube.vx,vz:cube.vz});cube.vx-=outward*radialX/r;cube.vz-=outward*radialZ/r;}}
-      cube.z=Math.min(cube.z,centerZ+2);
+      if(g&&dist<.96&&cooldown===0&&hasMoved){const id=g.id;cube.x=g.x+g.normal.x*.78;cube.z=g.z+g.normal.z*.78;paused=true;clearMotion();cooldown=1.2;jumpY=jumpV=flipRemaining=flipAngle=0;transition='impact';transitionId=id;transitionTime=0;transitionYaw=g.facing;}
       if(jumpY>0||jumpV>0){jumpV-=12.5*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(!jumpY)jumpV=0;}
       if(flipRemaining>0){const change=Math.min(flipRemaining,dt*7);flipAngle+=change;flipRemaining-=change;if(flipRemaining===0)flipAngle=0;}
     }
@@ -327,9 +316,9 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     body.rotation.z=transition?0:expression.rotationZ;
     body.rotation.x=transition?0:(reducedMotion?0:lean)+flipAngle+expression.rotationX;
     if(!transition)body.scale.set(expression.scaleX,expression.scaleY,expression.scaleZ);
-    if(mode==='overview'){targetCamera.set(0,0,centerZ-radius*.58);}else{targetCamera.set(cube.x*.88,0,cube.z-3.2);}
+    if(mode==='overview'){targetCamera.set(pathCenter.x,0,pathCenter.z);}else{targetCamera.set(cube.x*.88,0,cube.z-3.2);}
     const lerp=reducedMotion?1:1-Math.exp(-dt*3.6);look.lerp(targetCamera,lerp);
-    const aspect=width/height;const walkSpan=aspect<.85?13.8:10.4;const overviewSpan=Math.max(17,(radius*Math.sin(Math.max(.5,(projects.length)*spacing/2))+4)/Math.max(.5,aspect));
+    const aspect=width/height;const walkSpan=aspect<.85?13.8:10.4;const overviewSpan=Math.max(16,(pathBounds.maxX-pathBounds.minX)*0.55+10);
     const wantedSpan=(mode==='overview'?overviewSpan:walkSpan)*zoom;currentSpan+=(wantedSpan-currentSpan)*lerp;
     camera.left=-currentSpan*aspect;camera.right=currentSpan*aspect;camera.top=currentSpan;camera.bottom=-currentSpan;camera.position.copy(look).add(cameraOffset);camera.lookAt(look);camera.updateProjectionMatrix();
     const near=nearestGate();const newNear=near&&Math.hypot(cube.x-near.x,cube.z-near.z)<4.5?near.id:null;if(newNear!==nearId){nearId=newNear;onNear(newNear?near.project:null);}
@@ -343,7 +332,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     setInput,jump,flip,goTo,goToPoint,activateObject,activateFocused,focusProject,setMode,setPaused,setZoom:zoomBy,clearObjectHover:()=>pointerLeave(),
     setReducedMotion(value){reducedMotion=!!value;life.setReducedMotion(reducedMotion);},
     setFilter(value){filter=value||'all';},
-    getState(){return{cube:{...cube},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
+    getState(){return{cube:{...cube},pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
     restore(state){if(state?.cube&&Number.isFinite(state.cube.x)&&Number.isFinite(state.cube.z)){cube.x=state.cube.x;cube.z=state.cube.z;}if(state?.mode)setMode(state.mode);resting=!!state?.resting;life.reset();if(resting)life.emit('rest',{x:cube.x,z:cube.z});jumpY=jumpV=flipRemaining=flipAngle=0;setPaused(false);},
     getScreenPosition(id){const g=worldGate(id);return g?projectScreen(g.x,1.6,g.z+.3):null;},
     getObjectScreenPosition(id){const entry=interactables.get(id);if(!entry)return null;entry.group.getWorldPosition(objectPosition);const y=entry.descriptor.kind==='wall'?3.7:entry.descriptor.kind==='cube'?0:entry.descriptor.kind==='bench'?.61:.8;return projectScreen(objectPosition.x,objectPosition.y+y,objectPosition.z);},

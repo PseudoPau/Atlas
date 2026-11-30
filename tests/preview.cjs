@@ -52,7 +52,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     const registry=await page.evaluate(async()=>await (await fetch('content/projects.json')).json());
     const published=registry.projects.filter(p=>p.visibility==='published');
     assert(published.length>=3,'Atlas must list the current portfolio, not a fixed door count');
-    assert.equal((await world()).gates.length,published.length,'Gates must follow the published list');
+    assert.equal((await world()).gates.length,published.filter(p=>p.gate!==false).length,'Gates follow the published product list');
     checks.push('Data-driven gates match the published portfolio and WebGL is active');
     await shot('atlas-home');
 
@@ -173,7 +173,8 @@ fs.mkdirSync(OUTPUT, {recursive:true});
       await pitPage.goto(BASE);
       await pitPage.waitForFunction(()=>window.atlasDebug?.getState().ready===true);
       // Step onto the water: a warning mark appears, then Graybox opens.
-      await pitPage.evaluate(()=>window.atlasDebug.getWorld().restore({cube:{x:5.8,z:8.7},mode:'walk'}));
+      const pitCenter=await pitPage.evaluate(()=>window.atlasDebug.world().pit);
+      await pitPage.evaluate(({x,z})=>window.atlasDebug.getWorld().restore({cube:{x,z},mode:'walk'}),pitCenter);
       await pitPage.waitForFunction(()=>window.atlasDebug.world().pitAlert>0,{timeout:6000});
       await pitPage.waitForURL(url=>url.href.startsWith(GRAYBOX),{timeout:12000});
       await pitPage.waitForFunction(()=>!!window.__grayboxExhibition);

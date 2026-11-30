@@ -25,21 +25,18 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   // on the right branch, and the water closes the right branch.
   const makeRiver=points=>new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');
   const forkPt=new THREE.Vector3(0,0,0);
-  // Reference-2 course: a long run across the sheet, one rounded turn, then out below.
-  const mainPath=makeRiver([[-16,7],[-8,7.1],[-2,6.7],[4,5.4],[10,2.4],[13,-2.2]]);
-  const leftPath=makeRiver([[-8,7.1],[-9.6,3.4],[-10.6,-.6],[-10.5,-4.6]]);
-  const rightPath=makeRiver([[13,-2.2],[13.6,-6],[14,-10],[14,-14]]);
-  const mainTail=makeRiver([[-50,7.4],[-32,7.1],[-16,7]]);
-  const rightTail=makeRiver([[14,-14],[14,-28],[14,-44]]);
-  const allPaths=[mainTail,mainPath,leftPath,rightPath,rightTail];
+  // Reference course: it drops from the back-left, turns once, then winds across and out.
+  const mainPath=makeRiver([[-13,-18],[-13,-11],[-12.6,-5],[-10,-1.6],[-4,.2],[3,-.8],[10,.8],[18,-.4],[27,.6],[37,-.4],[46,.4]]);
+  const leftPath=makeRiver([[-10,-1.6],[-9.6,-3.2],[-8.8,-4.6]]);
+  const allPaths=[mainPath,leftPath];
   const onBranch=(c,t,side)=>{const p=c.getPointAt(t),tan=c.getTangentAt(t),nx=-tan.z,nz=tan.x;return{x:p.x+nx*side*4.4,z:p.z+nz*side*4.4,angle:Math.atan2(tan.x,tan.z)};};
   const layoutRand=(()=>{let sd=9731;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};})();
   const turned=o=>({...o,angle:o.angle+(layoutRand()-.5)*1.15});
   const artifactLayout={
-    createjunior:turned(onBranch(mainPath,.46,1)),
-    'spatial-canvas':turned(onBranch(mainPath,.74,-1)),
-    aicad:turned(onBranch(rightPath,.34,1)),
-    sitescout:turned(onBranch(rightPath,.74,-1))
+    createjunior:turned(onBranch(mainPath,.30,1)),
+    'spatial-canvas':turned(onBranch(mainPath,.37,-1)),
+    aicad:turned(onBranch(mainPath,.56,1)),
+    sitescout:turned(onBranch(mainPath,.64,-1))
   };
   const pavilionAt={x:-8.6,z:-4.6};
   const infoLayout={
@@ -89,19 +86,15 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     }));
     return new THREE.Shape([...sides[0],...sides[1].reverse()]);
   }
-  for(const c of [...allPaths].reverse()){
-    for(const [padding,y,mat] of [[.2,.025,bankMat],[0,.038,riverMat]]){
-      const mesh=new THREE.Mesh(new THREE.ShapeGeometry(riverShape(c,padding)),mat);
-      mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.receiveShadow=true;pathGroup.add(mesh);
-    }
-    // Curved, staggered streaks follow the stream with several lengths and lanes.
-    const count=Math.round(c.getLength()/6);
-    for(let k=0;k<count;k++){
-      const points=Array.from({length:8},()=>new THREE.Vector3());
-      const mark=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),flowMat);
-      pathGroup.add(mark);
-      flowMarks.push({curve:c,mark,t:k/count,lane:Math.sin(k*2.4)*.48,length:.25+(k%4)*.16});
-    }
+  // The thread is one thin hand-drawn ink line, with a faint second pass.
+  const threadInk=new THREE.LineBasicMaterial({color:0x3c4138,transparent:true,opacity:.9});
+  const threadFaint=new THREE.LineBasicMaterial({color:0x3c4138,transparent:true,opacity:.25});
+  for(const c of allPaths){
+    const jr=mulberry32(97+Math.round(c.getLength()));
+    const a=[],b=[];
+    for(let i=0;i<=300;i++){const t=i/300,p=c.getPointAt(t),j=()=>(jr()-.5)*.045;a.push(new THREE.Vector3(p.x+j(),.05,p.z+j()));b.push(new THREE.Vector3(p.x+.05+j(),.048,p.z-.03+j()));}
+    pathGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(a),threadInk));
+    pathGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(b),threadFaint));
   }
   // Reuse sampled bank segments for terrain masking and body queries. Avoid
   // constructing millions of curve vectors while drawing the extended field.
@@ -150,7 +143,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const bumps=[];
   for(let i=0;i<36;i++)bumps.push({x:(bumpRand()-.5)*134,z:(bumpRand()-.5)*108,r:7+bumpRand()*12,h:.6+bumpRand()*1.8});
   const hAt=(x,z)=>bumps.reduce((v,b)=>v+b.h*Math.exp(-((x-b.x)*(x-b.x)+(z-b.z)*(z-b.z))/(b.r*b.r)),0)+Math.sin(x*.17)*.1+Math.cos(z*.19)*.09;
-  const levels=[.45,.8,1.15,1.5,1.85,2.2];
+  const levels=[];
   const contourPts=[];
   const step=1.25;
   for(let x=-46;x<46;x+=step)for(let z=-30;z<30;z+=step){
@@ -189,12 +182,9 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
     scene.add(new THREE.LineSegments(g,patchMat));
   }
-  const fieldRand=mulberry32(829);
-  const patchKinds=['hatch','dots','cross','dashes'];
-  for(let i=0;i<20;i++){
-    const x=(i%6-2.5)*18+(fieldRand()-.5)*8,z=(Math.floor(i/6)-1.5)*16+(fieldRand()-.5)*7;
-    patch(x,z,5.5+fieldRand()*5, patchKinds[i%4]);
-  }
+  patch(-14,-10,11,'dots');
+  patch(9,-8,12,'hatch');
+  patch(26,8,9,'cross');
   // Decks span the local normal of the stream, with their feet on dry land.
   const bridges=[];
   function bridge(curve,t){
@@ -297,8 +287,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
     const formScale=1.14,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
     // The original hand-drawn gate: one loose arch line per work.
-    const tints={createjunior:0xa8804f,'spatial-canvas':0x4f554f,aicad:0x8b9187,sitescout:0xb5715a};
-    const tint=tints[project.id]||0x686f5d;
+    const tint=0x3c4138;
     const seed=mulberry32(37+index*131);
     let gh=2.55+seed()*.95,gw=2.0+seed()*.75,depth=.5;
     const shoulder=.64+seed()*.08,tiltZ=(seed()-.5)*.1,tiltX=(seed()-.5)*.05;
@@ -427,7 +416,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
   // A dark pool at the edge of the territory. Stand at its rim and it takes you.
-  const PIT={x:-19,z:1.5,r:1.9};
+  const PIT={x:16,z:12,r:1.7};
   const pit=new THREE.Group();scene.add(pit);
   const poolPts=[];
   for(let i=0;i<16;i++){
@@ -666,7 +655,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     getState(){return{cube:{...cube},arrivedGate,flowers:flowers.length,onGrass:onGrass(cube.x,cube.z),trample:trample.length,pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,zoomLimits:{...ZOOM_LIMITS},onBridge:!!bridgeAt(cube.x,cube.z),onWater:!!riverAt(cube.x,cube.z),bodyY:body.position.y,river:{branches:allPaths.length,loops:2,length:allPaths.reduce((n,c)=>n+c.getLength(),0)},pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,bridges:bridges.map(b=>({...b})),gates:gates.map(g=>{const bounds=new THREE.Box3().setFromObject(g.form);const projected=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])projected.push(projectScreen(x,y,z));return{id:g.id,x:g.x,z:g.z,approach:g.approach,normal:g.normal,screen:{left:Math.min(...projected.map(p=>p.x)),right:Math.max(...projected.map(p=>p.x)),top:Math.min(...projected.map(p=>p.y)),bottom:Math.max(...projected.map(p=>p.y))}};}),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
     restore(state){if(state?.cube&&Number.isFinite(state.cube.x)&&Number.isFinite(state.cube.z)){cube.x=state.cube.x;cube.z=state.cube.z;}if(state?.mode)setMode(state.mode);resting=!!state?.resting;life.reset();if(resting)life.emit('rest',{x:cube.x,z:cube.z});jumpY=jumpV=flipRemaining=flipAngle=0;setPaused(false);},
     getScreenPosition(id){const g=worldGate(id);return g?projectScreen(g.x,g.hit.position.y,g.z):null;},
-    getPathScreenPosition(t){const p=rightPath.getPointAt(Math.max(0,Math.min(1,t)));return projectScreen(p.x,.2,p.z);},
+    getPathScreenPosition(t){const p=mainPath.getPointAt(Math.max(0,Math.min(1,t)));return projectScreen(p.x,.2,p.z);},
     getObjectScreenPosition(id){const entry=interactables.get(id);if(!entry)return null;entry.group.getWorldPosition(objectPosition);const y=entry.descriptor.kind==='wall'?3.7:entry.descriptor.kind==='cube'?0:entry.descriptor.kind==='bench'?.61:.8;return projectScreen(objectPosition.x,objectPosition.y+y,objectPosition.z);},
     dispose(){disposed=true;cancelAnimationFrame(frameId);life.dispose();window.removeEventListener('resize',resize);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerleave',pointerLeave);canvas.removeEventListener('click',pointerClick);wheelSurface.removeEventListener('wheel',wheelZoom);wheelSurface.removeEventListener('gesturestart',gestureStart);wheelSurface.removeEventListener('gesturechange',gestureChange);wheelSurface.removeEventListener('gestureend',gestureEnd);scene.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){for(const m of Array.isArray(obj.material)?obj.material:[obj.material])m.dispose();}});renderer.dispose();}
   };

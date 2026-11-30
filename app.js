@@ -94,7 +94,7 @@ try{const response=await fetch('./content/projects.json');if(!response.ok)throw 
       const items=[];
       for(const p of all){const label=labels.get(p.id);if(!label)continue;items.push({p,label,d:Math.hypot(p.x-cx,p.y-cy),visible:p.visible&&p.y>=70&&p.y<=innerHeight-60});}
       const placed=[];
-      for(const it of [...items].sort((a,b)=>a.d-b.d)){
+      for(const it of items){
         if(!it.visible){it.label.hidden=true;continue;}
         const w=it.label.offsetWidth||60,h=it.label.offsetHeight||46;
         let lx=Math.min(Math.max(it.p.x,64),innerWidth-64),ly=it.p.y,ok=false;

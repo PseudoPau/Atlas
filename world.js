@@ -26,9 +26,9 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const forkPt=new THREE.Vector3(0,0,0);
   // The river crosses the screen: it enters from the left, forks in the middle,
   // and runs out to the right where its water pools.
-  const mainPath=new THREE.CatmullRomCurve3([new THREE.Vector3(-14.5,0,5.2),new THREE.Vector3(-11,0,3.8),new THREE.Vector3(-8.4,0,5.2),new THREE.Vector3(-5.6,0,3.4),new THREE.Vector3(-2.6,0,1.4),forkPt],false,'catmullrom',.5);
+  const mainPath=new THREE.CatmullRomCurve3([new THREE.Vector3(-18.5,0,7.2),new THREE.Vector3(-15,0,4.6),new THREE.Vector3(-11.6,0,6.4),new THREE.Vector3(-8.2,0,3.6),new THREE.Vector3(-4.6,0,4.6),new THREE.Vector3(-2.2,0,1.8),forkPt],false,'catmullrom',.5);
   const leftPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(-2.4,0,-1.8),new THREE.Vector3(-4.6,0,-1.2),new THREE.Vector3(-7,0,-3.4),new THREE.Vector3(-9.6,0,-5)],false,'catmullrom',.5);
-  const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(3.2,0,-1.8),new THREE.Vector3(5.6,0,-3.6),new THREE.Vector3(8.2,0,-2.4),new THREE.Vector3(10.6,0,-4.6),new THREE.Vector3(12.6,0,-4.2),new THREE.Vector3(15,0,-6)],false,'catmullrom',.5);
+  const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(3.2,0,-1.8),new THREE.Vector3(5.6,0,-3.6),new THREE.Vector3(8.2,0,-2.4),new THREE.Vector3(10.6,0,-4.6),new THREE.Vector3(12.6,0,-4.2),new THREE.Vector3(18.5,0,-7.6)],false,'catmullrom',.5);
   const allPaths=[mainPath,leftPath,rightPath];
   const pathBounds={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
   for(const c of allPaths)for(let i=0;i<=40;i++){const p=c.getPointAt(i/40);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
@@ -68,7 +68,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   register(grass,{id:'grass',kind:'grass',title:'草地',summary:'点一下，种一朵花。',action:'种花'});
   const pathGroup=new THREE.Group();scene.add(pathGroup);
   // The path is a river: a soft band of water with flow marks drifting downstream.
-  const riverW=1.28;
+  const riverW=0.95;
   const riverMat=new THREE.MeshStandardMaterial({color:0xb6cdd0,roughness:.72,metalness:.03,side:THREE.DoubleSide});
   const flowMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.65});
   const flowMarks=[];
@@ -165,7 +165,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const pos=rightPath.getPointAt(t), tan=rightPath.getTangentAt(t);
     // Gates are forks beside the road, not on it.
     const side=index%2?1:-1, perp={x:-tan.z,z:tan.x};
-    const x=pos.x+perp.x*side*1.9, z=pos.z+perp.z*side*1.9;
+    const x=pos.x+perp.x*side*1.7, z=pos.z+perp.z*side*1.7;
     const normal={x:-perp.x*side,z:-perp.z*side};
     const facing=Math.atan2(normal.x,normal.z);
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
@@ -294,6 +294,13 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rimPts),new THREE.LineBasicMaterial({color:palette.edge,transparent:true,opacity:.75}));
   pit.add(rim);
   register(pit,{id:'pit',kind:'pit',title:'一潭黑水',summary:'走到水上，感叹号之后掉进去。下面通向 Graybox。',action:'掉下去'});
+  const gateMarkCanvas=document.createElement('canvas');gateMarkCanvas.width=128;gateMarkCanvas.height=128;
+  const gateMarkCtx=gateMarkCanvas.getContext('2d');
+  gateMarkCtx.fillStyle='#2f342e';gateMarkCtx.font='bold 96px -apple-system,PingFang SC,sans-serif';
+  gateMarkCtx.textAlign='center';gateMarkCtx.textBaseline='middle';gateMarkCtx.fillText('→',64,70);
+  const gateMarkTex=new THREE.CanvasTexture(gateMarkCanvas);
+  const gateMarkSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:gateMarkTex,transparent:true,depthWrite:false}));
+  gateMarkSprite.visible=false;gateMarkSprite.scale.set(.8,.8,1);scene.add(gateMarkSprite);
   const alertCanvas=document.createElement('canvas');alertCanvas.width=128;alertCanvas.height=128;
   const alertCtx=alertCanvas.getContext('2d');
   alertCtx.fillStyle='#2f342e';alertCtx.font='bold 112px -apple-system,PingFang SC,sans-serif';
@@ -321,7 +328,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   window.addEventListener('resize',resize);resize();
   function setMode(next){if(next!=='overview'&&next!=='walk')return;mode=next;onModeChange(mode);}
   function clearMotion(){cube.vx=0;cube.vz=0;inputX=0;inputZ=0;targetId=null;targetPoint=null;pendingRest=false;}
-  function resetTransition(){transition=null;transitionId=null;transitionTime=0;unfold=0;pitSink=0;pitAlert=0;poolIntent=false;if(pitAlertSprite)pitAlertSprite.visible=false;body.scale.set(1,1,1);body.rotation.y=0;poseBody(0);}
+  function resetTransition(){gateMarkSprite.visible=false;transition=null;transitionId=null;transitionTime=0;unfold=0;pitSink=0;pitAlert=0;poolIntent=false;if(pitAlertSprite)pitAlertSprite.visible=false;body.scale.set(1,1,1);body.rotation.y=0;poseBody(0);}
   function setPaused(value){paused=!!value;clearMotion();hoveredObject=null;focusKey='';onObjectFocus(null);if(paused&&transition&&transition!=='entered')resetTransition();if(!paused){resetTransition();cooldown=1.1;const g=nearestGate();if(g&&Math.hypot(cube.x-g.x,cube.z-g.z)<2){cube.x=g.x+g.normal.x*2.25;cube.z=g.z+g.normal.z*2.25;}}}
   function nearestGate(){let closest=null,best=Infinity;for(const g of gates){const d=Math.hypot(cube.x-g.x,cube.z-g.z);if(d<best){best=d;closest=g;}}return closest;}
   function wake(){pendingRest=false;if(resting){resting=false;jumpY=Math.max(jumpY,.67);jumpV=0;life.emit('wake',{x:cube.x,z:cube.z});}}
@@ -373,6 +380,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   }
   function pointerClick(event){if(paused)return;const hit=pick(event);if(!hit)return;const {descriptor,point}=hit;if(descriptor.kind==='gate'){if(arrivedGate===descriptor.projectId)enterGate(descriptor.projectId);else goTo(descriptor.projectId);}else if(descriptor.kind==='grass')plantFlower(point);else if(descriptor.kind==='ground')goToPoint(point.x,point.z);else activateObject(descriptor.id);}
   canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerleave',pointerLeave);canvas.addEventListener('click',pointerClick);
+  canvas.addEventListener('dblclick',event=>{if(paused)return;const hit=pick(event);if(!hit)return;const {descriptor,point}=hit;if(descriptor.kind==='grass'||descriptor.kind==='ground'){goToPoint(point.x,point.z);}});
   // Wheel / trackpad zoom: the visitor can lean in on a body or a gate without changing mode.
   const zoomBy=amount=>{zoom=Math.max(.5,Math.min(1.9,zoom*amount));};
   const wheelZoom=event=>{event.preventDefault();zoomBy(Math.exp(event.deltaY*.0009));};
@@ -388,7 +396,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       const deltaX=desiredX-cube.vx,deltaZ=desiredZ-cube.vz,deltaLength=Math.hypot(deltaX,deltaZ);const moving=desiredX||desiredZ;const step=(moving?13.5:18)*dt;if(deltaLength<=step){cube.vx=desiredX;cube.vz=desiredZ;}else{cube.vx+=deltaX/deltaLength*step;cube.vz+=deltaZ/deltaLength*step;}
       cube.x+=cube.vx*dt;cube.z+=cube.vz*dt;
       const g=nearestGate();const dist=g?Math.hypot(cube.x-g.x,cube.z-g.z):999;
-      if(g&&dist<.96&&cooldown===0&&hasMoved&&arrivedGate!==g.id&&(inputX||inputZ||targetId)&&(!targetId||g.id===targetId)){cube.x=g.x+g.normal.x*.78;cube.z=g.z+g.normal.z*.78;clearMotion();cooldown=.6;jumpY=jumpV=flipRemaining=flipAngle=0;arrivedGate=g.id;arrivePulse=1;onSound('arrive');onGateArrive(g.id);}
+      if(g&&dist<.96&&cooldown===0&&hasMoved&&arrivedGate!==g.id&&(inputX||inputZ||targetId)&&(!targetId||g.id===targetId)){cube.x=g.x+g.normal.x*.3;cube.z=g.z+g.normal.z*.3;clearMotion();cooldown=.6;jumpY=jumpV=flipRemaining=flipAngle=0;arrivedGate=g.id;arrivePulse=1;onSound('arrive');onGateArrive(g.id);}
 
       const wasAirborne=jumpY>.001;
       if(jumpY>0||jumpV>0){jumpV-=12.5*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(!jumpY)jumpV=0;}
@@ -450,7 +458,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const wantedSpan=(mode==='overview'?overviewSpan:walkSpan)*zoom;currentSpan+=(wantedSpan-currentSpan)*lerp;
     camera.left=-currentSpan*aspect;camera.right=currentSpan*aspect;camera.top=currentSpan;camera.bottom=-currentSpan;camera.position.copy(look).add(cameraOffset);camera.lookAt(look);camera.updateProjectionMatrix();
     if(arrivePulse>0)arrivePulse=Math.max(0,arrivePulse-dt*2.2);
-    if(arrivedGate&&!inputX&&!inputZ&&!targetId&&!targetPoint){dwell+=dt;if(dwell>.9){dwell=0;enterGate(arrivedGate);}}else dwell=0;
+    if(arrivedGate&&!inputX&&!inputZ&&!targetId&&!targetPoint){dwell+=dt;gateMarkSprite.visible=true;gateMarkSprite.position.set(cube.x,1.9+Math.sin(dwell*8)*.04,cube.z);if(dwell>.7){dwell=0;gateMarkSprite.visible=false;enterGate(arrivedGate);}}else{dwell=0;gateMarkSprite.visible=false;}
     for(const f of flowMarks){f.t+=dt*.05;if(f.t>1)f.t-=1;const p=f.curve.getPointAt(f.t),tn=f.curve.getTangentAt(f.t);const attr=f.mark.geometry.attributes.position;attr.setXYZ(0,p.x-tn.x*.34,.012,p.z-tn.z*.34);attr.setXYZ(1,p.x+tn.x*.34,.012,p.z+tn.z*.34);attr.needsUpdate=true;}
     if(arrivedGate){const ag=worldGate(arrivedGate);if(!ag||Math.hypot(cube.x-ag.x,cube.z-ag.z)>2.2){arrivedGate=null;onGateArrive(null);}}
     const near=nearestGate();const newNear=near&&Math.hypot(cube.x-near.x,cube.z-near.z)<4.5?near.id:null;if(newNear!==nearId){nearId=newNear;onNear(newNear?near.project:null);}

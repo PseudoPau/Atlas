@@ -89,20 +89,22 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     }));
     return new THREE.Shape([...sides[0],...sides[1].reverse()]);
   }
-  for(const c of [...allPaths].reverse()){
-    for(const [padding,y,mat] of [[.2,.025,bankMat],[0,.038,riverMat]]){
-      const mesh=new THREE.Mesh(new THREE.ShapeGeometry(riverShape(c,padding)),mat);
-      mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.receiveShadow=true;pathGroup.add(mesh);
+  // The river is one bold ink line, laid out like the reference's thick black stroke.
+  const inkLineMat=new THREE.MeshBasicMaterial({color:0x2b2f2a,side:THREE.DoubleSide});
+  function band(c,w,y){
+    const pos=[];
+    for(let i=0;i<200;i++){
+      const t0=i/200,t1=(i+1)/200;
+      const p0=c.getPointAt(t0),p1=c.getPointAt(t1);
+      const a0=c.getTangentAt(t0),a1=c.getTangentAt(t1);
+      pos.push(p0.x-a0.z*w,y,p0.z+a0.x*w, p0.x+a0.z*w,y,p0.z-a0.x*w, p1.x-a1.z*w,y,p1.z+a1.x*w);
+      pos.push(p0.x+a0.z*w,y,p0.z-a0.x*w, p1.x+a1.z*w,y,p1.z-a1.x*w, p1.x-a1.z*w,y,p1.z+a1.x*w);
     }
-    // Curved, staggered streaks follow the stream with several lengths and lanes.
-    const count=Math.round(c.getLength()/6);
-    for(let k=0;k<count;k++){
-      const points=Array.from({length:8},()=>new THREE.Vector3());
-      const mark=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),flowMat);
-      pathGroup.add(mark);
-      flowMarks.push({curve:c,mark,t:k/count,lane:Math.sin(k*2.4)*.48,length:.25+(k%4)*.16});
-    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+    const mesh=new THREE.Mesh(g,inkLineMat);mesh.receiveShadow=true;pathGroup.add(mesh);
   }
+  for(const c of allPaths)band(c,.2,.05);
+
   // Reuse sampled bank segments for terrain masking and body queries. Avoid
   // constructing millions of curve vectors while drawing the extended field.
   const riverSamples=allPaths.map(curve=>({curve,points:Array.from({length:361},(_,i)=>curve.getPointAt(i/360))}));

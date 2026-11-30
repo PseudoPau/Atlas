@@ -28,9 +28,9 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   // Reference-2 course: a long run across the sheet, one rounded turn, then out below.
   const mainPath=makeRiver([[-16,7],[-8,7.1],[-2,6.7],[4,5.4],[10,2.4],[13,-2.2]]);
   const leftPath=makeRiver([[-8,7.1],[-9.6,3.4],[-10.6,-.6],[-10.5,-4.6]]);
-  const rightPath=makeRiver([[13,-2.2],[14,-8],[14,-16],[14,-26]]);
+  const rightPath=makeRiver([[13,-2.2],[13.6,-6],[14,-10],[14,-14]]);
   const mainTail=makeRiver([[-50,7.4],[-32,7.1],[-16,7]]);
-  const rightTail=makeRiver([[14,-26],[14,-40]]);
+  const rightTail=makeRiver([[14,-14],[14,-28],[14,-44]]);
   const allPaths=[mainTail,mainPath,leftPath,rightPath,rightTail];
   const onBranch=(c,t,side)=>{const p=c.getPointAt(t),tan=c.getTangentAt(t),nx=-tan.z,nz=tan.x;return{x:p.x+nx*side*4.4,z:p.z+nz*side*4.4,angle:Math.atan2(tan.x,tan.z)};};
   const layoutRand=(()=>{let sd=9731;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};})();

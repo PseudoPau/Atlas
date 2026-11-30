@@ -361,16 +361,6 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   for(let i=0;i<320;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*3.2;const x=Math.cos(a)*r*1.1,z=Math.sin(a)*r*.8+.2;sandDots.push(x-.05,.034,z,x+.05,.034,z,x,.034,z-.05,x,.034,z+.05);}
   const sd=new THREE.BufferGeometry();sd.setAttribute('position',new THREE.Float32BufferAttribute(sandDots,3));
   zone.add(new THREE.LineSegments(sd,new THREE.LineBasicMaterial({color:0xa08d6a,transparent:true,opacity:.5})));
-  // The slide is a flat sticker, drawn as a child would: a ramp, rungs, a little flag.
-  const slide=new THREE.Group();slide.position.set(2.3,0,-.7);slide.rotation.y=.36;zone.add(slide);
-  const rampShape=new THREE.Shape([[-1.15,0],[.85,0],[.85,.5],[-1.15,1.2]].map(p=>new THREE.Vector2(p[0],p[1])));
-  const rampMesh=new THREE.Mesh(new THREE.ShapeGeometry(rampShape),paperMat);rampMesh.position.set(0,.04,0);slide.add(rampMesh);
-  pathLine(slide,[[-1.15,.05,0],[.85,.05,0],[.85,.55,0],[-1.15,1.25,0],[-1.15,.05,0]],0x3f423b,.9);
-  for(let k=0;k<4;k++)pathLine(slide,[[-1.1,.28+k*.24,0],[-.62,.28+k*.24,0]],0x3f423b,.55);
-  pathLine(slide,[[-1.15,1.25,0],[-1.15,1.8,0]],0x3f423b,.8);
-  pathLine(slide,[[-1.15,1.8,0],[-.62,1.66,0]],0xa96944,.85);
-  pathLine(slide,[[-1.15,1.8,0],[-1.15,1.66,0],[-.62,1.66,0]],0xa96944,.85);
-
   infoDefs.forEach(def=>{
     const {x,z}=infoLayout[def.route];
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=-.2;scene.add(group);

@@ -23,10 +23,12 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   }
   // A road that forks: products on the right branch, meta on the left branch,
   // and the water at the end of the right branch.
-  const forkPt=new THREE.Vector3(0,0,2);
-  const mainPath=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,12),new THREE.Vector3(-.7,0,9),new THREE.Vector3(.7,0,6),new THREE.Vector3(.3,0,4),forkPt],false,'catmullrom',.5);
-  const leftPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(-2.6,0,1.2),new THREE.Vector3(-5.2,0,-.2),new THREE.Vector3(-8.2,0,-1)],false,'catmullrom',.5);
-  const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(2.6,0,1.2),new THREE.Vector3(5.4,0,-1.2),new THREE.Vector3(5.2,0,-5),new THREE.Vector3(2.4,0,-8.4),new THREE.Vector3(.6,0,-12.6)],false,'catmullrom',.5);
+  const forkPt=new THREE.Vector3(0,0,0);
+  // The road crosses the screen horizontally: it enters from the left,
+  // forks in the middle, and runs out to the right where the water waits.
+  const mainPath=new THREE.CatmullRomCurve3([new THREE.Vector3(-13,0,4.6),new THREE.Vector3(-8,0,2.9),new THREE.Vector3(-3.6,0,1.3),forkPt],false,'catmullrom',.5);
+  const leftPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(-2.8,0,-1.3),new THREE.Vector3(-6,0,-2.8),new THREE.Vector3(-9.5,0,-4.4)],false,'catmullrom',.5);
+  const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(4.2,0,-1.6),new THREE.Vector3(8.6,0,-3.2),new THREE.Vector3(12.4,0,-4.6),new THREE.Vector3(15.5,0,-5.8)],false,'catmullrom',.5);
   const allPaths=[mainPath,leftPath,rightPath];
   const pathBounds={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
   for(const c of allPaths)for(let i=0;i<=40;i++){const p=c.getPointAt(i/40);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
@@ -279,7 +281,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   pitAlertSprite.visible=false;pitAlertSprite.scale.set(.9,.9,1);scene.add(pitAlertSprite);
   let pitAlert=0;
 
-  const c0=mainPath.getPointAt(0.34);const cube={x:c0.x,z:c0.z,vx:0,vz:0};
+  const c0=mainPath.getPointAt(0.72);const cube={x:c0.x,z:c0.z,vx:0,vz:0};
   let mode='walk',paused=false,disposed=false,inputX=0,inputZ=0,targetId=null,targetPoint=null,resting=false,travelPhase=0,cooldown=1.2,nearId=null,hoverId=null,filter='all';
   let hoveredObject=null,focusedObject=null,focusKey='',lastObjectAction=null,pendingRest=false;
   let jumpY=0,jumpV=0,flipAngle=0,flipRemaining=0,frameId=0,last=0,width=1,height=1,yaw=0;

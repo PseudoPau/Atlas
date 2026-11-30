@@ -30,7 +30,8 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const leftPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(-2.4,0,-1.8),new THREE.Vector3(-4.6,0,-1.2),new THREE.Vector3(-7,0,-3.4),new THREE.Vector3(-9.6,0,-5)],false,'catmullrom',.5);
   const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(3.2,0,-1.8),new THREE.Vector3(5.6,0,-3.6),new THREE.Vector3(8.2,0,-2.4),new THREE.Vector3(10.6,0,-4.6),new THREE.Vector3(12.6,0,-4.2),new THREE.Vector3(18.5,0,-7.6)],false,'catmullrom',.5);
   const tribPath=new THREE.CatmullRomCurve3([new THREE.Vector3(-8.2,0,3.6),new THREE.Vector3(-9.4,0,-.6),new THREE.Vector3(-8.2,0,-4.4),new THREE.Vector3(-5.6,0,-7.4)],false,'catmullrom',.5);
-  const allPaths=[mainPath,leftPath,rightPath,tribPath];
+  const loopPath=new THREE.CatmullRomCurve3([new THREE.Vector3(15,0,-6),new THREE.Vector3(12.5,0,-10.5),new THREE.Vector3(6,0,-13.5),new THREE.Vector3(-2,0,-13),new THREE.Vector3(-8,0,-10.5),new THREE.Vector3(-9.6,0,-5)],false,'catmullrom',.5);
+  const allPaths=[mainPath,leftPath,rightPath,tribPath,loopPath];
   const pathBounds={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
   for(const c of allPaths)for(let i=0;i<=40;i++){const p=c.getPointAt(i/40);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
   const pathCenter=new THREE.Vector3((pathBounds.minX+pathBounds.maxX)/2,0,(pathBounds.minZ+pathBounds.maxZ)/2);
@@ -145,6 +146,33 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0],.008,a[1]),new THREE.Vector3(b[0],.008,b[1])]),axisMat);
     line.computeLineDistances();scene.add(line);
   }
+
+  // Terrain is told apart by patterns, as on a drawn map.
+  const patchMat=new THREE.LineBasicMaterial({color:0x8f9a86,transparent:true,opacity:.4});
+  function patch(cx,cz,r,kind){
+    const pts=[];
+    if(kind==='hatch'||kind==='cross'){
+      for(const ang of kind==='cross'?[Math.PI/4,-Math.PI/4]:[Math.PI/4]){
+        const d={x:Math.cos(ang),z:Math.sin(ang)},n={x:-d.z,z:d.x};
+        for(let off=-r;off<=r;off+=.42){
+          const half=Math.sqrt(Math.max(0,r*r-off*off));if(half<.15)continue;
+          const bx=cx+n.x*off,bz=cz+n.z*off;
+          pts.push(bx-d.x*half,.014,bz-d.z*half, bx+d.x*half,.014,bz+d.z*half);
+        }
+      }
+    } else if(kind==='dots'){
+      for(let i=0;i<170;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*r;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;pts.push(x-.05,.014,z, x+.05,.014,z, x,.014,z-.05, x,.014,z+.05);}
+    } else {
+      for(let i=0;i<120;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*r;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;const len=.14+Math.random()*.2;pts.push(x,.014,z, x+Math.cos(a)*len,.014,z+Math.sin(a)*len);}
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+    scene.add(new THREE.LineSegments(g,patchMat));
+  }
+  patch(-13,9.5,6,'hatch');
+  patch(13.5,7,6.5,'cross');
+  patch(-15,-9,5.5,'dots');
+  patch(9,-11.5,6,'dashes');
+  patch(17,-1,4.5,'hatch');
 
   // Scattered marks: the field is a drawing, not a lawn.
   const markMat=new THREE.LineBasicMaterial({color:0x8d9683,transparent:true,opacity:.38});

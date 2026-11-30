@@ -3,3 +3,10 @@
 @media(max-width:420px){.main-nav{gap:14px}.scene-caption h1{font-size:21px}.near-card{width:160px;background:#f3f0e8e8}.directory{padding:25px}.gate-label b{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 .interaction-hint{display:block;margin-top:10px;color:var(--muted);font-size:9px;letter-spacing:.06em}.touch-actions button[data-interact]{border-radius:4px;width:48px;color:var(--accent)}@media(max-width:800px){.keyboard-hint{display:none}.touch-actions{gap:6px}.interaction-hint{margin-top:8px}.position-status{max-width:100%;overflow:hidden}.position-status>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* ---- drawing sheet ---- */
+#sheet{position:absolute;inset:0;pointer-events:none;z-index:1;background-image:linear-gradient(to right,rgba(58,64,54,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(58,64,54,.05) 1px,transparent 1px);background-size:26px 26px}
+#sheet::after{content:'';position:absolute;inset:14px;border:1px solid rgba(58,64,54,.16)}
+.site-header::after{content:'';position:absolute;left:42px;right:42px;bottom:0;height:1px;background:#c9c8bb;opacity:.75}
+.brand em{font:9px ui-monospace,SFMono-Regular,monospace;font-style:normal;color:var(--muted);letter-spacing:.12em;padding-left:14px;margin-left:2px;border-left:1px solid var(--line)}
+@media(max-width:800px){.brand em{display:none}.site-header::after{left:22px;right:22px}#sheet::after{inset:10px}}

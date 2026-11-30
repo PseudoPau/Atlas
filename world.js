@@ -289,33 +289,23 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const {x,z}=layout,normal={x:Math.sin(layout.angle),z:Math.cos(layout.angle)},facing=layout.angle;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
     const formScale=1.14,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
-    // Every work is one abstract door: a filled arch silhouette, outlined by hand.
+    // The original hand-drawn gate: one loose arch line per work.
     const tints={createjunior:0xa8804f,'spatial-canvas':0x4f554f,aicad:0x8b9187,sitescout:0xb5715a};
     const tint=tints[project.id]||0x686f5d;
-    const light=new THREE.Color(tint).lerp(new THREE.Color(0xffffff),.72).getHex();
-    const fillMat=new THREE.MeshBasicMaterial({color:light,side:THREE.DoubleSide});
-    const outlineMat=new THREE.LineBasicMaterial({color:tint,transparent:true,opacity:.92});
-    let gh=2.6,gw=1.85,depth=.6;
-    const half=gw/2,spring=gh*.55;
-    const per=[[-half,0],[half,0],[half,spring]];
-    for(let a=0;a<=24;a++){const ang=Math.PI-a/24*Math.PI;per.push([Math.cos(ang)*half,spring+Math.sin(ang)*(gh-spring)]);}
-    per.push([-half,spring]);
-    const doorShape=new THREE.Shape(per.map(p=>new THREE.Vector2(p[0],p[1])));
-    const doorMesh=new THREE.Mesh(new THREE.ShapeGeometry(doorShape),fillMat);doorMesh.castShadow=true;doorMesh.receiveShadow=true;form.add(doorMesh);
-    const rnd=mulberry32(7+index*17),jit=p=>{const j=()=>(rnd()-.5)*.028;return new THREE.Vector3(p[0]+j(),p[1]+j(),.02);};
-    form.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(per.map(jit)),outlineMat));
-    // A small round sticker inside the door, with a line glyph for the work.
-    const sRad=.42,sCy=gh*.52;
-    const disc=new THREE.Mesh(new THREE.CircleGeometry(sRad,36),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
-    disc.position.set(0,sCy,.03);form.add(disc);
-    form.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:36},(_,i)=>{const a=i/36*Math.PI*2,j=()=>(rnd()-.5)*.02;return new THREE.Vector3(Math.cos(a)*sRad+j(),sCy+Math.sin(a)*sRad+j(),.045);})),outlineMat));
-    const L=(a,b)=>pathLine(form,[[a[0],sCy+a[1],.05],[b[0],sCy+b[1],.05]],tint,.9);
-    if(project.id==='createjunior'){L([-.16,.1],[.16,.1]);L([-.16,.1],[-.16,-.14]);L([.16,.1],[.16,-.14]);L([-.1,-.14],[-.1,-.28]);L([.1,-.14],[.1,-.28]);}
-    else if(project.id==='spatial-canvas'){for(const y of [.14,0,-.14])L([-.24,y],[.24,y]);}
-    else if(project.id==='aicad'){L([-.2,-.2],[-.2,.2]);L([-.2,.2],[.2,.2]);L([.2,.2],[.2,-.2]);L([.2,-.2],[-.2,-.2]);L([-.2,0],[.2,0]);}
-    else{const pr=.1;form.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2;return new THREE.Vector3(Math.cos(a)*pr,sCy+.16+Math.sin(a)*pr,.05);})),outlineMat));L([-.12,-.1],[.12,-.1]);L([0,-.1],[0,-.26]);}
-    // A short baseline grounds the door on its clearing.
-    form.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-half-.18,0,.02),new THREE.Vector3(half+.18,0,.02)]),new THREE.LineBasicMaterial({color:tint,transparent:true,opacity:.5})));
+    const seed=mulberry32(37+index*131);
+    let gh=2.55+seed()*.95,gw=2.0+seed()*.75,depth=.5;
+    const shoulder=.64+seed()*.08,tiltZ=(seed()-.5)*.1,tiltX=(seed()-.5)*.05;
+    const ink=new THREE.MeshBasicMaterial({color:tint,transparent:true,opacity:.92});
+    const ghost=new THREE.MeshBasicMaterial({color:tint,transparent:true,opacity:.26});
+    const art=new THREE.Group();art.rotation.z=tiltZ;art.rotation.x=tiltX;form.add(art);
+    const outline=[];const jitter=.035;
+    for(let i=0;i<=7;i++){const t=i/7;outline.push(new THREE.Vector3(-gw/2+(seed()-.5)*jitter,gh*shoulder*t,.5));}
+    for(let i=1;i<=18;i++){const t=-1+2*i/18;outline.push(new THREE.Vector3(t*gw/2+(seed()-.5)*jitter,gh*shoulder+Math.sqrt(Math.max(0,1-t*t))*(gh-gh*shoulder),.5));}
+    for(let i=1;i<=7;i++){const t=1-i/7;outline.push(new THREE.Vector3(gw/2+(seed()-.5)*jitter,gh*shoulder*t,.5));}
+    const curve=new THREE.CatmullRomCurve3(outline,false,'catmullrom',.3);
+    art.add(new THREE.Mesh(new THREE.TubeGeometry(curve,170,.02,5,false),ink));
+    art.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map(v=>new THREE.Vector3(v.x+.03,v.y+.02,v.z)),false,'catmullrom',.3),120,.012,4,false),ghost));
+    const baseLine=new THREE.Mesh(new THREE.PlaneGeometry(gw+.34,.035),ghost);baseLine.rotation.x=-Math.PI/2;baseLine.position.set(0,.014,.5);form.add(baseLine);
     // A subtle ground shadow seats each specimen without a common icon tile.
     const contact=new THREE.Mesh(new THREE.CircleGeometry(gw*.59,48),new THREE.MeshBasicMaterial({color:0x6d705e,transparent:true,opacity:.025,depthWrite:false}));
     contact.rotation.x=-Math.PI/2;contact.position.y=.019;contact.scale.y=.66;group.add(contact);
@@ -326,7 +316,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const threshold=new THREE.Mesh(new THREE.PlaneGeometry(gw*formScale,depth*formScale),highlightMaterial.clone());
     threshold.rotation.x=-Math.PI/2;threshold.position.y=.018;threshold.visible=false;group.add(threshold);
     const edgeLines=[];form.traverse(o=>{if(o.isLineSegments)edgeLines.push(o);});
-    gates.push({id:project.id,project,facing,x,z,normal,group,form,threshold,hit,labelY:.1,labelZ:depth*formScale/2+1,tint:0x686f5d,edgeLines,approach:depth*formScale/2+1.2});
+    gates.push({id:project.id,project,facing,x,z,normal,group,form,threshold,hit,labelY:gh,labelZ:depth*formScale/2+1,tint:0x686f5d,edgeLines,approach:depth*formScale/2+1.2});
   });
   // Secondary objects occupy smaller, separate clearings.
   const infoObjects=[];

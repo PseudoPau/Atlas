@@ -289,33 +289,33 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const {x,z}=layout,normal={x:Math.sin(layout.angle),z:Math.cos(layout.angle)},facing=layout.angle;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
     const formScale=1.14,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
-    let gh=2.4,gw=2.4,depth=1.6;
-    if(project.id==='createjunior'){
-      // A chair: seat, back, four legs.
-      box(form,1.35,.13,.95,0,.62,0,paperMat);
-      box(form,1.35,1.0,.12,0,1.2,-.42,paperMat);
-      for(const [lx,lz] of [[-.56,-.4],[.56,-.4],[-.56,.4],[.56,.4]])box(form,.1,.62,.1,lx,.31,lz,graphiteMat);
-      box(form,.9,.06,.08,0,.69,.42,oxideMat);
-      gh=1.7;gw=1.7;depth=1.1;
-    }else if(project.id==='spatial-canvas'){
-      // Fanned pages, like open tabs or a folding map.
-      for(let k=0;k<3;k++){const m=box(form,1.2,1.55,.06,0,.78,0,paperMat);m.rotation.y=(k-1)*.45;m.position.x=(k-1)*.12;}
-      pathLine(form,[[-1.05,.08,0],[1.05,.08,0]],0x343833,.5);
-      gh=1.75;gw=2.4;depth=1.4;
-    }else if(project.id==='aicad'){
-      // A shelf frame and one construction line.
-      box(form,.1,2.3,.1,-.8,1.15,0,graphiteMat);
-      box(form,.1,2.3,.1,.8,1.15,0,graphiteMat);
-      for(const y of [.55,1.15,1.75])box(form,1.7,.09,.75,0,y,0,paperMat);
-      pathLine(form,[[-1.15,.05,0],[1.15,2.6,0]],0x8d755e,.4);
-      gh=2.45;gw=2.0;depth=1.2;
-    }else{
-      // A map pin on its plot: pole, flag, base.
-      box(form,1.6,.12,1.05,0,.06,0,stoneMat);
-      box(form,.1,1.3,.1,0,.7,0,graphiteMat);
-      sheet(form,[[-.42,1.32,0],[.5,1.32,0],[.5,.95,0],[-.42,.95,0]],oxideMat);
-      gh=1.55;gw=1.9;depth=1.2;
-    }
+    // Every work is one abstract door: a filled arch silhouette, outlined by hand.
+    const tints={createjunior:0xa8804f,'spatial-canvas':0x4f554f,aicad:0x8b9187,sitescout:0xb5715a};
+    const tint=tints[project.id]||0x686f5d;
+    const light=new THREE.Color(tint).lerp(new THREE.Color(0xffffff),.72).getHex();
+    const fillMat=new THREE.MeshBasicMaterial({color:light,side:THREE.DoubleSide});
+    const outlineMat=new THREE.LineBasicMaterial({color:tint,transparent:true,opacity:.92});
+    let gh=2.6,gw=1.85,depth=.6;
+    const half=gw/2,spring=gh*.55;
+    const per=[[-half,0],[half,0],[half,spring]];
+    for(let a=0;a<=24;a++){const ang=Math.PI-a/24*Math.PI;per.push([Math.cos(ang)*half,spring+Math.sin(ang)*(gh-spring)]);}
+    per.push([-half,spring]);
+    const doorShape=new THREE.Shape(per.map(p=>new THREE.Vector2(p[0],p[1])));
+    const doorMesh=new THREE.Mesh(new THREE.ShapeGeometry(doorShape),fillMat);doorMesh.castShadow=true;doorMesh.receiveShadow=true;form.add(doorMesh);
+    const rnd=mulberry32(7+index*17),jit=p=>{const j=()=>(rnd()-.5)*.028;return new THREE.Vector3(p[0]+j(),p[1]+j(),.02);};
+    form.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(per.map(jit)),outlineMat));
+    // A small round sticker inside the door, with a line glyph for the work.
+    const sRad=.42,sCy=gh*.52;
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(sRad,36),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
+    disc.position.set(0,sCy,.03);form.add(disc);
+    form.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:36},(_,i)=>{const a=i/36*Math.PI*2,j=()=>(rnd()-.5)*.02;return new THREE.Vector3(Math.cos(a)*sRad+j(),sCy+Math.sin(a)*sRad+j(),.045);})),outlineMat));
+    const L=(a,b)=>pathLine(form,[[a[0],sCy+a[1],.05],[b[0],sCy+b[1],.05]],tint,.9);
+    if(project.id==='createjunior'){L([-.16,.1],[.16,.1]);L([-.16,.1],[-.16,-.14]);L([.16,.1],[.16,-.14]);L([-.1,-.14],[-.1,-.28]);L([.1,-.14],[.1,-.28]);}
+    else if(project.id==='spatial-canvas'){for(const y of [.14,0,-.14])L([-.24,y],[.24,y]);}
+    else if(project.id==='aicad'){L([-.2,-.2],[-.2,.2]);L([-.2,.2],[.2,.2]);L([.2,.2],[.2,-.2]);L([.2,-.2],[-.2,-.2]);L([-.2,0],[.2,0]);}
+    else{const pr=.1;form.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2;return new THREE.Vector3(Math.cos(a)*pr,sCy+.16+Math.sin(a)*pr,.05);})),outlineMat));L([-.12,-.1],[.12,-.1]);L([0,-.1],[0,-.26]);}
+    // A short baseline grounds the door on its clearing.
+    form.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-half-.18,0,.02),new THREE.Vector3(half+.18,0,.02)]),new THREE.LineBasicMaterial({color:tint,transparent:true,opacity:.5})));
     // A subtle ground shadow seats each specimen without a common icon tile.
     const contact=new THREE.Mesh(new THREE.CircleGeometry(gw*.59,48),new THREE.MeshBasicMaterial({color:0x6d705e,transparent:true,opacity:.025,depthWrite:false}));
     contact.rotation.x=-Math.PI/2;contact.position.y=.019;contact.scale.y=.66;group.add(contact);

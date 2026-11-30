@@ -30,16 +30,18 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const rightPath=makeRiver([[0,0],[5,-1.4],[11,-3.6],[16,-5.6]]);
   const allPaths=[mainPath,leftPath,rightPath];
   const onBranch=(c,t,side)=>{const p=c.getPointAt(t),tan=c.getTangentAt(t),nx=-tan.z,nz=tan.x;return{x:p.x+nx*side*4.4,z:p.z+nz*side*4.4,angle:Math.atan2(tan.x,tan.z)};};
+  const layoutRand=(()=>{let sd=9731;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};})();
+  const turned=o=>({...o,angle:o.angle+(layoutRand()-.5)*1.15});
   const artifactLayout={
-    createjunior:onBranch(rightPath,.16,1),
-    'spatial-canvas':onBranch(rightPath,.46,-1),
-    aicad:onBranch(rightPath,.72,1),
-    sitescout:onBranch(rightPath,.92,-1)
+    createjunior:turned(onBranch(rightPath,.16,1)),
+    'spatial-canvas':turned(onBranch(rightPath,.46,-1)),
+    aicad:turned(onBranch(rightPath,.72,1)),
+    sitescout:turned(onBranch(rightPath,.92,-1))
   };
   const infoLayout={
-    cv:onBranch(leftPath,.45,1),
-    spark:onBranch(leftPath,.72,-1),
-    about:onBranch(leftPath,.96,1)
+    cv:turned(onBranch(leftPath,.45,1)),
+    spark:turned(onBranch(leftPath,.72,-1)),
+    about:turned(onBranch(leftPath,.96,1))
   };
   const mulberry32=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
   const clearings=[...Object.values(artifactLayout).map(p=>({...p,r:4.4})),
@@ -144,10 +146,10 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const bumps=[];
   for(let i=0;i<36;i++)bumps.push({x:(bumpRand()-.5)*134,z:(bumpRand()-.5)*108,r:7+bumpRand()*12,h:.6+bumpRand()*1.8});
   const hAt=(x,z)=>bumps.reduce((v,b)=>v+b.h*Math.exp(-((x-b.x)*(x-b.x)+(z-b.z)*(z-b.z))/(b.r*b.r)),0)+Math.sin(x*.17)*.1+Math.cos(z*.19)*.09;
-  const levels=[.7,1.3,1.9];
+  const levels=[.45,.8,1.15,1.5,1.85,2.2];
   const contourPts=[];
-  const step=1.9;
-  for(let x=-70;x<70;x+=step)for(let z=-56;z<56;z+=step){
+  const step=1.25;
+  for(let x=-30;x<30;x+=step)for(let z=-24;z<24;z+=step){
     const v=[hAt(x,z),hAt(x+step,z),hAt(x+step,z+step),hAt(x,z+step)];
     const corners=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]];
     for(const L of levels){
@@ -162,7 +164,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   scene.add(new THREE.LineSegments(contourGeo,new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.17})));
 
   // Terrain is told apart by patterns, as on a drawn map.
-  const patchMat=new THREE.LineBasicMaterial({color:0x8f9a86,transparent:true,opacity:.17});
+  const patchMat=new THREE.LineBasicMaterial({color:0x8f9a86,transparent:true,opacity:.22});
   function patch(cx,cz,r,kind){
     const pts=[];
     const add=(x,z,xx,zz)=>{if(quietGround(x,z)&&quietGround(xx,zz))pts.push(x,.017,z,xx,.017,zz);};
@@ -184,9 +186,10 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     scene.add(new THREE.LineSegments(g,patchMat));
   }
   const fieldRand=mulberry32(829);
-  for(let i=0;i<12;i++){
-    const x=(i%5-2)*23+(fieldRand()-.5)*7,z=(Math.floor(i/5)-1)*23+(fieldRand()-.5)*6;
-    patch(x,z,8+fieldRand()*5,['hatch','dots','cross','dashes'][i%4]);
+  const patchKinds=['hatch','dots','cross','dashes'];
+  for(let i=0;i<20;i++){
+    const x=(i%6-2.5)*18+(fieldRand()-.5)*8,z=(Math.floor(i/6)-1.5)*16+(fieldRand()-.5)*7;
+    patch(x,z,5.5+fieldRand()*5, patchKinds[i%4]);
   }
   // Decks span the local normal of the stream, with their feet on dry land.
   const bridges=[];
@@ -407,9 +410,9 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   }
   const poolCurve=new THREE.CatmullRomCurve3(poolPts,true,'centripetal');
   const blob2d=poolCurve.getPoints(120).map(p=>new THREE.Vector2(p.x,-p.z));
-  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshBasicMaterial({color:0x405b55}));
+  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshBasicMaterial({color:0xdfe9ea}));
   water.rotation.x=-Math.PI/2;water.position.y=.062;pit.add(water);
-  const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(blob2d.map(v=>new THREE.Vector3(v.x,.068,-v.y))),new THREE.LineBasicMaterial({color:0x2f4944,transparent:true,opacity:.6}));pit.add(rim);
+  const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(blob2d.map(v=>new THREE.Vector3(v.x,.068,-v.y))),new THREE.LineBasicMaterial({color:0x8d9a98,transparent:true,opacity:.7}));pit.add(rim);
   const reflection=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshBasicMaterial({color:0xc8d4c1,transparent:true,opacity:.24,depthWrite:false}));
   reflection.rotation.set(-Math.PI/2,0,.3);reflection.position.set(PIT.x-.2,.07,PIT.z+.2);pit.add(reflection);
   const poolRipples=[];

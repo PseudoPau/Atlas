@@ -103,15 +103,26 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const pts=[new THREE.Vector3(near.p.x,.01,near.p.z),new THREE.Vector3(mid.x,.01,mid.z),new THREE.Vector3(p.x,.01,p.z)];
     const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),linkMat);line.computeLineDistances();scene.add(line);
   }
-  // A hill is a few hand-drawn contour rings.
-  function hill(p,rings,strength){
-    for(let r=0;r<rings;r++){
-      const rr=1.9+r*.85, pts=[];
-      for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;const wobble=1+Math.sin(a*3+r)*.06+ (Math.random()-.5)*.05;pts.push(new THREE.Vector3(p.x+Math.cos(a)*rr*wobble,.012,p.z+Math.sin(a)*rr*wobble));}
-      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.5-strength*.06}));
-      scene.add(line);
+  // The whole field sits on a terrain: gaussian hills sampled into contour lines.
+  const bumpRand=(()=>{let sd=4242;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};})();
+  const bumps=[];
+  for(let i=0;i<18;i++)bumps.push({x:(bumpRand()-.5)*42,z:(bumpRand()-.5)*26-2,r:2.6+bumpRand()*5.2,h:.5+bumpRand()*1.6});
+  const hAt=(x,z)=>bumps.reduce((v,b)=>v+b.h*Math.exp(-((x-b.x)*(x-b.x)+(z-b.z)*(z-b.z))/(b.r*b.r)),0)+Math.sin(x*.17)*.1+Math.cos(z*.19)*.09;
+  const levels=[.55,.95,1.35,1.75,2.15,2.55];
+  const contourPts=[];
+  const step=1.15;
+  for(let x=-22;x<22;x+=step)for(let z=-15;z<11;z+=step){
+    const v=[hAt(x,z),hAt(x+step,z),hAt(x+step,z+step),hAt(x,z+step)];
+    const corners=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]];
+    for(const L of levels){
+      const cross=[];
+      for(let k=0;k<4;k++){const a=v[k],b=v[(k+1)%4];if((a<L)!==(b<L)){const t=(L-a)/(b-a);const p0=corners[k],p1=corners[(k+1)%4];cross.push([p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t]);}}
+      if(cross.length===2){contourPts.push(cross[0][0],.012,cross[0][1],cross[1][0],.012,cross[1][1]);}
+      else if(cross.length===4){contourPts.push(cross[0][0],.012,cross[0][1],cross[1][0],.012,cross[1][1]);contourPts.push(cross[2][0],.012,cross[2][1],cross[3][0],.012,cross[3][1]);}
     }
   }
+  const contourGeo=new THREE.BufferGeometry();contourGeo.setAttribute('position',new THREE.Float32BufferAttribute(contourPts,3));
+  scene.add(new THREE.LineSegments(contourGeo,new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.42})));
   // Scattered marks: the field is a drawing, not a lawn.
   const markMat=new THREE.LineBasicMaterial({color:0x8d9683,transparent:true,opacity:.38});
   const markGroup=new THREE.Group();scene.add(markGroup);
@@ -187,7 +198,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const pos=rightPath.getPointAt(t), tan=rightPath.getTangentAt(t);
     // Gates are forks beside the road, not on it.
     const side=index%2?1:-1, perp={x:-tan.z,z:tan.x};
-    const x=pos.x+perp.x*side*3.8, z=pos.z+perp.z*side*3.8;
+    const x=pos.x+perp.x*side*5.2, z=pos.z+perp.z*side*5.2;
     const normal={x:-perp.x*side,z:-perp.z*side};
     const facing=Math.atan2(normal.x,normal.z);
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
@@ -238,7 +249,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const rnd=mulberry32(777+i*53);
     const pos=leftPath.getPointAt(def.t),tan=leftPath.getTangentAt(def.t);
     const px=-tan.z,pz=tan.x;
-    const x=pos.x+px*def.side*3.4,z=pos.z+pz*def.side*3.4;
+    const x=pos.x+px*def.side*4.6,z=pos.z+pz*def.side*4.6;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
     const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
     const formScale=1.4,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
@@ -302,11 +313,6 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   register(body,{id:'cube',kind:'cube',title:'这是你',summary:'轻点一下，翻个跟头。也可以按 F。',action:'翻个跟头'});
   for(const g of gates){link({x:g.x,z:g.z});}
   for(const o of infoObjects){link({x:o.x,z:o.z});}
-  // Two POIs sit in new terrain: a hill under aicad, a low mound under SiteScout.
-  for(const g of gates){
-    if(g.project.id==='aicad'){hill({x:g.x,z:g.z},3,1);g.hill=1;}
-    if(g.project.id==='sitescout'){hill({x:g.x,z:g.z},2,.4);g.mound=1;}
-  }
   const life=createCubeLife({THREE,scene,reducedMotion});
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);

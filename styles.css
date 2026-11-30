@@ -34,3 +34,19 @@
 .gate-label:hover{border-color:var(--accent)}
 .gate-label:hover span{color:var(--accent)}
 .gate-label:hover b{text-decoration:none}
+
+/* Keep the overview introduction below the map's secondary objects. */
+.overview .scene-caption{bottom:88px;opacity:.65}
+.overview .scene-caption h1{font-size:18px;line-height:1.6;margin:0}
+.overview .scene-caption h1 br{display:none}
+.overview .scene-caption .eyebrow,.overview .scene-caption .caption-note{display:none}
+
+/* Small specimen captions, with the active capsule borrowed from reference 4. */
+.gate-label{gap:6px;padding:4px 9px;border-color:#92988b;background:#fffef8;box-shadow:none;color:#3d443a}
+.gate-label b{font:10px/1.35 ui-monospace,SFMono-Regular,monospace;letter-spacing:0}
+.gate-label span{font-size:9px;color:#737d65}
+.gate-label.active,.gate-label:hover,.gate-label:focus-visible{background:#343d32;border-color:#343d32;color:#fffef8}
+.gate-label.active b,.gate-label.active span,.gate-label:hover b,.gate-label:hover span,.gate-label:focus-visible b,.gate-label:focus-visible span{color:inherit}
+.gate-label.active:after,.gate-label:hover:after,.gate-label:focus-visible:after{content:'+';display:flex;position:static;align-items:center;justify-content:center;width:12px;height:12px;border:1px solid #fffef8;border-radius:50%;background:none;font:10px/1 monospace}
+.meta-label{border-color:#abb29e}
+@media(max-width:800px){.overview .scene-caption{bottom:172px}}

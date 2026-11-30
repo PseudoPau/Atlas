@@ -6,12 +6,12 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const store={get(key){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}},set(key,value){try{sessionStorage.setItem(key,JSON.stringify(value));}catch{}}};
 let projects=[],allProjects=[],world=null,arrived=null,ready=false,route='',directoryOpen=false,filter='all',hovered=null,near=null,focusedObject=null,cleanup=null,originFocus=null,entering=false;
 let reduced=store.get('atlas-motion')??matchMedia('(prefers-reduced-motion: reduce)').matches;
-let saved=store.get('atlas-home-v2');
+let saved=store.get('atlas-home-v3');
 const keys=new Set();
 const labels=new Map();
 function updateInput(){world?.setInput((keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0),(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0));}
 function stopInput(){keys.clear();world?.setInput(0,0);}
-function saveHome(){if(world){saved=world.getState();store.set('atlas-home-v2',saved);}}
+function saveHome(){if(world){saved=world.getState();store.set('atlas-home-v3',saved);}}
 function resume(){if(!route&&!directoryOpen){if(saved)world?.restore(saved);else world?.setPaused(false);}}
 const visitor=store.get('atlas-visitor')||(()=>{const a=['游','望','停','拾','渡','听','沿','慢'];const b=['鸫','鹿','鹭','雀','鲟','雁','獾','兔'];const v=a[Math.floor(Math.random()*a.length)]+b[Math.floor(Math.random()*b.length)]+'·'+String(Math.floor(Math.random()*90)+10);store.set('atlas-visitor',v);return v;})();
 let markTimer=null;
@@ -43,18 +43,18 @@ function showNear(){
   document.querySelector('[data-interact]').disabled=!available||!focusedObject;
   document.querySelector('[data-interact]').setAttribute('aria-label',focusedObject?`${focusedObject.action}：${focusedObject.title}`:'靠近对象后互动');
   for(const [id,label] of labels)label.classList.toggle('active',available&&id===(object?.projectId||p?.id));
-  if(!available||!p){$('nearCard').hidden=true;return;}
+  if(!available||!p||!object){$('nearCard').hidden=true;return;}
   $('nearCard').hidden=false;
   $('nearNumber').textContent=object?({artifact:'展物 / 打开作品',bench:'场地 / 歇一会儿',cube:'CUBE / 玩一下',wall:'场地 / 看看四周',ground:'场地 / 前往',pit:'地面 / 一个洞',info:'场地 / 读一读'}[object.kind]||'场景互动'):p.number+' / '+p.type;
   $('nearTitle').textContent=p.title;$('nearSummary').textContent=p.summary;
   $('nearGo').dataset.id=p.id;$('nearGo').dataset.kind=object?'object':'gate';
-  $('nearGo').textContent=object?`${object.action} →`:'前往这扇门 ↗';
+  $('nearGo').textContent=object?`${object.action} →`:'打开作品 ↗';
   $('nearHint').hidden=!object;
 }
 // World owns physical interactions; artifact selections use the same project route as the directory.
 function interactObject(object){if(route||directoryOpen)return;if(object.kind==='artifact'&&object.projectId){openProject(object.projectId);return;}if(object.kind==='info'&&object.route){location.hash=object.route;return;}$('status').textContent=object.title+' · '+object.action;}
-function setView(mode){world?.setMode(mode);$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));$('status').textContent=mode==='overview'?'总览 · 点击门前往':'自由探索';document.body.classList.toggle('overview',mode==='overview');}
-function renderDirectory(){const query=$('projectSearch').value.trim().toLowerCase();let count=0;$('projectList').innerHTML=projects.map(p=>{if((filter!=='all'&&p.stage!==filter)||!`${p.title} ${p.summary} ${p.type}`.toLowerCase().includes(query))return '';count++;return `<article class="directory-item"><div class="directory-item-top"><span class="project-number">${esc(p.number)}</span><span class="directory-stage">${esc(p.stageLabel)}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="directory-actions">${p.gate!==false?`<button data-go-project="${esc(p.id)}" ${!world?'disabled':''}>前往门口 <span>↗</span></button>`:''}<button data-open-project="${esc(p.id)}">直接打开 <span>→</span></button></div></article>`;}).join('');$('directoryCount').textContent=String(count).padStart(2,'0');$('emptySearch').hidden=count!==0;}
+function setView(mode){world?.setMode(mode);$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));$('status').textContent=mode==='overview'?'总览 · 点击作品打开':'自由探索';document.body.classList.toggle('overview',mode==='overview');}
+function renderDirectory(){const query=$('projectSearch').value.trim().toLowerCase();let count=0;$('projectList').innerHTML=projects.map(p=>{if((filter!=='all'&&p.stage!==filter)||!`${p.title} ${p.summary} ${p.type}`.toLowerCase().includes(query))return '';count++;return `<article class="directory-item"><div class="directory-item-top"><span class="project-number">${esc(p.number)}</span><span class="directory-stage">${esc(p.stageLabel)}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="directory-actions">${p.gate!==false?`<button data-go-project="${esc(p.id)}" ${!world?'disabled':''}>前往作品 <span>↗</span></button>`:''}<button data-open-project="${esc(p.id)}">直接打开 <span>→</span></button></div></article>`;}).join('');$('directoryCount').textContent=String(count).padStart(2,'0');$('emptySearch').hidden=count!==0;}
 function setDirectory(open){if(open===directoryOpen)return;directoryOpen=open;$('directory').hidden=!open;$('directoryShade').hidden=!open;$('directoryToggle').setAttribute('aria-expanded',String(open));if(open){originFocus=document.activeElement;if(!route)saveHome();stopInput();world?.setPaused(true);renderDirectory();$('projectSearch').focus();}else{resume();originFocus?.focus?.({preventScroll:true});}showNear();}
 function goTo(id){const p=projects.find(p=>p.id===id);if(!p)return;if(route){history.replaceState(null,'',location.pathname+location.search);route='';renderRoute();}if(directoryOpen)setDirectory(false);world?.goTo(id);$('status').textContent='前往 · '+p.title;}
 const GRAYBOX_LOCAL='http://127.0.0.1:4320/',GRAYBOX_LIVE='https://pseudopau.github.io/graybox/';
@@ -87,8 +87,8 @@ document.querySelector('[data-interact]').onclick=()=>{if(!route&&!directoryOpen
 $('directory').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const items=[...$('directory').querySelectorAll('button:not([disabled]),input,a[href]')].filter(n=>n.offsetParent!==null);const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}});
 window.atlasDebug={showFallback:()=>renderFallback(),getState:()=>({ready,route,directoryOpen,projectCount:projects.length,focusedObject:focusedObject?.id||null}),world:()=>world?.getState(),goTo,openProject,returnHome,getWorld:()=>world};
 try{const response=await fetch('./content/projects.json');if(!response.ok)throw Error('项目目录加载失败');const data=await response.json();allProjects=data.projects;projects=allProjects.filter(p=>p.visibility==='published');$('projectCount').textContent=String(projects.length).padStart(2,'0');
-  for(const p of projects.filter(p=>p.gate!==false)){const label=document.createElement('button');label.className='gate-label';label.innerHTML=`<span>${esc(p.number)}</span><b>${esc(p.title)}</b>`;label.setAttribute('aria-label',`前往 ${p.title}`);label.onclick=()=>goTo(p.id);label.onfocus=()=>{hovered=p;showNear();};label.onblur=()=>{hovered=null;showNear();};label.onpointerenter=()=>{hovered=p;showNear();};label.onpointerleave=()=>{hovered=null;showNear();};$('gateLabels').append(label);labels.set(p.id,label);}
-  try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,isInteractionOverlay:element=>$('nearCard').contains(element),onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onObjectFocus:object=>{focusedObject=object;showNear();},onInteract:interactObject,onEnter:id=>openProject(id,{fromGate:true}),visitor,onMark:showMark,onSound:playSound,onGateArrive:id=>{arrived=id?(projects.find(p=>p.id===id)||allProjects.find(p=>p.id===id)||null):null;showNear();},onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');$('status').textContent=mode==='overview'?'总览 · 点击对象互动':'自由探索';},onFrame:({labels:positions,info:infoPositions,water,cube})=>{
+  for(const p of projects.filter(p=>p.gate!==false)){const label=document.createElement('button');label.className='gate-label';label.innerHTML=`<span>${esc(p.number)}</span><b>${esc(p.title)}</b>`;label.setAttribute('aria-label',`打开 ${p.title}`);label.onclick=()=>openProject(p.id);label.onfocus=()=>{hovered=p;showNear();};label.onblur=()=>{hovered=null;showNear();};label.onpointerenter=()=>{hovered=p;showNear();};label.onpointerleave=()=>{hovered=null;showNear();};$('gateLabels').append(label);labels.set(p.id,label);}
+  try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,isInteractionOverlay:element=>$('nearCard').contains(element),onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onObjectFocus:object=>{focusedObject=object;showNear();},onInteract:interactObject,onEnter:id=>openProject(id,{fromGate:true}),visitor,onMark:showMark,onSound:playSound,onGateArrive:id=>{arrived=id?(projects.find(p=>p.id===id)||allProjects.find(p=>p.id===id)||null):null;showNear();},onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');$('status').textContent=mode==='overview'?'总览 · 点击作品打开':'自由探索';},onFrame:({labels:positions,info:infoPositions,water,cube})=>{
       const all=[...(positions||[]),...(infoPositions||[])];if(water)all.push(water);
       const cx=cube?.x??innerWidth/2, cy=cube?.y??innerHeight/2;
       const items=[];
@@ -111,8 +111,8 @@ try{const response=await fetch('./content/projects.json');if(!response.ok)throw 
       const key=item.id.split(':')[1];
       const label=document.createElement('button');label.className='gate-label meta-label';
       label.innerHTML=`<span>${infoNumbers[key]||''}</span><b>${esc(item.title)}</b>`;
-      label.setAttribute('aria-label',`前往 ${item.title}`);
-      label.onclick=()=>world.goToPoint(item.x,item.z);
+      label.setAttribute('aria-label',`打开 ${item.title}`);
+      label.onclick=()=>{location.hash=key;};
       $('gateLabels').append(label);labels.set(item.id,label);
     }
     const gb=projects.find(p=>p.id==='graybox');

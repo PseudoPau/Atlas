@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-11-20",
-  "note": "visibility describes Atlas listing, not product release. 2026-11-24: graybox, r2r, logigraph, minist are not part of the current portfolio; an architecture section will be added.",
+  "updatedAt": "2026-11-30",
+  "note": "visibility describes Atlas listing, not product release. 2026-11-30: graybox is back in the listing; links point at live pages and repositories.",
   "projects": [
     {
       "id": "createjunior",
@@ -33,7 +33,12 @@
         "模型标注编辑与撤销重做",
         "同版本加工包"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/PseudoPau/create-junior"
+        }
+      ],
       "artifactNote": "下图是 Atlas 的交互示意，用来体验成品与拆解的观看方式；不是实际加工模型。",
       "visibility": "published",
       "updatedAt": "2026-11-20"
@@ -70,8 +75,16 @@
       ],
       "links": [
         {
+          "label": "在线介绍",
+          "url": "https://pseudopau.github.io/spatial-canvas/"
+        },
+        {
           "label": "安装预览版",
-          "url": "https://github.com/PseudoPau/spatial-canvas-releases/releases"
+          "url": "https://github.com/PseudoPau/spatial-canvas-releases"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/PseudoPau/spatial-canvas"
         }
       ],
       "artifactNote": "真实扩展界面，使用原项目标注的演示数据。",
@@ -105,10 +118,18 @@
         "展厅与四问题入口",
         "原物和来源档案"
       ],
-      "links": [],
-      "visibility": "hidden",
-      "updatedAt": "2026-11-20",
-      "note": "2026-11-24 用户确认：暂不放进作品集首页，数据保留可恢复。"
+      "links": [
+        {
+          "label": "在线展览",
+          "url": "https://pseudopau.github.io/Atlas/graybox/exhibition/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/PseudoPau/graybox"
+        }
+      ],
+      "visibility": "published",
+      "updatedAt": "2026-11-20"
     },
     {
       "id": "aicad",
@@ -119,7 +140,7 @@
       "stageLabel": "重新评估 / 研究",
       "type": "参数化工具",
       "visual": "shelf",
-      "number": "03",
+      "number": "04",
       "description": "围绕工业仓储货架，探索现场资料、人工确认、参数构造与 CAD 交接之间的关系。",
       "sections": [
         {
@@ -140,7 +161,12 @@
         "统一几何契约",
         "可追溯的交接"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/PseudoPau/aicad"
+        }
+      ],
       "artifactNote": "参数货架的构成示意，不是已经验收的 CAD 输出。",
       "visibility": "published",
       "updatedAt": "2026-11-20"
@@ -218,7 +244,7 @@
       "stageLabel": "方案 / 孵化",
       "type": "产品探索",
       "visual": "site",
-      "number": "04",
+      "number": "05",
       "description": "将开店决策拆成可以讨论、修改和检查的条件。",
       "sections": [
         {

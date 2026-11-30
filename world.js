@@ -21,13 +21,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     interactables.set(descriptor.id, {group, descriptor});
     pickRoots.push(group);
   }
-  // A winding path. Gates are forks along it; the water is at its far end.
-  const pathCtrl=[new THREE.Vector3(-9,0,11),new THREE.Vector3(2,0,9),new THREE.Vector3(7,0,5),new THREE.Vector3(2,0,-1),new THREE.Vector3(-6,0,-6),new THREE.Vector3(0,0,-13)];
-  const path=new THREE.CatmullRomCurve3(pathCtrl,false,'catmullrom',.5);
+  // A road that forks: products on the right branch, meta on the left branch,
+  // and the water at the end of the right branch.
+  const forkPt=new THREE.Vector3(0,0,2);
+  const mainPath=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,12),new THREE.Vector3(-.7,0,9),new THREE.Vector3(.7,0,6),new THREE.Vector3(.3,0,4),forkPt],false,'catmullrom',.5);
+  const leftPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(-2.6,0,1.2),new THREE.Vector3(-5.2,0,-.2),new THREE.Vector3(-8.2,0,-1)],false,'catmullrom',.5);
+  const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(2.6,0,1.2),new THREE.Vector3(5.4,0,-1.2),new THREE.Vector3(5.2,0,-5),new THREE.Vector3(2.4,0,-8.4),new THREE.Vector3(.6,0,-12.6)],false,'catmullrom',.5);
+  const allPaths=[mainPath,leftPath,rightPath];
   const pathBounds={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
-  for(let i=0;i<=60;i++){const p=path.getPointAt(i/60);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
+  for(const c of allPaths)for(let i=0;i<=40;i++){const p=c.getPointAt(i/40);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
   const pathCenter=new THREE.Vector3((pathBounds.minX+pathBounds.maxX)/2,0,(pathBounds.minZ+pathBounds.maxZ)/2);
-  const pathSlots=[.22,.42,.62,.80];
+  const gateSlots=[.18,.42,.64,.84];
   const palette = {wall:0xeae7dd, edge:0x77766c, warm:0xba7856, cube:0xc98058, sage:0xa9b5a1, pale:0xdadbd0};
   const wallMaterial = new THREE.MeshStandardMaterial({color:palette.wall, roughness:1});
   const paleMaterial = new THREE.MeshStandardMaterial({color:0xe4e1d6, roughness:1});
@@ -61,20 +65,14 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   grass.rotation.x=-Math.PI/2;grass.position.y=-.01;grass.receiveShadow=true;scene.add(grass);
   register(grass,{id:'grass',kind:'grass',title:'草地',summary:'点一下，种一朵花。',action:'种花'});
   const pathGroup=new THREE.Group();scene.add(pathGroup);
-  const pathW=2.8, ribbonPos=[];
-  for(let i=0;i<160;i++){
-    const t0=i/160,t1=(i+1)/160;
-    const p0=path.getPointAt(t0),p1=path.getPointAt(t1);
-    const a0=path.getTangentAt(t0),a1=path.getTangentAt(t1);
-    const n0={x:-a0.z,z:a0.x},n1={x:-a1.z,z:a1.x};
-    ribbonPos.push(p0.x+n0.x*pathW,.006,p0.z+n0.z*pathW, p0.x-n0.x*pathW,.006,p0.z-n0.z*pathW, p1.x+n1.x*pathW,.006,p1.z+n1.z*pathW);
-    ribbonPos.push(p0.x-n0.x*pathW,.006,p0.z-n0.z*pathW, p1.x-n1.x*pathW,.006,p1.z-n1.z*pathW, p1.x+n1.x*pathW,.006,p1.z+n1.z*pathW);
+  // One dashed line per branch: a route, not a band.
+  const roadMat=new THREE.LineDashedMaterial({color:0x8b8f83,dashSize:.5,gapSize:.38,transparent:true,opacity:.75});
+  for(const c of allPaths){
+    const rpts=[];
+    for(let i=0;i<=120;i++){const tt=i/120;const p=c.getPointAt(tt);rpts.push(new THREE.Vector3(p.x+(Math.random()-.5)*.05,.015,p.z+(Math.random()-.5)*.05));}
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(rpts),roadMat);line.computeLineDistances();pathGroup.add(line);
   }
-  const ribbonGeo=new THREE.BufferGeometry();ribbonGeo.setAttribute('position',new THREE.Float32BufferAttribute(ribbonPos,3));ribbonGeo.computeVertexNormals();
-  const pathMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide});
-  const ribbon=new THREE.Mesh(ribbonGeo,pathMat);ribbon.receiveShadow=true;pathGroup.add(ribbon);
-  register(pathGroup,{id:'ground',kind:'ground',title:'去那里',summary:'点击路面，让 Cube 走过去。',action:'前往'});
-
+  const clearingMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
   function edges(mesh, opacity=.42) {
     const mat = lineMaterial.clone(); mat.opacity = opacity;
     const edge = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 22),mat);
@@ -128,11 +126,11 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const gateProjects=projects.filter(p=>p.gate!==false);
   gateProjects.forEach((project,index)=>{
     const seed=mulberry32(37+index*131);
-    const t=pathSlots[index]??(0.08+0.9*index/Math.max(1,gateProjects.length-1));
-    const pos=path.getPointAt(t), tan=path.getTangentAt(t);
+    const t=gateSlots[index]??(0.1+0.8*index/Math.max(1,gateProjects.length-1));
+    const pos=rightPath.getPointAt(t), tan=rightPath.getTangentAt(t);
     // Gates are forks beside the road, not on it.
     const side=index%2?1:-1, perp={x:-tan.z,z:tan.x};
-    const x=pos.x+perp.x*side*4.6, z=pos.z+perp.z*side*4.6;
+    const x=pos.x+perp.x*side*1.9, z=pos.z+perp.z*side*1.9;
     const normal={x:-perp.x*side,z:-perp.z*side};
     const facing=Math.atan2(normal.x,normal.z);
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
@@ -172,15 +170,15 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   // drawn with the same loose line as the gates.
   const infoObjects=[];
   const infoDefs=[
-    {route:'cv',title:'CV',summary:'履历与联系方式，直接阅读和下载。',action:'打开 CV',t:.05,side:-1,kind:'board'},
-    {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',t:.09,side:1,kind:'papers'},
-    {route:'about',title:'About',summary:'我是谁、怎么工作、能联系谁。',action:'打开 About',t:.14,side:-1,kind:'table'}
+    {route:'cv',title:'CV',summary:'履历与联系方式，直接阅读和下载。',action:'打开 CV',t:.46,side:-1,kind:'board'},
+    {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',t:.70,side:1,kind:'papers'},
+    {route:'about',title:'About',summary:'我是谁、怎么工作、能联系谁。',action:'打开 About',t:.94,side:-1,kind:'table'}
   ];
   infoDefs.forEach((def,i)=>{
     const rnd=mulberry32(777+i*53);
-    const pos=path.getPointAt(def.t),tan=path.getTangentAt(def.t);
+    const pos=leftPath.getPointAt(def.t),tan=leftPath.getTangentAt(def.t);
     const px=-tan.z,pz=tan.x;
-    const x=pos.x+px*def.side*3.1,z=pos.z+pz*def.side*3.1;
+    const x=pos.x+px*def.side*2.1,z=pos.z+pz*def.side*2.1;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
     const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
     const solid=(w,h,d,x,y,z)=>{const m=box(group,w,h,d,x,y,z,wire);m.castShadow=false;m.receiveShadow=false;return m;};
@@ -200,17 +198,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     infoObjects.push({group,x,z,descriptor});
   });
 
-  // White clearings under every artifact, so the path reads as one clearing.
+  // A small white clearing under every artifact, so the wire form reads on grass.
   const clearings=[...gates.map(g=>({x:g.x,z:g.z})),...infoObjects.map(o=>({x:o.x,z:o.z}))];
   for(const p of clearings){
-    const d=new THREE.Mesh(new THREE.CircleGeometry(2.9,32),pathMat);d.rotation.x=-Math.PI/2;d.position.set(p.x,.005,p.z);pathGroup.add(d);
+    const d=new THREE.Mesh(new THREE.CircleGeometry(1.9,32),clearingMat);d.rotation.x=-Math.PI/2;d.position.set(p.x,.005,p.z);pathGroup.add(d);
   }
   // Grass slows the body down and keeps a pressed trace behind it.
   function onGrass(x,z){
     let best=1e9;
-    for(let i=0;i<=90;i++){const p=path.getPointAt(i/90);const d=Math.hypot(x-p.x,z-p.z);if(d<best)best=d;}
-    if(best<pathW-.6)return false;
-    for(const p of clearings)if(Math.hypot(x-p.x,z-p.z)<2.7)return false;
+    for(const c of allPaths)for(let i=0;i<=60;i++){const p=c.getPointAt(i/60);const d=Math.hypot(x-p.x,z-p.z);if(d<best)best=d;}
+    if(best<1.15)return false;
+    for(const p of clearings)if(Math.hypot(x-p.x,z-p.z)<1.8)return false;
     return true;
   }
   const trample=[];
@@ -251,25 +249,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
   // A dark pool at the edge of the territory. Stand at its rim and it takes you.
-  const endPt=path.getPointAt(.97);
+  const endPt=rightPath.getPointAt(.985);
   const PIT={x:endPt.x,z:endPt.z,r:2.3};
   const pit=new THREE.Group();scene.add(pit);
   const blobSeed=mulberry32(123);
   const blob2d=[];
-  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2;const rr=PIT.r*(0.72+(blobSeed()-.5)*0.42+Math.sin(a*2.7)*0.09);blob2d.push(new THREE.Vector2(PIT.x+Math.cos(a)*rr,PIT.z+Math.sin(a)*rr));}
+  for(let i=0;i<=32;i++){const a=i/32*Math.PI*2;const rr=PIT.r*(0.72+(blobSeed()-.5)*0.42+Math.sin(a*2.7)*0.09);blob2d.push(new THREE.Vector2(PIT.x+Math.cos(a)*rr,-(PIT.z+Math.sin(a)*rr)));}
   const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshStandardMaterial({color:0x1d211d,roughness:.34,metalness:.12}));
   water.rotation.x=-Math.PI/2;water.position.y=.016;pit.add(water);
-  const rimPts=blob2d.map(v=>new THREE.Vector3(v.x,.02,v.y));
+  const rimPts=blob2d.map(v=>new THREE.Vector3(v.x,.02,-v.y));
   const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rimPts),new THREE.LineBasicMaterial({color:palette.edge,transparent:true,opacity:.75}));
   pit.add(rim);
-  // The road: two hand-drawn lines along the path.
-  const roadSeed=mulberry32(7);
-  const roadMat=new THREE.LineBasicMaterial({color:palette.edge,transparent:true,opacity:.4});
-  for(const side of [1,-1]){
-    const rpts=[];
-    for(let i=0;i<=140;i++){const tt=i/140;const p=path.getPointAt(tt);const tan=path.getTangentAt(tt);const px=-tan.z,pz=tan.x;rpts.push(new THREE.Vector3(p.x+px*side*.8+(roadSeed()-.5)*.07,.015,p.z+pz*side*.8+(roadSeed()-.5)*.07));}
-    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rpts),roadMat));
-  }
   register(pit,{id:'pit',kind:'pit',title:'一潭黑水',summary:'走到水上，感叹号之后掉进去。下面通向 Graybox。',action:'掉下去'});
   const alertCanvas=document.createElement('canvas');alertCanvas.width=128;alertCanvas.height=128;
   const alertCtx=alertCanvas.getContext('2d');
@@ -280,7 +270,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   pitAlertSprite.visible=false;pitAlertSprite.scale.set(.9,.9,1);scene.add(pitAlertSprite);
   let pitAlert=0;
 
-  const c0=path.getPointAt(0.05);const cube={x:c0.x,z:c0.z,vx:0,vz:0};
+  const c0=mainPath.getPointAt(0.34);const cube={x:c0.x,z:c0.z,vx:0,vz:0};
   let mode='walk',paused=false,disposed=false,inputX=0,inputZ=0,targetId=null,targetPoint=null,resting=false,travelPhase=0,cooldown=1.2,nearId=null,hoverId=null,filter='all';
   let hoveredObject=null,focusedObject=null,focusKey='',lastObjectAction=null,pendingRest=false;
   let jumpY=0,jumpV=0,flipAngle=0,flipRemaining=0,frameId=0,last=0,width=1,height=1,yaw=0;
@@ -415,7 +405,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     if(!transition)body.scale.set(expression.scaleX,expression.scaleY,expression.scaleZ);
     if(mode==='overview'){targetCamera.set(pathCenter.x,0,pathCenter.z);}else{targetCamera.set(cube.x*.88,0,cube.z-3.2);}
     const lerp=reducedMotion?1:1-Math.exp(-dt*3.6);look.lerp(targetCamera,lerp);
-    const aspect=width/height;const walkSpan=aspect<.85?13.8:10.4;const overviewSpan=Math.max(16,(pathBounds.maxX-pathBounds.minX)*0.55+10);
+    const aspect=width/height;const walkSpan=aspect<.85?14.5:12.4;const overviewSpan=Math.max(16,(pathBounds.maxX-pathBounds.minX)*0.55+10);
     const wantedSpan=(mode==='overview'?overviewSpan:walkSpan)*zoom;currentSpan+=(wantedSpan-currentSpan)*lerp;
     camera.left=-currentSpan*aspect;camera.right=currentSpan*aspect;camera.top=currentSpan;camera.bottom=-currentSpan;camera.position.copy(look).add(cameraOffset);camera.lookAt(look);camera.updateProjectionMatrix();
     if(arrivedGate){const ag=worldGate(arrivedGate);if(!ag||Math.hypot(cube.x-ag.x,cube.z-ag.z)>2.2){arrivedGate=null;onGateArrive(null);}}
@@ -433,7 +423,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     getState(){return{cube:{...cube},flowers:flowers.length,onGrass:onGrass(cube.x,cube.z),trample:trample.length,pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
     restore(state){if(state?.cube&&Number.isFinite(state.cube.x)&&Number.isFinite(state.cube.z)){cube.x=state.cube.x;cube.z=state.cube.z;}if(state?.mode)setMode(state.mode);resting=!!state?.resting;life.reset();if(resting)life.emit('rest',{x:cube.x,z:cube.z});jumpY=jumpV=flipRemaining=flipAngle=0;setPaused(false);},
     getScreenPosition(id){const g=worldGate(id);return g?projectScreen(g.x,1.6,g.z+.3):null;},
-    getPathScreenPosition(t){const p=path.getPointAt(Math.max(0,Math.min(1,t)));return projectScreen(p.x,.2,p.z);},
+    getPathScreenPosition(t){const p=rightPath.getPointAt(Math.max(0,Math.min(1,t)));return projectScreen(p.x,.2,p.z);},
     getObjectScreenPosition(id){const entry=interactables.get(id);if(!entry)return null;entry.group.getWorldPosition(objectPosition);const y=entry.descriptor.kind==='wall'?3.7:entry.descriptor.kind==='cube'?0:entry.descriptor.kind==='bench'?.61:.8;return projectScreen(objectPosition.x,objectPosition.y+y,objectPosition.z);},
     dispose(){disposed=true;cancelAnimationFrame(frameId);life.dispose();window.removeEventListener('resize',resize);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerleave',pointerLeave);canvas.removeEventListener('click',pointerClick);canvas.removeEventListener('wheel',wheelZoom);scene.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){for(const m of Array.isArray(obj.material)?obj.material:[obj.material])m.dispose();}});renderer.dispose();}
   };

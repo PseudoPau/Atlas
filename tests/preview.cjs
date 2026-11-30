@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const BASE = process.env.ATLAS_URL || 'http://127.0.0.1:4173/';
+const GRAYBOX = process.env.GRAYBOX_URL || 'http://127.0.0.1:4320/';
 const OUTPUT = path.resolve(__dirname, '../test-output');
 const EXECUTABLE = process.env.BROWSER_EXECUTABLE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 fs.mkdirSync(OUTPUT, {recursive:true});
@@ -136,8 +137,8 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     grayPage.on('response',r=>{if(r.status()>=400)httpErrors.push({url:r.url(),status:r.status()});});
     try {
       // Graybox is no longer in the Atlas listing; its snapshot is still served for direct reading.
-      await grayPage.goto(BASE+'graybox/exhibition/index.html');
-      await grayPage.waitForURL('**/graybox/exhibition/index.html*');
+      await grayPage.goto(GRAYBOX);
+      await grayPage.waitForURL(url=>url.href.startsWith(GRAYBOX));
       await grayPage.waitForFunction(()=>!!window.__grayboxExhibition?.getScene()&&document.getElementById('loading').hidden);
       await grayPage.waitForLoadState('networkidle');
       assert(!(await grayPage.locator('#scene-fallback').isVisible()),'Graybox must render its actual exhibition');
@@ -158,7 +159,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
       assert.equal((await grayPage.evaluate(()=>window.atlasDebug.getState())).route,'');
       await grayPage.waitForTimeout(1400);
       assert(!grayPage.url().includes('/graybox/'),'Graybox return must not reopen immediately');
-      checks.push('Graybox snapshot still opens its WebGL exhibition, eight-chapter reader and returns to Atlas');
+      checks.push('Graybox opens from its own site, reads and returns to Atlas');
     } catch(error) {
       await grayPage.screenshot({path:path.join(OUTPUT,'atlas-graybox-failure.png'),fullPage:true}).catch(()=>{});
       throw error;
@@ -174,7 +175,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
       // Step onto the water: a warning mark appears, then Graybox opens.
       await pitPage.evaluate(()=>window.atlasDebug.getWorld().restore({cube:{x:5.8,z:8.7},mode:'walk'}));
       await pitPage.waitForFunction(()=>window.atlasDebug.world().pitAlert>0,{timeout:6000});
-      await pitPage.waitForURL('**/graybox/exhibition/index.html*',{timeout:12000});
+      await pitPage.waitForURL(url=>url.href.startsWith(GRAYBOX),{timeout:12000});
       await pitPage.waitForFunction(()=>!!window.__grayboxExhibition);
       checks.push('Stepping onto the pool raises a warning, then opens Graybox');
     } finally { await pitPage.close(); }

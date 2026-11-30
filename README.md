@@ -34,6 +34,12 @@ python3 serve.py
 
 打开 http://127.0.0.1:4173/ 。`serve.py` 关闭了浏览器缓存，改完代码刷新即可；换端口用 `--port`。无需构建，没有依赖安装。
 
+Graybox 的门和水潭会跳到 Graybox 自己的站点：线上是 <https://pseudopau.github.io/graybox/>，本地要另起一个服务在 4320：
+
+```bash
+cd ../graybox/graybox-mvp/public/exhibition && python3 -m http.server 4320 --bind 127.0.0.1
+```
+
 - 方向键 / WASD：移动，按住加速，松开减速。
 - Space：跳跃；F：翻转；E：与身边对象互动。
 - 滚轮 / 触控板双指：拉近拉远。
@@ -51,7 +57,7 @@ python3 serve.py
 - `world.js`：场地、门的建造、Cube 控制与镜头；`cube-life.js`：身体动作与粒子。
 - `content/projects.json`：唯一的内容数据，首页、目录、项目页共用。
 - `project-view.js`：项目正文与展示交互。
-- `assets/`：项目截图；`vendor/`：本地 Three.js；`graybox/`：Graybox 展览快照（Graybox 的门也指向它）。
+- `assets/`：项目截图；`vendor/`：本地 Three.js。Graybox 不在这个仓库里，它自己部署、自己维护。
 - `tests/preview.cjs`：浏览器验收。
 
 新增或下架项目改 `content/projects.json` 的 `visibility`；门的样式跟随项目数据的 `visual` 字段（`chair` / `route` / `frame` / `shelf` / `site`）。

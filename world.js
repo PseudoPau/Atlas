@@ -138,9 +138,10 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const tints={createjunior:0xa8804f,'spatial-canvas':0x4f554f,aicad:0x8b9187,sitescout:0xb5715a};
     const tint=tints[project.id]??0x77766c;
     const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+    const formScale=1.65,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
     const tintEdges=m=>{for(const c of m.children)if(c.isLineSegments)c.material.color.setHex(tint);return m;};
-    const part=(w,h,d,px,py,pz)=>{const m=box(group,w,h,d,px,py,pz,wire);m.castShadow=false;m.receiveShadow=false;return tintEdges(m);};
-    const stroke=(a,b,opacity=.7)=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);group.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:tint,transparent:true,opacity})));};
+    const part=(w,h,d,px,py,pz)=>{const m=box(form,w,h,d,px,py,pz,wire);m.castShadow=false;m.receiveShadow=false;return tintEdges(m);};
+    const stroke=(a,b,opacity=.7)=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);form.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:tint,transparent:true,opacity})));};
     let gh=.8,gw=2.4;
     if(project.id==='createjunior'){
       part(.9,.2,.5,-.2,.28,0);part(.62,.16,.4,.3,.58,.1);part(.4,.14,.3,.02,.86,-.04);
@@ -159,11 +160,12 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       for(let k=-1;k<=1;k++)stroke([-.75,.27,k*.32],[.75,.27,k*.32],.35);
       gh=.85;
     }
-    const threshold=new THREE.Mesh(new THREE.PlaneGeometry(gw,1.5),highlightMaterial.clone());threshold.rotation.x=-Math.PI/2;threshold.position.set(0,.012,0);group.add(threshold);
-    const hit=new THREE.Mesh(new THREE.PlaneGeometry(gw,gh+.5),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));hit.position.set(0,(gh+.5)/2,0);group.add(hit);
+        const gwS=gw*formScale,ghS=gh*formScale;
+    const threshold=new THREE.Mesh(new THREE.PlaneGeometry(gwS,1.6*formScale),highlightMaterial.clone());threshold.rotation.x=-Math.PI/2;threshold.position.set(0,.012,0);group.add(threshold);
+    const hit=new THREE.Mesh(new THREE.PlaneGeometry(gwS,ghS+.5),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));hit.position.set(0,(ghS+.5)/2,0);group.add(hit);
     gateMeshes.push(hit);
     hit.userData.interaction={id:project.id,kind:'gate',projectId:project.id};pickRoots.push(hit);
-    const labelY=gh+.55;
+    const labelY=ghS+.6;
     gates.push({id:project.id,project,facing,x,z,normal,group,threshold,hit,labelY});
   });
   // Everything that is not a project still lives in the field as a small artifact,
@@ -181,7 +183,8 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const x=pos.x+px*def.side*2.1,z=pos.z+pz*def.side*2.1;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
     const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
-    const solid=(w,h,d,x,y,z)=>{const m=box(group,w,h,d,x,y,z,wire);m.castShadow=false;m.receiveShadow=false;return m;};
+    const formScale=1.4,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
+    const solid=(w,h,d,x,y,z)=>{const m=box(form,w,h,d,x,y,z,wire);m.castShadow=false;m.receiveShadow=false;return m;};
     if(def.kind==='papers'){
       for(let k=0;k<3;k++){const m=solid(.74,.05,.52,0,.46+k*.07,0);m.rotation.y=(k-1)*.09;}
     } else if(def.kind==='table'){
@@ -192,7 +195,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       solid(.7,.08,.36,0,.05,0);
     }
     const hitBox=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),wire);
-    hitBox.position.y=.8;hitBox.castShadow=false;group.add(hitBox);
+    hitBox.position.y=.8;hitBox.castShadow=false;form.add(hitBox);
     const descriptor={id:'info:'+def.route,kind:'info',route:def.route,title:def.title,summary:def.summary,action:def.action};
     register(group,descriptor);
     infoObjects.push({group,x,z,descriptor});
@@ -255,7 +258,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const blobSeed=mulberry32(123);
   const blob2d=[];
   for(let i=0;i<=32;i++){const a=i/32*Math.PI*2;const rr=PIT.r*(0.72+(blobSeed()-.5)*0.42+Math.sin(a*2.7)*0.09);blob2d.push(new THREE.Vector2(PIT.x+Math.cos(a)*rr,-(PIT.z+Math.sin(a)*rr)));}
-  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshStandardMaterial({color:0x1d211d,roughness:.34,metalness:.12}));
+  const water=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(blob2d)),new THREE.MeshStandardMaterial({color:0x9fb4b6,roughness:.55,metalness:.04}));
   water.rotation.x=-Math.PI/2;water.position.y=.016;pit.add(water);
   const rimPts=blob2d.map(v=>new THREE.Vector3(v.x,.02,-v.y));
   const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rimPts),new THREE.LineBasicMaterial({color:palette.edge,transparent:true,opacity:.75}));
@@ -413,7 +416,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     for(const g of gates){const hot=g.id===nearId||g.id===hoverId||g.id===targetId;const matched=filter==='all'||!filter||g.project.stage===filter;g.threshold.material.opacity=hot?.2:.04;if(!matched)g.threshold.material.opacity=.015;}
     updateObjectFocus();
     renderer.render(scene,camera);
-    onFrame({labels:gates.map(g=>({id:g.id,...projectScreen(g.x,g.labelY,g.z)})),info:infoObjects.map(o=>({id:o.descriptor.id,...projectScreen(o.x,1.95,o.z)})),water:{id:'graybox',...projectScreen(PIT.x,2.4,PIT.z)},cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
+    onFrame({labels:gates.map(g=>({id:g.id,...projectScreen(g.x,g.labelY,g.z)})),info:infoObjects.map(o=>({id:o.descriptor.id,...projectScreen(o.x,2.35,o.z)})),water:{id:'graybox',...projectScreen(PIT.x,2.4,PIT.z)},cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
   }
   frameId=requestAnimationFrame(tick);
   return {

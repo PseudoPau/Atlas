@@ -160,31 +160,59 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const contourGeo=new THREE.BufferGeometry();contourGeo.setAttribute('position',new THREE.Float32BufferAttribute(contourPts,3));
   scene.add(new THREE.LineSegments(contourGeo,new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.17})));
 
-  // Terrain is told apart by patterns, as on a drawn map.
-  const patchMat=new THREE.LineBasicMaterial({color:0x8b9682,transparent:true,opacity:.36});
-  function patch(cx,cz,r,kind){
+  // Terrain is told apart by patterns inside irregular hand-drawn areas.
+  const patchMat=new THREE.LineBasicMaterial({color:0x8b9682,transparent:true,opacity:.4});
+  function polyPath(cx,cz,rx,rz,seed,verts=11){
+    const rnd=mulberry32(seed),pts=[];
+    for(let i=0;i<verts;i++){const a=i/verts*Math.PI*2,k=.7+rnd()*.55;pts.push(new THREE.Vector3(cx+Math.cos(a)*rx*k,0,cz+Math.sin(a)*rz*k));}
+    const curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.5),out=[];
+    for(let i=0;i<140;i++){const p=curve.getPointAt(i/140);out.push([p.x,p.z]);}
+    return out;
+  }
+  function inPoly(x,z,poly){
+    let c=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const xi=poly[i][0],zi=poly[i][1],xj=poly[j][0],zj=poly[j][1];
+      if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))c=!c;
+    }
+    return c;
+  }
+  function patchPoly(poly,kind){
+    let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;
+    for(const [x,z] of poly){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);}
     const pts=[];
-    const add=(x,z,xx,zz)=>{if(quietGround(x,z)&&quietGround(xx,zz))pts.push(x,.017,z,xx,.017,zz);};
+    const ok=(x,z,xx,zz)=>inPoly(x,z,poly)&&inPoly(xx,zz,poly)&&quietGround(x,z)&&quietGround(xx,zz);
     if(kind==='hatch'||kind==='cross'){
-      for(const ang of kind==='cross'?[Math.PI/4,-Math.PI/4]:[Math.PI/4]){
-        const d={x:Math.cos(ang),z:Math.sin(ang)},n={x:-d.z,z:d.x};
-        for(let off=-r;off<=r;off+=.48){
-          const half=Math.sqrt(Math.max(0,r*r-off*off));if(half<.15)continue;
-          const bx=cx+n.x*off,bz=cz+n.z*off;
-          for(let h=-half;h<half;h+=.34){const e=Math.min(half,h+.34);add(bx+d.x*h,bz+d.z*h,bx+d.x*e,bz+d.z*e);}
+      for(const ang of (kind==='cross'?[.72,-.72]:[.72])){
+        const dx=Math.cos(ang),dz=Math.sin(ang),nx=-dz,nz=dx;
+        for(let off=-34;off<=34;off+=.55){
+          for(let s=-34;s<=34;s+=.22){
+            const x=off*nx+s*dx,z=off*nz+s*dz,x2=x+dx*.22,z2=z+dz*.22;
+            if(ok(x,z,x2,z2))pts.push(x,.017,z,x2,.017,z2);
+          }
         }
       }
     } else if(kind==='dots'){
-      for(let i=0;i<170;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*r;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;add(x-.05,z,x+.05,z);add(x,z-.05,x,z+.05);}
+      for(let i=0;i<420;i++){
+        const x=minX+Math.random()*(maxX-minX),z=minZ+Math.random()*(maxZ-minZ);
+        if(!inPoly(x,z,poly)||!quietGround(x,z))continue;
+        pts.push(x-.05,.017,z,x+.05,.017,z,x,.017,z-.05,x,.017,z+.05);
+      }
     } else {
-      for(let i=0;i<120;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*r;const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;const len=.14+Math.random()*.2;add(x,z,x+Math.cos(a)*len,z+Math.sin(a)*len);}
+      for(let i=0;i<300;i++){
+        const x=minX+Math.random()*(maxX-minX),z=minZ+Math.random()*(maxZ-minZ);
+        if(!inPoly(x,z,poly)||!quietGround(x,z))continue;
+        const a=Math.random()*Math.PI*1.7;
+        pts.push(x,.017,z,x+Math.cos(a)*.15,.017,z+Math.sin(a)*.15);
+      }
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
     scene.add(new THREE.LineSegments(g,patchMat));
   }
-  patch(-14,-10,11,'dots');
-  patch(9,-8,12,'hatch');
-  patch(26,8,9,'cross');
+  patchPoly(polyPath(-13,-11,13,9,11),'dots');
+  patchPoly(polyPath(11,-10,15,10,12),'hatch');
+  patchPoly(polyPath(28,9,11,8,13),'cross');
+  patchPoly(polyPath(-25,7,9,7,14),'dashes');
   // Decks span the local normal of the stream, with their feet on dry land.
   const bridges=[];
   function bridge(curve,t){

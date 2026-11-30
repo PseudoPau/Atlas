@@ -41,10 +41,11 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     aicad:turned(onBranch(rightPath,.72,1)),
     sitescout:turned(onBranch(rightPath,.92,-1))
   };
+  const pavilionAt={x:-8.6,z:-4.6};
   const infoLayout={
-    cv:turned(onBranch(leftPath,.45,1)),
-    spark:turned(onBranch(leftPath,.72,-1)),
-    about:turned(onBranch(leftPath,.96,1))
+    cv:{x:pavilionAt.x-1.25,z:pavilionAt.z-.55,angle:0},
+    spark:{x:pavilionAt.x+1.25,z:pavilionAt.z-.55,angle:0},
+    about:{x:pavilionAt.x,z:pavilionAt.z+.85,angle:0}
   };
   const mulberry32=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
   const clearings=[...Object.values(artifactLayout).map(p=>({...p,r:4.4})),
@@ -331,6 +332,19 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',kind:'papers'},
     {route:'about',title:'About',summary:'我是谁、怎么工作、能联系谁。',action:'打开 About',kind:'table'}
   ];
+  // About, CV and Spark share one open pavilion on the left branch.
+  const pavilion=new THREE.Group();pavilion.position.set(pavilionAt.x,0,pavilionAt.z);scene.add(pavilion);
+  box(pavilion,4.6,.1,3.6,0,.05,0,creamMat);
+  for(const [px,pz] of [[-2.0,-1.5],[2.0,-1.5],[-2.0,1.5],[2.0,1.5]])box(pavilion,.09,2.35,.09,px,1.2,pz,graphiteMat);
+  box(pavilion,4.9,.13,3.9,0,2.42,0,paperMat);
+  box(pavilion,4.3,.07,3.3,0,2.52,0,creamMat);
+  for(const z of [-1.5,1.5])box(pavilion,3.9,.07,.07,0,2.28,z,graphiteMat);
+  for(const x of [-2.0,2.0])box(pavilion,.07,.07,3.0,x,2.28,0,graphiteMat);
+  // A low bench and a shelf edge so the pavilion reads as a room, not a table.
+  box(pavilion,2.4,.1,.34,0,.44,1.16,paperMat);
+  box(pavilion,2.4,.1,.3,0,.72,-1.16,paperMat);
+  for(const x of [-1.1,1.1])box(pavilion,.07,.42,.07,x,.21,1.02,graphiteMat);
+
   infoDefs.forEach(def=>{
     const {x,z}=infoLayout[def.route];
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=-.2;scene.add(group);
@@ -631,7 +645,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       for(const e of info.edgeLines)e.material.color.setHex(hot?0xb4693f:0x77766c);}
     updateObjectFocus();
     renderer.render(scene,camera);
-    onFrame({labels:gates.map(g=>({id:g.id,...labelPosition(g.x+Math.sin(g.facing)*g.labelZ,g.labelY,g.z+Math.cos(g.facing)*g.labelZ)})),info:infoObjects.map(o=>({id:o.descriptor.id,...labelPosition(o.x,.1,o.z+1.6)})),water:{id:'graybox',...labelPosition(PIT.x,.1,PIT.z+PIT.r+1.3)},cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
+    onFrame({labels:gates.map(g=>({id:g.id,...labelPosition(g.x+Math.sin(g.facing)*g.labelZ,g.labelY,g.z+Math.cos(g.facing)*g.labelZ)})),info:infoObjects.map(o=>({id:o.descriptor.id,...labelPosition(o.x,2.45,o.z+.9)})),water:{id:'graybox',...labelPosition(PIT.x,.1,PIT.z+PIT.r+1.3)},cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
   }
   setMode(mode);
   frameId=requestAnimationFrame(tick);

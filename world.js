@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import { createCubeLife } from './cube-life.js';
 
 /** A small exhibition landscape. The host owns page navigation; this module owns the body. */
-export function createWorld({canvas, projects = [], reducedMotion = false, onNear = () => {}, onEnter = () => {}, onHover = () => {}, onObjectFocus = () => {}, onInteract = () => {}, isInteractionOverlay = () => false, onModeChange = () => {}, onFrame = () => {}, onGateArrive = () => {}}) {
+export function createWorld({canvas, projects = [], reducedMotion = false, onNear = () => {}, onEnter = () => {}, onHover = () => {}, onObjectFocus = () => {}, onInteract = () => {}, isInteractionOverlay = () => false, onModeChange = () => {}, onFrame = () => {}, onGateArrive = () => {}, onMark = () => {}, visitor = ''}) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
   renderer.setClearColor(0xffffff);
@@ -160,14 +160,6 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   // Everything that is not a project still lives in the field as a small artifact,
   // drawn with the same loose line as the gates.
   const infoObjects=[];
-  const infoInk=new THREE.MeshBasicMaterial({color:0x4f554f,transparent:true,opacity:.92});
-  const infoGhost=new THREE.MeshBasicMaterial({color:0x4f554f,transparent:true,opacity:.3});
-  function sketch(group,pts,mat,radius=.017,rnd){
-    const j=[];for(const [x,y] of pts) j.push(new THREE.Vector3(x+(rnd()-.5)*.02,y+(rnd()-.5)*.02,.45));
-    const curve=new THREE.CatmullRomCurve3(j,false,'catmullrom',.15);
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,j.length*6),radius,5,false),mat));
-  }
-  const rectPts=(w,h,y0)=>[[-w/2,y0],[w/2,y0],[w/2,y0+h],[-w/2,y0+h],[-w/2,y0]];
   const infoDefs=[
     {route:'cv',title:'CV',summary:'履历与联系方式，直接阅读和下载。',action:'打开 CV',t:.10,side:-1,kind:'board'},
     {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',t:.30,side:1,kind:'papers'},
@@ -179,25 +171,40 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const px=-tan.z,pz=tan.x;
     const x=pos.x+px*def.side*2.2,z=pos.z+pz*def.side*2.2;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
+    const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+    const solid=(w,h,d,x,y,z)=>{const m=box(group,w,h,d,x,y,z,wire);m.castShadow=false;m.receiveShadow=false;return m;};
     if(def.kind==='papers'){
-      for(let k=0;k<3;k++){const o=(k-1)*.1;sketch(group,rectPts(.8,.55,.35+k*.02).map(([px2,py2])=>[px2+o,py2]),infoGhost,.012,rnd);}
+      for(let k=0;k<3;k++){const m=solid(.74,.05,.52,0,.46+k*.07,0);m.rotation.y=(k-1)*.09;}
     } else if(def.kind==='table'){
-      sketch(group,[[-.62,.74],[.62,.74]],infoInk,.017,rnd);
-      for(const lx of [-.5,-.2,.2,.5])sketch(group,[[lx,.74],[lx,.02]],infoInk,.015,rnd);
-      sketch(group,[[-.66,.05],[.66,.05]],infoGhost,.012,rnd);
+      solid(1.2,.08,.62,0,.72,0);
+      for(const [lx,lz] of [[-.5,-.24],[.5,-.24],[-.5,.24],[.5,.24]])solid(.07,.7,.07,lx,.35,lz);
     } else {
-      sketch(group,rectPts(.75,1.12,.12),infoInk,.017,rnd);
-      for(let k=1;k<4;k++)sketch(group,[[-.18,.12+k*.24],[.18,.12+k*.24]],infoGhost,.011,rnd);
+      solid(.86,1.2,.07,0,.72,0);
+      solid(.7,.08,.36,0,.05,0);
     }
+    const hitBox=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),wire);
+    hitBox.position.y=.8;hitBox.castShadow=false;group.add(hitBox);
     const descriptor={id:'info:'+def.route,kind:'info',route:def.route,title:def.title,summary:def.summary,action:def.action};
     register(group,descriptor);
     infoObjects.push({group,x,z,descriptor});
   });
 
   // White clearings under every artifact, so the path reads as one clearing.
-  for(const p of [...gates.map(g=>({x:g.x,z:g.z})),...infoObjects.map(o=>({x:o.x,z:o.z}))]){
+  const clearings=[...gates.map(g=>({x:g.x,z:g.z})),...infoObjects.map(o=>({x:o.x,z:o.z}))];
+  for(const p of clearings){
     const d=new THREE.Mesh(new THREE.CircleGeometry(2.9,32),pathMat);d.rotation.x=-Math.PI/2;d.position.set(p.x,.005,p.z);pathGroup.add(d);
   }
+  // Grass slows the body down and keeps a pressed trace behind it.
+  function onGrass(x,z){
+    let best=1e9;
+    for(let i=0;i<=90;i++){const p=path.getPointAt(i/90);const d=Math.hypot(x-p.x,z-p.z);if(d<best)best=d;}
+    if(best<pathW-.6)return false;
+    for(const p of clearings)if(Math.hypot(x-p.x,z-p.z)<2.7)return false;
+    return true;
+  }
+  const trample=[];
+  const trampleMat=new THREE.MeshBasicMaterial({color:0xa8b794,transparent:true,opacity:.38,depthWrite:false});
+  let trampleClock=0,trampleDir=0;
   // One quiet shared bench, away from the thresholds.
   const bench=new THREE.Group();bench.position.set(-5,0,9.5);
   box(bench,2.2,.13,.52,0,.59,0);
@@ -327,6 +334,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const size=.1+Math.random()*.06;
     for(let j=0;j<3;j++){const a=j/3*Math.PI*2+Math.random()*.3;const pts=[new THREE.Vector3(-Math.cos(a)*size,0,-Math.sin(a)*size),new THREE.Vector3(Math.cos(a)*size,0,Math.sin(a)*size)];g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),flowerMats[k]));}
     flowers.push(g);
+    onMark({x:point.x,z:point.z,name:visitor,time:Date.now(),screen:projectScreen(point.x,.3,point.z),color:k});
   }
   function pointerClick(event){if(paused)return;const hit=pick(event);if(!hit)return;const {descriptor,point}=hit;if(descriptor.kind==='gate')goTo(descriptor.projectId);else if(descriptor.kind==='grass')plantFlower(point);else if(descriptor.kind==='ground')goToPoint(point.x,point.z);else activateObject(descriptor.id);}
   canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerleave',pointerLeave);canvas.addEventListener('click',pointerClick);
@@ -340,6 +348,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       if(targetId){const g=worldGate(targetId);const offset=travelPhase===0?2.4:.05;const tx=g.x+g.normal.x*offset,tz=g.z+g.normal.z*offset;const distance=Math.hypot(tx-cube.x,tz-cube.z);if(distance<.4&&travelPhase===0)travelPhase=1;const speed=Math.min(5.6,Math.max(1.25,distance*3));if(distance>.01){desiredX=(tx-cube.x)/distance*speed;desiredZ=(tz-cube.z)/distance*speed;}}
       else if(targetPoint){const dx=targetPoint.x-cube.x,dz=targetPoint.z-cube.z,distance=Math.hypot(dx,dz);if(distance<.12){targetPoint=null;if(pendingRest)sit();}else{const speed=Math.min(5.6,distance*3);desiredX=dx/distance*speed;desiredZ=dz/distance*speed;}}
       else if(inputX||inputZ){camera.getWorldDirection(cameraForward);cameraForward.y=0;cameraForward.normalize();cameraRight.set(-cameraForward.z,0,cameraForward.x);const len=Math.max(1,Math.hypot(inputX,inputZ));desiredX=(cameraRight.x*inputX-cameraForward.x*inputZ)/len*5.6;desiredZ=(cameraRight.z*inputX-cameraForward.z*inputZ)/len*5.6;}
+      if(onGrass(cube.x,cube.z)){desiredX*=.52;desiredZ*=.52;}
       const deltaX=desiredX-cube.vx,deltaZ=desiredZ-cube.vz,deltaLength=Math.hypot(deltaX,deltaZ);const moving=desiredX||desiredZ;const step=(moving?13.5:18)*dt;if(deltaLength<=step){cube.vx=desiredX;cube.vz=desiredZ;}else{cube.vx+=deltaX/deltaLength*step;cube.vz+=deltaZ/deltaLength*step;}
       cube.x+=cube.vx*dt;cube.z+=cube.vz*dt;
       const g=nearestGate();const dist=g?Math.hypot(cube.x-g.x,cube.z-g.z):999;
@@ -386,6 +395,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const speedNow=Math.hypot(cube.vx,cube.vz);
     if(!transition&&speedNow>.35){const targetYaw=Math.atan2(cube.vx,cube.vz);const turn=Math.atan2(Math.sin(targetYaw-yaw),Math.cos(targetYaw-yaw));yaw+=turn*(reducedMotion?1:Math.min(1,dt*9));}
     const lift=jumpY+Math.max(0,expression.offsetY);
+    if(onGrass(cube.x,cube.z)&&Math.hypot(cube.vx,cube.vz)>.7){trampleClock+=dt;if(trampleClock>.1){trampleClock=0;const m=new THREE.Mesh(new THREE.CircleGeometry(.16+Math.random()*.09,12),trampleMat);m.rotation.x=-Math.PI/2;m.rotation.z=Math.random()*3.1;m.position.set(cube.x,.008,cube.z);scene.add(m);trample.push(m);if(trample.length>420){const old=trample.shift();scene.remove(old);}}}
     body.position.set(cube.x,.43+jumpY+(resting?.67:0)+expression.offsetY+pitSink,cube.z);contact.position.set(cube.x,.014,cube.z);contact.material.opacity=resting?0:.11/(1+lift*1.7);contact.scale.setScalar(1-lift*.24);
     const lean=Math.min(.05,speedNow*.012);
     body.rotation.y=transition?transitionYaw:yaw+expression.rotationY;
@@ -409,7 +419,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     setInput,jump,flip,goTo,goToPoint,enterGate,activateObject,activateFocused,focusProject,setMode,setPaused,setZoom:zoomBy,clearObjectHover:()=>pointerLeave(),
     setReducedMotion(value){reducedMotion=!!value;life.setReducedMotion(reducedMotion);},
     setFilter(value){filter=value||'all';},
-    getState(){return{cube:{...cube},flowers:flowers.length,pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
+    getState(){return{cube:{...cube},flowers:flowers.length,onGrass:onGrass(cube.x,cube.z),trample:trample.length,pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
     restore(state){if(state?.cube&&Number.isFinite(state.cube.x)&&Number.isFinite(state.cube.z)){cube.x=state.cube.x;cube.z=state.cube.z;}if(state?.mode)setMode(state.mode);resting=!!state?.resting;life.reset();if(resting)life.emit('rest',{x:cube.x,z:cube.z});jumpY=jumpV=flipRemaining=flipAngle=0;setPaused(false);},
     getScreenPosition(id){const g=worldGate(id);return g?projectScreen(g.x,1.6,g.z+.3):null;},
     getPathScreenPosition(t){const p=path.getPointAt(Math.max(0,Math.min(1,t)));return projectScreen(p.x,.2,p.z);},

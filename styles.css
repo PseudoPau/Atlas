@@ -3,3 +3,16 @@
 @media(max-width:420px){.main-nav{gap:14px}.scene-caption h1{font-size:21px}.near-card{width:160px;background:#f3f0e8e8}.directory{padding:25px}.gate-label b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 .interaction-hint{display:block;margin-top:10px;color:var(--muted);font-size:9px;letter-spacing:.06em}.touch-actions button[data-interact]{border-radius:4px;width:48px;color:var(--accent)}@media(max-width:800px){.keyboard-hint{display:none}.touch-actions{gap:6px}.interaction-hint{margin-top:8px}.position-status{max-width:100%;overflow:hidden}.position-status>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* ---- visitor mark + text fallback ---- */
+.mark-label{position:fixed;z-index:7;pointer-events:none;font:11px ui-monospace,SFMono-Regular,monospace;letter-spacing:.06em;color:var(--ink);background:#ffffffdd;padding:5px 8px;border:1px solid var(--line);transform:translate(-50%,-100%);transition:opacity .5s}
+.fallback{position:absolute;inset:0;z-index:2;background:#fff;overflow:auto;padding:80px 42px 60px;display:block}
+.fallback h1{font-size:24px;font-weight:500;letter-spacing:.06em;margin:0 0 8px}
+.fallback-lead{color:var(--muted);font-size:13px;margin:0 0 36px}
+#fallbackList{list-style:none;margin:0;padding:0;display:grid;gap:0;max-width:760px}
+#fallbackList li{border-top:1px solid var(--line);padding:14px 0;display:flex;gap:16px;align-items:baseline}
+#fallbackList .no{font:11px ui-monospace,monospace;color:var(--accent);width:26px;flex:none}
+#fallbackList a{font-size:16px;border-bottom:1px solid transparent}
+#fallbackList a:hover{border-color:var(--ink)}
+#fallbackList small{color:var(--muted);font-size:12px;margin-left:auto;text-align:right}
+@media(max-width:800px){.fallback{padding:64px 22px 48px}}

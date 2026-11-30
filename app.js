@@ -13,6 +13,11 @@ function updateInput(){world?.setInput((keys.has('ArrowRight')||keys.has('d')?1:
 function stopInput(){keys.clear();world?.setInput(0,0);}
 function saveHome(){if(world){saved=world.getState();store.set('atlas-home-v2',saved);}}
 function resume(){if(!route&&!directoryOpen){if(saved)world?.restore(saved);else world?.setPaused(false);}}
+const visitor=store.get('atlas-visitor')||(()=>{const a=['游','望','停','拾','渡','听','沿','慢'];const b=['鸫','鹿','鹭','雀','鲟','雁','獾','兔'];const v=a[Math.floor(Math.random()*a.length)]+b[Math.floor(Math.random()*b.length)]+'·'+String(Math.floor(Math.random()*90)+10);store.set('atlas-visitor',v);return v;})();
+let markTimer=null;
+function showMark(info){const el=$('markLabel');if(!el||!info||!info.screen||!info.screen.visible)return;const d=new Date(info.time);const hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');el.hidden=false;el.style.left=info.screen.x+'px';el.style.top=info.screen.y+'px';el.style.opacity='1';el.textContent=`${info.name} · ${hh}:${mm}`;clearTimeout(markTimer);markTimer=setTimeout(()=>{el.style.opacity='0';setTimeout(()=>{el.hidden=true;},500);},1800);}
+function renderFallback(){const list=$('fallbackList');if(!list)return;if(!list.children.length){const rows=projects.map(p=>`<li><span class="no">${esc(p.number)}</span><a href="#project/${esc(p.id)}">${esc(p.title)}</a><small>${esc(p.type||'')}</small></li>`).join('');const more=[['Spark','#spark','写作'],['About','#about','关于'],['CV','#cv','简历']].map(([t,h,x])=>`<li><span class="no">—</span><a href="${h}">${t}</a><small>${x}</small></li>`).join('');list.innerHTML=rows+more+'<li><span class="no">—</span><a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub</a><small>代码</small></li>';}
+  $('fallback').hidden=false;$('world').hidden=true;$('sceneError').hidden=true;document.body.classList.add('fallback-on');}
 function showNear(){
   const object=hovered?null:focusedObject,p=hovered||object||near;
   const available=!route&&!directoryOpen;
@@ -53,7 +58,7 @@ function openProject(id,{fromGate=false}={}){arrived=null;const p=allProjects.fi
 function renderRoute(){const wasHome=!document.body.classList.contains('reading');try{route=decodeURIComponent(location.hash.slice(1));}catch{route='not-found';}if(route==='return-graybox'){history.replaceState(null,'',location.pathname+location.search);route='';}
   cleanup?.();cleanup=null;
   if(!route){$('projectPage').hidden=true;$('home').hidden=false;document.body.classList.remove('reading');dispatchEvent(new Event('resize'));resume();$('world').focus({preventScroll:true});showNear();return;}
-  if(wasHome||!saved)saveHome();stopInput();world?.setPaused(true);$('home').hidden=true;$('projectPage').hidden=false;document.body.classList.add('reading');
+  $('markLabel').hidden=true;if(wasHome||!saved)saveHome();stopInput();world?.setPaused(true);$('home').hidden=true;$('projectPage').hidden=false;document.body.classList.add('reading');
   if(route.startsWith('project/')){const p=allProjects.find(p=>p.id===route.slice(8));if(p?.destination){destination(p);return;}$('projectBody').innerHTML=renderProject(p);document.title=p?`${p.title} — Atlas`:'Atlas';}
   else {$('projectBody').innerHTML=renderInfo(route);document.title=`${route} — Atlas`;}
   cleanup=bindProjectView($('projectBody'));$('projectPage').scrollTop=0;$('projectPage').focus({preventScroll:true});showNear();}
@@ -73,10 +78,10 @@ document.querySelector('[data-jump]').onclick=()=>world?.jump();document.querySe
 document.querySelector('[data-interact]').onclick=()=>{if(!route&&!directoryOpen)world?.activateFocused();};
 // Keep keyboard focus inside the open directory, while preserving ordinary page navigation.
 $('directory').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const items=[...$('directory').querySelectorAll('button:not([disabled]),input,a[href]')].filter(n=>n.offsetParent!==null);const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}});
-window.atlasDebug={getState:()=>({ready,route,directoryOpen,projectCount:projects.length,focusedObject:focusedObject?.id||null}),world:()=>world?.getState(),goTo,openProject,returnHome,getWorld:()=>world};
+window.atlasDebug={showFallback:()=>renderFallback(),getState:()=>({ready,route,directoryOpen,projectCount:projects.length,focusedObject:focusedObject?.id||null}),world:()=>world?.getState(),goTo,openProject,returnHome,getWorld:()=>world};
 try{const response=await fetch('./content/projects.json');if(!response.ok)throw Error('项目目录加载失败');const data=await response.json();allProjects=data.projects;projects=allProjects.filter(p=>p.visibility==='published');$('projectCount').textContent=String(projects.length).padStart(2,'0');
   for(const p of projects.filter(p=>p.gate!==false)){const label=document.createElement('button');label.className='gate-label';label.innerHTML=`<span>${esc(p.number)}</span><b>${esc(p.title)}</b>`;label.setAttribute('aria-label',`前往 ${p.title}`);label.onclick=()=>goTo(p.id);label.onfocus=()=>{hovered=p;showNear();};label.onblur=()=>{hovered=null;showNear();};label.onpointerenter=()=>{hovered=p;showNear();};label.onpointerleave=()=>{hovered=null;showNear();};$('gateLabels').append(label);labels.set(p.id,label);}
-  try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,isInteractionOverlay:element=>$('nearCard').contains(element),onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onObjectFocus:object=>{focusedObject=object;showNear();},onInteract:interactObject,onEnter:id=>openProject(id,{fromGate:true}),onGateArrive:id=>{arrived=id?(projects.find(p=>p.id===id)||allProjects.find(p=>p.id===id)||null):null;showNear();},onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');$('status').textContent=mode==='overview'?'总览 · 点击对象互动':'自由探索';},onFrame:({labels:positions,info:infoPositions})=>{for(const p of [...(positions||[]),...(infoPositions||[])]){const label=labels.get(p.id);if(!label)continue;label.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`;label.hidden=!p.visible||p.y<120||p.y>innerHeight-70;}}});if(saved)world.restore(saved);
+  try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,isInteractionOverlay:element=>$('nearCard').contains(element),onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onObjectFocus:object=>{focusedObject=object;showNear();},onInteract:interactObject,onEnter:id=>openProject(id,{fromGate:true}),visitor,onMark:showMark,onGateArrive:id=>{arrived=id?(projects.find(p=>p.id===id)||allProjects.find(p=>p.id===id)||null):null;showNear();},onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');$('status').textContent=mode==='overview'?'总览 · 点击对象互动':'自由探索';},onFrame:({labels:positions,info:infoPositions})=>{for(const p of [...(positions||[]),...(infoPositions||[])]){const label=labels.get(p.id);if(!label)continue;label.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`;label.hidden=!p.visible||p.y<120||p.y>innerHeight-70;}}});if(saved)world.restore(saved);
     const infoNumbers={cv:'05',spark:'06',about:'07'};
     for(const item of world.getState().interactables.filter(i=>i.kind==='info')){
       const key=item.id.split(':')[1];
@@ -86,6 +91,6 @@ try{const response=await fetch('./content/projects.json');if(!response.ok)throw 
       label.onclick=()=>world.goToPoint(item.x,item.z);
       $('gateLabels').append(label);labels.set(item.id,label);
     }}
-  catch(error){$('sceneError').hidden=false;$('errorText').textContent='你仍可以从目录直接阅读项目。'+error.message;$('gateLabels').hidden=true;}
+  catch(error){$('gateLabels').hidden=true;renderFallback();}
   renderDirectory();ready=true;$('loading').hidden=true;renderRoute();
-}catch(error){$('loading').hidden=true;$('sceneError').hidden=false;$('errorText').textContent=error.message;}
+}catch(error){$('loading').hidden=true;$('errorText').textContent=error.message;renderFallback();}

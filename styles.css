@@ -19,3 +19,6 @@
 
 .meta-label span{color:var(--line);font-size:13px}
 .meta-label b{color:var(--muted);letter-spacing:.06em}
+
+.gate-label:hover span{color:var(--accent)}
+.gate-label:hover b{text-decoration:underline;text-underline-offset:3px}

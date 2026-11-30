@@ -29,7 +29,8 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const mainPath=new THREE.CatmullRomCurve3([new THREE.Vector3(-18.5,0,7.2),new THREE.Vector3(-15,0,4.6),new THREE.Vector3(-11.6,0,6.4),new THREE.Vector3(-8.2,0,3.6),new THREE.Vector3(-4.6,0,4.6),new THREE.Vector3(-2.2,0,1.8),forkPt],false,'catmullrom',.5);
   const leftPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(-2.4,0,-1.8),new THREE.Vector3(-4.6,0,-1.2),new THREE.Vector3(-7,0,-3.4),new THREE.Vector3(-9.6,0,-5)],false,'catmullrom',.5);
   const rightPath=new THREE.CatmullRomCurve3([forkPt.clone(),new THREE.Vector3(3.2,0,-1.8),new THREE.Vector3(5.6,0,-3.6),new THREE.Vector3(8.2,0,-2.4),new THREE.Vector3(10.6,0,-4.6),new THREE.Vector3(12.6,0,-4.2),new THREE.Vector3(18.5,0,-7.6)],false,'catmullrom',.5);
-  const allPaths=[mainPath,leftPath,rightPath];
+  const tribPath=new THREE.CatmullRomCurve3([new THREE.Vector3(-8.2,0,3.6),new THREE.Vector3(-9.4,0,-.6),new THREE.Vector3(-8.2,0,-4.4),new THREE.Vector3(-5.6,0,-7.4)],false,'catmullrom',.5);
+  const allPaths=[mainPath,leftPath,rightPath,tribPath];
   const pathBounds={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
   for(const c of allPaths)for(let i=0;i<=40;i++){const p=c.getPointAt(i/40);if(p.x<pathBounds.minX)pathBounds.minX=p.x;if(p.x>pathBounds.maxX)pathBounds.maxX=p.x;if(p.z<pathBounds.minZ)pathBounds.minZ=p.z;if(p.z>pathBounds.maxZ)pathBounds.maxZ=p.z;}
   const pathCenter=new THREE.Vector3((pathBounds.minX+pathBounds.maxX)/2,0,(pathBounds.minZ+pathBounds.maxZ)/2);
@@ -123,6 +124,28 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   }
   const contourGeo=new THREE.BufferGeometry();contourGeo.setAttribute('position',new THREE.Float32BufferAttribute(contourPts,3));
   scene.add(new THREE.LineSegments(contourGeo,new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.42})));
+  // Bridges: a deck across the water and two rails, drawn as loose lines.
+  function bridge(curve,t,len=1.35){
+    const p=curve.getPointAt(t), tan=curve.getTangentAt(t), n={x:-tan.z,z:tan.x};
+    const pts=[];
+    const a={x:p.x-n.x*len,z:p.z-n.z*len}, b={x:p.x+n.x*len,z:p.z+n.z*len};
+    for(const off of [-.16,.16]){
+      const dx=tan.x*off, dz=tan.z*off;
+      pts.push(new THREE.Vector3(a.x+dx,.05,a.z+dz),new THREE.Vector3(b.x+dx,.05,b.z+dz));
+      pts.push(new THREE.Vector3(a.x+dx,.32,a.z+dz),new THREE.Vector3(b.x+dx,.32,b.z+dz));
+    }
+    for(const e of [a,b]){pts.push(new THREE.Vector3(e.x-tan.x*.16,.05,e.z-tan.z*.16),new THREE.Vector3(e.x-tan.x*.16,.32,e.z-tan.z*.16));}
+    scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x6f7566,transparent:true,opacity:.7})));
+  }
+  bridge(mainPath,.55);bridge(rightPath,.3);bridge(tribPath,.5);
+
+  // Axes: faint long lines the drawing is set out on.
+  const axisMat=new THREE.LineDashedMaterial({color:0xb7b8a8,dashSize:.55,gapSize:.5,transparent:true,opacity:.55});
+  for(const [a,b] of [[[-24,7],[24,-9]],[[-3,-15],[3,14]],[[-16,10],[18,-12]]]){
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0],.008,a[1]),new THREE.Vector3(b[0],.008,b[1])]),axisMat);
+    line.computeLineDistances();scene.add(line);
+  }
+
   // Scattered marks: the field is a drawing, not a lawn.
   const markMat=new THREE.LineBasicMaterial({color:0x8d9683,transparent:true,opacity:.38});
   const markGroup=new THREE.Group();scene.add(markGroup);
@@ -313,6 +336,14 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   register(body,{id:'cube',kind:'cube',title:'这是你',summary:'轻点一下，翻个跟头。也可以按 F。',action:'翻个跟头'});
   for(const g of gates){link({x:g.x,z:g.z});}
   for(const o of infoObjects){link({x:o.x,z:o.z});}
+  // A folded paper boat appears under the cube while it rides the water.
+  const boat=new THREE.Group();boat.visible=false;scene.add(boat);
+  const boatMat=new THREE.MeshStandardMaterial({color:0xf7f4ea,roughness:.9,side:THREE.DoubleSide});
+  const boatShape=new THREE.Shape([new THREE.Vector2(-.46,0),new THREE.Vector2(-.26,-.32),new THREE.Vector2(.26,-.32),new THREE.Vector2(.46,0),new THREE.Vector2(0,.4),new THREE.Vector2(-.46,0)]);
+  const hull=new THREE.Mesh(new THREE.ShapeGeometry(boatShape),boatMat);hull.rotation.x=-Math.PI/2;hull.position.y=.03;boat.add(hull);
+  edges(hull,.5);
+  const sailShape=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(0,.46),new THREE.Vector2(.3,.02),new THREE.Vector2(0,0)]);
+  const sail=new THREE.Mesh(new THREE.ShapeGeometry(sailShape),boatMat);sail.position.set(0,.05,.02);boat.add(sail);edges(sail,.5);
   const life=createCubeLife({THREE,scene,reducedMotion});
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
@@ -484,6 +515,9 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     if(!transition&&speedNow>.35){const targetYaw=Math.atan2(cube.vx,cube.vz);const turn=Math.atan2(Math.sin(targetYaw-yaw),Math.cos(targetYaw-yaw));yaw+=turn*(reducedMotion?1:Math.min(1,dt*9));}
     const lift=jumpY+Math.max(0,expression.offsetY);
     if(onGrass(cube.x,cube.z)&&Math.hypot(cube.vx,cube.vz)>.7){trampleClock+=dt;if(trampleClock>.1){trampleClock=0;const m=new THREE.Mesh(new THREE.CircleGeometry(.16+Math.random()*.09,12),trampleMat);m.rotation.x=-Math.PI/2;m.rotation.z=Math.random()*3.1;m.position.set(cube.x,.008,cube.z);scene.add(m);trample.push(m);if(trample.length>420){const old=trample.shift();scene.remove(old);}}}
+    const onWater=!!riverAt(cube.x,cube.z);
+    boat.visible=onWater&&!transition&&jumpY<.01;
+    if(boat.visible){boat.position.set(cube.x,.02+Math.sin(t*.002)*.01,cube.z);boat.rotation.y=yaw;boat.rotation.z=Math.sin(t*.0018)*.04;}
     body.position.set(cube.x,.43+jumpY+(resting?.67:0)+expression.offsetY+pitSink,cube.z);contact.position.set(cube.x,.014,cube.z);contact.material.opacity=resting?0:.11/(1+lift*1.7);contact.scale.setScalar(1-lift*.24);
     const lean=Math.min(.05,speedNow*.012);
     body.rotation.y=transition?transitionYaw:yaw+expression.rotationY;

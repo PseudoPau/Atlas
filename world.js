@@ -8,7 +8,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   renderer.setClearColor(0xffffff);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.NoToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
@@ -55,9 +55,25 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   sunlight.shadow.camera.near = 1; sunlight.shadow.camera.far = 90;
   sunlight.shadow.normalBias = .04; sunlight.shadow.bias = -.00015;
   sunlight.shadow.radius = 5; scene.add(sunlight);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160,160), new THREE.MeshStandardMaterial({color:0xffffff, roughness:1}));
-  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
-  register(ground,{id:'ground',kind:'ground',title:'去那里',summary:'点击空地，让 Cube 走过去。',action:'前往'});
+  // Green hatched grass everywhere; a white path cut through it.
+  function grassTexture(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.fillStyle='#e2ebdb';g.fillRect(0,0,32,32);g.strokeStyle='#c6d7bb';g.lineWidth=1;for(let i=-32;i<64;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i+32,32);g.stroke();g.beginPath();g.moveTo(i,32);g.lineTo(i+32,0);g.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(90,90);return t;}
+  const grass=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshStandardMaterial({map:grassTexture(),roughness:1}));
+  grass.rotation.x=-Math.PI/2;grass.position.y=-.01;grass.receiveShadow=true;scene.add(grass);
+  register(grass,{id:'grass',kind:'grass',title:'草地',summary:'点一下，种一朵花。',action:'种花'});
+  const pathGroup=new THREE.Group();scene.add(pathGroup);
+  const pathW=2.8, ribbonPos=[];
+  for(let i=0;i<160;i++){
+    const t0=i/160,t1=(i+1)/160;
+    const p0=path.getPointAt(t0),p1=path.getPointAt(t1);
+    const a0=path.getTangentAt(t0),a1=path.getTangentAt(t1);
+    const n0={x:-a0.z,z:a0.x},n1={x:-a1.z,z:a1.x};
+    ribbonPos.push(p0.x+n0.x*pathW,.006,p0.z+n0.z*pathW, p0.x-n0.x*pathW,.006,p0.z-n0.z*pathW, p1.x+n1.x*pathW,.006,p1.z+n1.z*pathW);
+    ribbonPos.push(p0.x-n0.x*pathW,.006,p0.z-n0.z*pathW, p1.x-n1.x*pathW,.006,p1.z-n1.z*pathW, p1.x+n1.x*pathW,.006,p1.z+n1.z*pathW);
+  }
+  const ribbonGeo=new THREE.BufferGeometry();ribbonGeo.setAttribute('position',new THREE.Float32BufferAttribute(ribbonPos,3));ribbonGeo.computeVertexNormals();
+  const pathMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide});
+  const ribbon=new THREE.Mesh(ribbonGeo,pathMat);ribbon.receiveShadow=true;pathGroup.add(ribbon);
+  register(pathGroup,{id:'ground',kind:'ground',title:'去那里',summary:'点击路面，让 Cube 走过去。',action:'前往'});
 
   function edges(mesh, opacity=.42) {
     const mat = lineMaterial.clone(); mat.opacity = opacity;
@@ -114,9 +130,11 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const seed=mulberry32(37+index*131);
     const t=pathSlots[index]??(0.08+0.9*index/Math.max(1,gateProjects.length-1));
     const pos=path.getPointAt(t), tan=path.getTangentAt(t);
-    const x=pos.x, z=pos.z;
-    const normal={x:-tan.x,z:-tan.z};
-    const facing=Math.atan2(tan.x,tan.z);
+    // Gates are forks beside the road, not on it.
+    const side=index%2?1:-1, perp={x:-tan.z,z:tan.x};
+    const x=pos.x+perp.x*side*4.2, z=pos.z+perp.z*side*4.2;
+    const normal={x:-perp.x*side,z:-perp.z*side};
+    const facing=Math.atan2(normal.x,normal.z);
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=facing;scene.add(group);
     // A gate is a loose line drawing: no mass, no material, no perfect arch.
     const gw=2.0+seed()*.75, gh=2.55+seed()*.95, shoulder=.64+seed()*.08;
@@ -139,34 +157,46 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const labelY=gh+.5;
     gates.push({id:project.id,project,facing,x,z,normal,group,threshold,hit,labelY});
   });
-  // Everything that is not a project still lives in the field as a small artifact.
+  // Everything that is not a project still lives in the field as a small artifact,
+  // drawn with the same loose line as the gates.
   const infoObjects=[];
+  const infoInk=new THREE.MeshBasicMaterial({color:0x4f554f,transparent:true,opacity:.92});
+  const infoGhost=new THREE.MeshBasicMaterial({color:0x4f554f,transparent:true,opacity:.3});
+  function sketch(group,pts,mat,radius=.017,rnd){
+    const j=[];for(const [x,y] of pts) j.push(new THREE.Vector3(x+(rnd()-.5)*.02,y+(rnd()-.5)*.02,.45));
+    const curve=new THREE.CatmullRomCurve3(j,false,'catmullrom',.15);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,j.length*6),radius,5,false),mat));
+  }
+  const rectPts=(w,h,y0)=>[[-w/2,y0],[w/2,y0],[w/2,y0+h],[-w/2,y0+h],[-w/2,y0]];
   const infoDefs=[
     {route:'cv',title:'CV',summary:'履历与联系方式，直接阅读和下载。',action:'打开 CV',t:.10,side:-1,kind:'board'},
     {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',t:.30,side:1,kind:'papers'},
     {route:'about',title:'About',summary:'我是谁、怎么工作、能联系谁。',action:'打开 About',t:.48,side:-1,kind:'table'}
   ];
-  for(const def of infoDefs){
-    const pos=path.getPointAt(def.t), tan=path.getTangentAt(def.t);
+  infoDefs.forEach((def,i)=>{
+    const rnd=mulberry32(777+i*53);
+    const pos=path.getPointAt(def.t),tan=path.getTangentAt(def.t);
     const px=-tan.z,pz=tan.x;
-    const x=pos.x+px*def.side*2.2, z=pos.z+pz*def.side*2.2;
+    const x=pos.x+px*def.side*2.2,z=pos.z+pz*def.side*2.2;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
     if(def.kind==='papers'){
-      for(let k=0;k<3;k++){const m=box(group,.64,.02,.46,0,.42+k*.035,.1+k*.03,paleMaterial);m.rotation.y=(k-1)*.09;}
-      box(group,.5,.36,.4,0,.18,0,paleMaterial);
+      for(let k=0;k<3;k++){const o=(k-1)*.1;sketch(group,rectPts(.8,.55,.35+k*.02).map(([px2,py2])=>[px2+o,py2]),infoGhost,.012,rnd);}
     } else if(def.kind==='table'){
-      box(group,1.15,.07,.62,0,.62,0,paleMaterial);
-      box(group,.06,.6,.06,-.46,.3,-.22,paleMaterial);
-      box(group,.06,.6,.06,.46,.3,-.22,paleMaterial);
-      box(group,.06,.6,.06,-.46,.3,.22,paleMaterial);
-      box(group,.06,.6,.06,.46,.3,.22,paleMaterial);
+      sketch(group,[[-.62,.74],[.62,.74]],infoInk,.017,rnd);
+      for(const lx of [-.5,-.2,.2,.5])sketch(group,[[lx,.74],[lx,.02]],infoInk,.015,rnd);
+      sketch(group,[[-.66,.05],[.66,.05]],infoGhost,.012,rnd);
     } else {
-      box(group,.56,.92,.06,0,.5,0,paleMaterial);
-      box(group,.62,.05,.18,0,.04,0,paleMaterial);
+      sketch(group,rectPts(.75,1.12,.12),infoInk,.017,rnd);
+      for(let k=1;k<4;k++)sketch(group,[[-.18,.12+k*.24],[.18,.12+k*.24]],infoGhost,.011,rnd);
     }
     const descriptor={id:'info:'+def.route,kind:'info',route:def.route,title:def.title,summary:def.summary,action:def.action};
     register(group,descriptor);
     infoObjects.push({group,x,z,descriptor});
+  });
+
+  // White clearings under every artifact, so the path reads as one clearing.
+  for(const p of [...gates.map(g=>({x:g.x,z:g.z})),...infoObjects.map(o=>({x:o.x,z:o.z}))]){
+    const d=new THREE.Mesh(new THREE.CircleGeometry(2.9,32),pathMat);d.rotation.x=-Math.PI/2;d.position.set(p.x,.005,p.z);pathGroup.add(d);
   }
   // One quiet shared bench, away from the thresholds.
   const bench=new THREE.Group();bench.position.set(-5,0,9.5);
@@ -264,7 +294,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const objectPosition=new THREE.Vector3();
   function updateObjectFocus(){
     let descriptor=hoveredObject;
-    if(!descriptor&&!paused&&!transition){let best=2.15;for(const {group,descriptor:candidate} of interactables.values()){if(!['artifact','bench'].includes(candidate.kind))continue;group.getWorldPosition(objectPosition);const d=Math.hypot(cube.x-objectPosition.x,cube.z-objectPosition.z);if(d<best){best=d;descriptor=candidate;}}}
+    if(!descriptor&&!paused&&!transition){let best=2.15;for(const {group,descriptor:candidate} of interactables.values()){if(!['artifact','bench','info'].includes(candidate.kind))continue;group.getWorldPosition(objectPosition);const d=Math.hypot(cube.x-objectPosition.x,cube.z-objectPosition.z);if(d<best){best=d;descriptor=candidate;}}}
     if(paused||transition)descriptor=null;
     focusedObject=descriptor;const key=(descriptor?.id||'')+':'+resting;
     if(key!==focusKey){focusKey=key;onObjectFocus(descriptor?.kind==='bench'&&resting?{...descriptor,title:'歇一会儿',summary:'移动、跳跃或翻转，即可继续探索。',action:'起身'}:descriptor);}
@@ -276,14 +306,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     else if(object.kind==='cube'){flip();onInteract(object);}
     else if(object.kind==='wall'){setMode(mode==='overview'?'walk':'overview');onInteract(object);}
     else if(object.kind==='pit'){enterPit();onInteract(object);}
-    else if(object.kind==='info'){clearMotion();onInteract(object);}
+    else if(object.kind==='info'){entry.group.getWorldPosition(objectPosition);const d=Math.hypot(cube.x-objectPosition.x,cube.z-objectPosition.z);if(d>1.4){goToPoint(objectPosition.x,objectPosition.z);}else{clearMotion();onInteract(object);}}
     updateObjectFocus();
   }
   function activateFocused(){if(focusedObject)activateObject(focusedObject.id);else if(nearId)goTo(nearId);}
   function pick(event){const rect=canvas.getBoundingClientRect();mouse.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(mouse,camera);for(const hit of raycaster.intersectObjects(pickRoots,true)){if(!hit.object.isMesh)continue;let object=hit.object;while(object&&!object.userData.interaction)object=object.parent;if(object)return{descriptor:object.userData.interaction,point:hit.point};}return null;}
-  function pointerMove(event){if(paused)return;const hit=pick(event);const descriptor=hit?.descriptor;const id=descriptor?.kind==='gate'?descriptor.projectId:null;if(descriptor?.kind==='gate')hoveredObject=null;else if(descriptor&&descriptor.kind!=='ground')hoveredObject=descriptor;if(id!==hoverId){hoverId=id;onHover(id?worldGate(id).project:null);}canvas.style.cursor=descriptor?'pointer':'default';updateObjectFocus();}
+  function pointerMove(event){if(paused)return;const hit=pick(event);const descriptor=hit?.descriptor;const id=descriptor?.kind==='gate'?descriptor.projectId:null;if(descriptor?.kind==='gate')hoveredObject=null;else if(descriptor&&descriptor.kind!=='ground'&&descriptor.kind!=='grass')hoveredObject=descriptor;if(id!==hoverId){hoverId=id;onHover(id?worldGate(id).project:null);}canvas.style.cursor=descriptor?'pointer':'default';updateObjectFocus();}
   function pointerLeave(event){if(event?.relatedTarget&&isInteractionOverlay(event.relatedTarget))return;hoverId=null;hoveredObject=null;canvas.style.cursor='default';onHover(null);updateObjectFocus();}
-  function pointerClick(event){if(paused)return;const hit=pick(event);if(!hit)return;const {descriptor,point}=hit;if(descriptor.kind==='gate')goTo(descriptor.projectId);else if(descriptor.kind==='ground')goToPoint(point.x,point.z);else activateObject(descriptor.id);}
+  const flowers=[];
+  const flowerMat=new THREE.LineBasicMaterial({color:0x7f916f,transparent:true,opacity:.85});
+  function plantFlower(point){if(flowers.length>400)return;const g=new THREE.Group();g.position.set(point.x,.012,point.z);scene.add(g);for(let k=0;k<3;k++){const a=k/3*Math.PI*2;const pts=[new THREE.Vector3(-Math.cos(a)*.13,0,-Math.sin(a)*.13),new THREE.Vector3(Math.cos(a)*.13,0,Math.sin(a)*.13)];g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),flowerMat));}flowers.push(g);}
+  function pointerClick(event){if(paused)return;const hit=pick(event);if(!hit)return;const {descriptor,point}=hit;if(descriptor.kind==='gate')goTo(descriptor.projectId);else if(descriptor.kind==='grass')plantFlower(point);else if(descriptor.kind==='ground')goToPoint(point.x,point.z);else activateObject(descriptor.id);}
   canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerleave',pointerLeave);canvas.addEventListener('click',pointerClick);
   // Wheel / trackpad zoom: the visitor can lean in on a body or a gate without changing mode.
   const zoomBy=amount=>{zoom=Math.max(.5,Math.min(1.9,zoom*amount));};
@@ -299,7 +332,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       cube.x+=cube.vx*dt;cube.z+=cube.vz*dt;
       const g=nearestGate();const dist=g?Math.hypot(cube.x-g.x,cube.z-g.z):999;
       if(g&&dist<.96&&cooldown===0&&hasMoved){const id=g.id;cube.x=g.x+g.normal.x*.78;cube.z=g.z+g.normal.z*.78;paused=true;clearMotion();cooldown=1.2;jumpY=jumpV=flipRemaining=flipAngle=0;transition='impact';transitionId=id;transitionTime=0;transitionYaw=g.facing;}
-      if(cooldown===0&&hasMoved&&!targetId&&!targetPoint){for(const info of infoObjects){if(Math.hypot(cube.x-info.x,cube.z-info.z)<.92){paused=true;clearMotion();cooldown=1.2;onInteract(info.descriptor);break;}}}
+
       if(jumpY>0||jumpV>0){jumpV-=12.5*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(!jumpY)jumpV=0;}
       if(flipRemaining>0){const change=Math.min(flipRemaining,dt*7);flipAngle+=change;flipRemaining-=change;if(flipRemaining===0)flipAngle=0;}
     }
@@ -356,16 +389,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     for(const g of gates){const hot=g.id===nearId||g.id===hoverId||g.id===targetId;const matched=filter==='all'||!filter||g.project.stage===filter;g.threshold.material.opacity=hot?.2:.04;if(!matched)g.threshold.material.opacity=.015;}
     updateObjectFocus();
     renderer.render(scene,camera);
-    onFrame({labels:gates.map(g=>({id:g.id,...projectScreen(g.x,g.labelY,g.z)})),cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
+    onFrame({labels:gates.map(g=>({id:g.id,...projectScreen(g.x,g.labelY,g.z)})),info:infoObjects.map(o=>({id:o.descriptor.id,...projectScreen(o.x,1.95,o.z)})),cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
   }
   frameId=requestAnimationFrame(tick);
   return {
     setInput,jump,flip,goTo,goToPoint,activateObject,activateFocused,focusProject,setMode,setPaused,setZoom:zoomBy,clearObjectHover:()=>pointerLeave(),
     setReducedMotion(value){reducedMotion=!!value;life.setReducedMotion(reducedMotion);},
     setFilter(value){filter=value||'all';},
-    getState(){return{cube:{...cube},pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
+    getState(){return{cube:{...cube},flowers:flowers.length,pit:{x:PIT.x,z:PIT.z,r:PIT.r},yaw,zoom,pitAlert,mode,paused,targetId,targetPoint,resting,nearId,focusedObject:focusedObject?.id||null,lastObjectAction,life:life.getState(),jumpY,flipAngle,jumpCount,flipCount,transition,unfold,gates:gates.map(g=>({id:g.id,x:g.x,z:g.z})),interactables:[...interactables.values()].map(({group,descriptor})=>{group.getWorldPosition(objectPosition);return{...descriptor,x:objectPosition.x,y:objectPosition.y,z:objectPosition.z};}),camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},ready:true};},
     restore(state){if(state?.cube&&Number.isFinite(state.cube.x)&&Number.isFinite(state.cube.z)){cube.x=state.cube.x;cube.z=state.cube.z;}if(state?.mode)setMode(state.mode);resting=!!state?.resting;life.reset();if(resting)life.emit('rest',{x:cube.x,z:cube.z});jumpY=jumpV=flipRemaining=flipAngle=0;setPaused(false);},
     getScreenPosition(id){const g=worldGate(id);return g?projectScreen(g.x,1.6,g.z+.3):null;},
+    getPathScreenPosition(t){const p=path.getPointAt(Math.max(0,Math.min(1,t)));return projectScreen(p.x,.2,p.z);},
     getObjectScreenPosition(id){const entry=interactables.get(id);if(!entry)return null;entry.group.getWorldPosition(objectPosition);const y=entry.descriptor.kind==='wall'?3.7:entry.descriptor.kind==='cube'?0:entry.descriptor.kind==='bench'?.61:.8;return projectScreen(objectPosition.x,objectPosition.y+y,objectPosition.z);},
     dispose(){disposed=true;cancelAnimationFrame(frameId);life.dispose();window.removeEventListener('resize',resize);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerleave',pointerLeave);canvas.removeEventListener('click',pointerClick);canvas.removeEventListener('wheel',wheelZoom);scene.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){for(const m of Array.isArray(obj.material)?obj.material:[obj.material])m.dispose();}});renderer.dispose();}
   };

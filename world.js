@@ -70,8 +70,8 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const sitePts=[];
   for(let i=0;i<=72;i++){
     const a=i/72*Math.PI*2;
-    const rx=21.5,rz=15.5;
-    const wob=1+Math.sin(a*3+.6)*.05+Math.sin(a*5+2.1)*.035;
+    const rx=26,rz=20;
+    const wob=1+Math.sin(a*2+.7)*.07+Math.sin(a*5+2.1)*.045+Math.sin(a*8+.3)*.02;
     sitePts.push(new THREE.Vector2(Math.cos(a)*rx*wob,Math.sin(a)*rz*wob-2));
   }
   const siteShape=new THREE.Shape(sitePts);
@@ -94,8 +94,8 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       const a0=c.getTangentAt(t0),a1=c.getTangentAt(t1);
       const n0={x:-a0.z,z:a0.x},n1={x:-a1.z,z:a1.x};
       const w0=riverW,w1=riverW;
-      pos.push(p0.x+n0.x*w0,.004,p0.z+n0.z*w0, p0.x-n0.x*w0,.004,p0.z-n0.z*w0, p1.x+n1.x*w1,.004,p1.z+n1.z*w1);
-      pos.push(p0.x-n0.x*w0,.004,p0.z-n0.z*w0, p1.x-n1.x*w1,.004,p1.z-n1.z*w1, p1.x+n1.x*w1,.004,p1.z+n1.z*w1);
+      pos.push(p0.x+n0.x*w0,.014,p0.z+n0.z*w0, p0.x-n0.x*w0,.004,p0.z-n0.z*w0, p1.x+n1.x*w1,.004,p1.z+n1.z*w1);
+      pos.push(p0.x-n0.x*w0,.014,p0.z-n0.z*w0, p1.x-n1.x*w1,.004,p1.z-n1.z*w1, p1.x+n1.x*w1,.004,p1.z+n1.z*w1);
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
     const mesh=new THREE.Mesh(g,riverMat);mesh.receiveShadow=true;pathGroup.add(mesh);
@@ -120,11 +120,11 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   // The whole field sits on a terrain: gaussian hills sampled into contour lines.
   const bumpRand=(()=>{let sd=4242;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};})();
   const bumps=[];
-  for(let i=0;i<18;i++)bumps.push({x:(bumpRand()-.5)*42,z:(bumpRand()-.5)*26-2,r:2.6+bumpRand()*5.2,h:.5+bumpRand()*1.6});
+  for(let i=0;i<12;i++)bumps.push({x:(bumpRand()-.5)*46,z:(bumpRand()-.5)*28-2,r:4+bumpRand()*7,h:.6+bumpRand()*1.8});
   const hAt=(x,z)=>bumps.reduce((v,b)=>v+b.h*Math.exp(-((x-b.x)*(x-b.x)+(z-b.z)*(z-b.z))/(b.r*b.r)),0)+Math.sin(x*.17)*.1+Math.cos(z*.19)*.09;
-  const levels=[.55,.95,1.35,1.75,2.15,2.55];
+  const levels=[.7,1.3,1.9,2.6,3.3];
   const contourPts=[];
-  const step=1.15;
+  const step=1.9;
   for(let x=-22;x<22;x+=step)for(let z=-15;z<11;z+=step){
     const v=[hAt(x,z),hAt(x+step,z),hAt(x+step,z+step),hAt(x,z+step)];
     const corners=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]];
@@ -163,7 +163,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     if(kind==='hatch'||kind==='cross'){
       for(const ang of kind==='cross'?[Math.PI/4,-Math.PI/4]:[Math.PI/4]){
         const d={x:Math.cos(ang),z:Math.sin(ang)},n={x:-d.z,z:d.x};
-        for(let off=-r;off<=r;off+=.42){
+        for(let off=-r;off<=r;off+=.62){
           const half=Math.sqrt(Math.max(0,r*r-off*off));if(half<.15)continue;
           const bx=cx+n.x*off,bz=cz+n.z*off;
           pts.push(bx-d.x*half,.014,bz-d.z*half, bx+d.x*half,.014,bz+d.z*half);
@@ -265,7 +265,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     // A gate is a loose line drawing: no mass, no material, no perfect arch.
     const tints={createjunior:0xa8804f,'spatial-canvas':0x4f554f,aicad:0x8b9187,sitescout:0xb5715a};
     const tint=tints[project.id]??0x77766c;
-    const wire=new THREE.MeshStandardMaterial({color:0xf6f2e7,roughness:.95});
+    const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
     const formScale=1.65,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
     const tintEdges=m=>{for(const c of m.children)if(c.isLineSegments){c.material.color.setHex(tint);c.material.opacity=.95;}return m;};
     const part=(w,h,d,px,py,pz)=>{const m=box(form,w,h,d,px,py,pz,wire);m.castShadow=false;m.receiveShadow=false;return tintEdges(m);};
@@ -311,7 +311,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const px=-tan.z,pz=tan.x;
     const x=pos.x+px*def.side*4.6,z=pos.z+pz*def.side*4.6;
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
-    const wire=new THREE.MeshStandardMaterial({color:0xf6f2e7,roughness:.95});
+    const wire=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
     const formScale=1.4,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
     const solid=(w,h,d,x,y,z)=>{const m=box(form,w,h,d,x,y,z,wire);m.castShadow=false;m.receiveShadow=false;return m;};
     if(def.kind==='papers'){
@@ -488,7 +488,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerleave',pointerLeave);canvas.addEventListener('click',pointerClick);
   canvas.addEventListener('dblclick',event=>{if(paused)return;const hit=pick(event);if(!hit)return;const {descriptor,point}=hit;if(descriptor.kind==='grass'||descriptor.kind==='ground'){goToPoint(point.x,point.z);}});
   // Wheel / trackpad zoom: the visitor can lean in on a body or a gate without changing mode.
-  const zoomBy=amount=>{zoom=Math.max(.5,Math.min(1.9,zoom*amount));};
+  const zoomBy=amount=>{zoom=Math.max(.85,Math.min(1.45,zoom*amount));};
   const wheelZoom=event=>{event.preventDefault();zoomBy(Math.exp(event.deltaY*.0009));};
   canvas.addEventListener('wheel',wheelZoom,{passive:false});
   function tick(t){if(disposed)return;frameId=requestAnimationFrame(tick);const prevCubeX=cube.x,prevCubeZ=cube.z;const dt=Math.min(last?(t-last)/1000:1/60,.035);last=t;cooldown=Math.max(0,cooldown-dt);

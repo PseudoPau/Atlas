@@ -313,6 +313,13 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     art.add(new THREE.Mesh(new THREE.TubeGeometry(curve,170,.02,5,false),ink));
     art.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map(v=>new THREE.Vector3(v.x+.03,v.y+.02,v.z)),false,'catmullrom',.3),120,.012,4,false),ghost));
     const baseLine=new THREE.Mesh(new THREE.PlaneGeometry(gw+.34,.035),ghost);baseLine.rotation.x=-Math.PI/2;baseLine.position.set(0,.014,.5);form.add(baseLine);
+    // Every gate sits in its own drawn circle.
+    const cr=mulberry32(900+index*37);
+    const ringPts=[];
+    for(let i=0;i<=56;i++){const a=i/56*Math.PI*2;const r=gw*.92, j=()=>(cr()-.5)*.09;ringPts.push(new THREE.Vector3(Math.cos(a)*r*1.25+j(),.021,Math.sin(a)*r*.86+j()));}
+    const ringCurve=new THREE.CatmullRomCurve3(ringPts,true,'catmullrom',.5);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(ringCurve,140,.02,5,true),new THREE.MeshBasicMaterial({color:tint,transparent:true,opacity:.8})));
+
     // A subtle ground shadow seats each specimen without a common icon tile.
     const contact=new THREE.Mesh(new THREE.CircleGeometry(gw*.59,48),new THREE.MeshBasicMaterial({color:0x6d705e,transparent:true,opacity:.025,depthWrite:false}));
     contact.rotation.x=-Math.PI/2;contact.position.y=.019;contact.scale.y=.66;group.add(contact);

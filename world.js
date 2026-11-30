@@ -332,33 +332,38 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',kind:'papers'},
     {route:'about',title:'About',summary:'我是谁、怎么工作、能联系谁。',action:'打开 About',kind:'table'}
   ];
-  // About, CV and Spark share one open pavilion on the left branch.
-  const pavilion=new THREE.Group();pavilion.position.set(pavilionAt.x,0,pavilionAt.z);scene.add(pavilion);
-  box(pavilion,4.6,.1,3.6,0,.05,0,creamMat);
-  for(const [px,pz] of [[-2.0,-1.5],[2.0,-1.5],[-2.0,1.5],[2.0,1.5]])box(pavilion,.09,2.35,.09,px,1.2,pz,graphiteMat);
-  box(pavilion,4.9,.13,3.9,0,2.42,0,paperMat);
-  box(pavilion,4.3,.07,3.3,0,2.52,0,creamMat);
-  for(const z of [-1.5,1.5])box(pavilion,3.9,.07,.07,0,2.28,z,graphiteMat);
-  for(const x of [-2.0,2.0])box(pavilion,.07,.07,3.0,x,2.28,0,graphiteMat);
-  // A low bench and a shelf edge so the pavilion reads as a room, not a table.
-  box(pavilion,2.4,.1,.34,0,.44,1.16,paperMat);
-  box(pavilion,2.4,.1,.3,0,.72,-1.16,paperMat);
-  for(const x of [-1.1,1.1])box(pavilion,.07,.42,.07,x,.21,1.02,graphiteMat);
+  // About, CV and Spark share a small quiet zone: a drawn loop, a sandpit and a slide.
+  const zone=new THREE.Group();zone.position.set(pavilionAt.x,0,pavilionAt.z);scene.add(zone);
+  const zr=mulberry32(551);
+  const ringPts=[];
+  for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;const r=4.5+Math.sin(a*3+.4)*.3+(zr()-.5)*.14;ringPts.push(new THREE.Vector3(Math.cos(a)*r*1.02,.022,Math.sin(a)*r*.8));}
+  zone.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ringPts,true,'catmullrom',.5),160,.022,5,true),new THREE.MeshBasicMaterial({color:0xa96944,transparent:true,opacity:.9})));
+  // sandpit with stippled sand
+  const sandPts=[];
+  for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;const r=1.7+Math.sin(a*2.3+.7)*.22+(zr()-.5)*.12;sandPts.push(new THREE.Vector2(Math.cos(a)*r,Math.sin(a)*r));}
+  const sand=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(sandPts)),new THREE.MeshBasicMaterial({color:0xe9e0c6}));
+  sand.rotation.x=-Math.PI/2;sand.position.set(0,.028,.4);zone.add(sand);
+  const sandDots=[];
+  for(let i=0;i<140;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*1.5;const x=Math.cos(a)*r,z=Math.sin(a)*r+.4;sandDots.push(x-.05,.034,z,x+.05,.034,z,x,.034,z-.05,x,.034,z+.05);}
+  const sd=new THREE.BufferGeometry();sd.setAttribute('position',new THREE.Float32BufferAttribute(sandDots,3));
+  zone.add(new THREE.LineSegments(sd,new THREE.LineBasicMaterial({color:0xa08d6a,transparent:true,opacity:.5})));
+  // a slide: an inclined paper plane with rails and a small ladder
+  const slide=new THREE.Group();slide.position.set(2.1,0,-1.0);slide.rotation.y=-.55;zone.add(slide);
+  sheet(slide,[[-.55,1.3,-1.1],[-.55,.06,1.1],[.55,.06,1.1],[.55,1.3,-1.1]],paperMat);
+  pathLine(slide,[[-.58,1.34,-1.12],[-.58,.1,1.12]],0x3f423b,.8);
+  pathLine(slide,[[.58,1.34,-1.12],[.58,.1,1.12]],0x3f423b,.8);
+  box(slide,.9,.14,.5,0,1.32,-1.25,paperMat);
+  for(let k=0;k<3;k++)box(slide,.8,.05,.05,0,.35+k*.34,-1.55,paperMat);
+  box(slide,.06,1.3,.06,-.4,.65,-1.55,graphiteMat);box(slide,.06,1.3,.06,.4,.65,-1.55,graphiteMat);
 
   infoDefs.forEach(def=>{
     const {x,z}=infoLayout[def.route];
     const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=-.2;scene.add(group);
     const formScale=1.4,form=new THREE.Group();form.scale.setScalar(formScale);group.add(form);
-    const solid=(w,h,d,x,y,z)=>{const m=box(form,w,h,d,x,y,z,creamMat);m.castShadow=false;m.receiveShadow=false;return m;};
-    if(def.kind==='papers'){
-      for(let k=0;k<3;k++){const m=solid(.74,.05,.52,0,.46+k*.07,0);m.rotation.y=(k-1)*.09;}
-    } else if(def.kind==='table'){
-      solid(1.2,.08,.62,0,.72,0);
-      for(const [lx,lz] of [[-.5,-.24],[.5,-.24],[-.5,.24],[.5,.24]])solid(.07,.7,.07,lx,.35,lz);
-    } else {
-      solid(.86,1.2,.07,0,.72,0);
-      solid(.7,.08,.36,0,.05,0);
-    }
+    // Each quiet entry is a small clickable tag: a card on a post.
+    box(form,.92,.64,.05,0,.62,0,creamMat);
+    box(form,.05,.34,.05,0,.2,0,graphiteMat);
+    box(form,.46,.05,.02,0,.62,.04,oxideMat);
     const hitBox=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),new THREE.MeshBasicMaterial({visible:false}));
     hitBox.position.y=.8;hitBox.castShadow=false;form.add(hitBox);
     const descriptor={id:'info:'+def.route,kind:'info',route:def.route,title:def.title,summary:def.summary,action:def.action};
@@ -417,7 +422,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
   // A dark pool at the edge of the territory. Stand at its rim and it takes you.
-  const PIT={x:-15,z:11,r:1.9};
+  const PIT={x:-13.4,z:8.2,r:1.9};
   const pit=new THREE.Group();scene.add(pit);
   const poolPts=[];
   for(let i=0;i<16;i++){
@@ -645,7 +650,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       for(const e of info.edgeLines)e.material.color.setHex(hot?0xb4693f:0x77766c);}
     updateObjectFocus();
     renderer.render(scene,camera);
-    onFrame({labels:gates.map(g=>({id:g.id,...labelPosition(g.x+Math.sin(g.facing)*g.labelZ,g.labelY,g.z+Math.cos(g.facing)*g.labelZ)})),info:infoObjects.map(o=>({id:o.descriptor.id,...labelPosition(o.x,2.45,o.z+.9)})),water:{id:'graybox',...labelPosition(PIT.x,.1,PIT.z+PIT.r+1.3)},cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
+    onFrame({labels:gates.map(g=>({id:g.id,...labelPosition(g.x+Math.sin(g.facing)*g.labelZ,g.labelY,g.z+Math.cos(g.facing)*g.labelZ)})),info:infoObjects.map(o=>({id:o.descriptor.id,...labelPosition(o.x,1.35,o.z+.6)})),water:{id:'graybox',...labelPosition(PIT.x,.1,PIT.z+PIT.r+1.3)},cube:projectScreen(cube.x,jumpY+1.5,cube.z)});
   }
   setMode(mode);
   frameId=requestAnimationFrame(tick);

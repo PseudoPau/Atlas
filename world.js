@@ -168,17 +168,17 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   scene.add(new THREE.LineSegments(contourGeo,new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:.17})));
 
   // Terrain is told apart by patterns, as on a drawn map.
-  const patchMat=new THREE.LineBasicMaterial({color:0x8f9a86,transparent:true,opacity:.22});
+  const patchMat=new THREE.LineBasicMaterial({color:0x8b9682,transparent:true,opacity:.36});
   function patch(cx,cz,r,kind){
     const pts=[];
     const add=(x,z,xx,zz)=>{if(quietGround(x,z)&&quietGround(xx,zz))pts.push(x,.017,z,xx,.017,zz);};
     if(kind==='hatch'||kind==='cross'){
       for(const ang of kind==='cross'?[Math.PI/4,-Math.PI/4]:[Math.PI/4]){
         const d={x:Math.cos(ang),z:Math.sin(ang)},n={x:-d.z,z:d.x};
-        for(let off=-r;off<=r;off+=.62){
+        for(let off=-r;off<=r;off+=.48){
           const half=Math.sqrt(Math.max(0,r*r-off*off));if(half<.15)continue;
           const bx=cx+n.x*off,bz=cz+n.z*off;
-          for(let h=-half;h<half;h+=.45){const e=Math.min(half,h+.45);add(bx+d.x*h,bz+d.z*h,bx+d.x*e,bz+d.z*e);}
+          for(let h=-half;h<half;h+=.34){const e=Math.min(half,h+.34);add(bx+d.x*h,bz+d.z*h,bx+d.x*e,bz+d.z*e);}
         }
       }
     } else if(kind==='dots'){
@@ -313,6 +313,13 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     art.add(new THREE.Mesh(new THREE.TubeGeometry(curve,170,.02,5,false),ink));
     art.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map(v=>new THREE.Vector3(v.x+.03,v.y+.02,v.z)),false,'catmullrom',.3),120,.012,4,false),ghost));
     const baseLine=new THREE.Mesh(new THREE.PlaneGeometry(gw+.34,.035),ghost);baseLine.rotation.x=-Math.PI/2;baseLine.position.set(0,.014,.5);form.add(baseLine);
+    // A few contour arcs lap around the circle, like a map.
+    const car=mulberry32(1200+index*53);
+    for(const [scale,alpha] of [[1.5,.45],[1.85,.3]]){
+      const arcPts=[];
+      for(let i=0;i<=44;i++){const a=Math.PI*.12+i/44*Math.PI*1.3,j=()=>(car()-.5)*.12;arcPts.push(new THREE.Vector3(Math.cos(a)*gw*.92*scale*1.25+j(),.018,Math.sin(a)*gw*.92*scale*.86+j()));}
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts),new THREE.LineBasicMaterial({color:0x9aa78c,transparent:true,opacity:alpha})));
+    }
     // Every gate sits in its own drawn circle.
     const cr=mulberry32(900+index*37);
     const ringPts=[];
@@ -347,21 +354,22 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   zone.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ringPts,true,'catmullrom',.5),160,.022,5,true),new THREE.MeshBasicMaterial({color:0xa96944,transparent:true,opacity:.9})));
   // sandpit with stippled sand
   const sandPts=[];
-  for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;const r=1.7+Math.sin(a*2.3+.7)*.22+(zr()-.5)*.12;sandPts.push(new THREE.Vector2(Math.cos(a)*r,Math.sin(a)*r));}
+  for(let i=0;i<=44;i++){const a=i/44*Math.PI*2;const r=3.5+Math.sin(a*2.3+.7)*.3+(zr()-.5)*.14;sandPts.push(new THREE.Vector2(Math.cos(a)*r*1.15,Math.sin(a)*r*.85));}
   const sand=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(sandPts)),new THREE.MeshBasicMaterial({color:0xe9e0c6}));
   sand.rotation.x=-Math.PI/2;sand.position.set(0,.028,.4);zone.add(sand);
   const sandDots=[];
-  for(let i=0;i<140;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*1.5;const x=Math.cos(a)*r,z=Math.sin(a)*r+.4;sandDots.push(x-.05,.034,z,x+.05,.034,z,x,.034,z-.05,x,.034,z+.05);}
+  for(let i=0;i<320;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*3.2;const x=Math.cos(a)*r*1.1,z=Math.sin(a)*r*.8+.2;sandDots.push(x-.05,.034,z,x+.05,.034,z,x,.034,z-.05,x,.034,z+.05);}
   const sd=new THREE.BufferGeometry();sd.setAttribute('position',new THREE.Float32BufferAttribute(sandDots,3));
   zone.add(new THREE.LineSegments(sd,new THREE.LineBasicMaterial({color:0xa08d6a,transparent:true,opacity:.5})));
-  // a slide: an inclined paper plane with rails and a small ladder
-  const slide=new THREE.Group();slide.position.set(2.1,0,-1.0);slide.rotation.y=-.55;zone.add(slide);
-  sheet(slide,[[-.55,1.3,-1.1],[-.55,.06,1.1],[.55,.06,1.1],[.55,1.3,-1.1]],paperMat);
-  pathLine(slide,[[-.58,1.34,-1.12],[-.58,.1,1.12]],0x3f423b,.8);
-  pathLine(slide,[[.58,1.34,-1.12],[.58,.1,1.12]],0x3f423b,.8);
-  box(slide,.9,.14,.5,0,1.32,-1.25,paperMat);
-  for(let k=0;k<3;k++)box(slide,.8,.05,.05,0,.35+k*.34,-1.55,paperMat);
-  box(slide,.06,1.3,.06,-.4,.65,-1.55,graphiteMat);box(slide,.06,1.3,.06,.4,.65,-1.55,graphiteMat);
+  // The slide is a flat sticker, drawn as a child would: a ramp, rungs, a little flag.
+  const slide=new THREE.Group();slide.position.set(2.3,0,-.7);slide.rotation.y=.36;zone.add(slide);
+  const rampShape=new THREE.Shape([[-1.15,0],[.85,0],[.85,.5],[-1.15,1.2]].map(p=>new THREE.Vector2(p[0],p[1])));
+  const rampMesh=new THREE.Mesh(new THREE.ShapeGeometry(rampShape),paperMat);rampMesh.position.set(0,.04,0);slide.add(rampMesh);
+  pathLine(slide,[[-1.15,.05,0],[.85,.05,0],[.85,.55,0],[-1.15,1.25,0],[-1.15,.05,0]],0x3f423b,.9);
+  for(let k=0;k<4;k++)pathLine(slide,[[-1.1,.28+k*.24,0],[-.62,.28+k*.24,0]],0x3f423b,.55);
+  pathLine(slide,[[-1.15,1.25,0],[-1.15,1.8,0]],0x3f423b,.8);
+  pathLine(slide,[[-1.15,1.8,0],[-.62,1.66,0]],0xa96944,.85);
+  pathLine(slide,[[-1.15,1.8,0],[-1.15,1.66,0],[-.62,1.66,0]],0xa96944,.85);
 
   infoDefs.forEach(def=>{
     const {x,z}=infoLayout[def.route];
@@ -478,7 +486,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const clockPoint=new THREE.Vector3();
   const cameraRight=new THREE.Vector3(),cameraForward=new THREE.Vector3();
   const projectScreen=(x,y,z)=>{clockPoint.set(x,y,z).project(camera);return{x:(clockPoint.x*.5+.5)*width,y:(-.5*clockPoint.y+.5)*height,visible:clockPoint.z>-1&&clockPoint.z<1&&Math.abs(clockPoint.x)<1.08&&Math.abs(clockPoint.y)<1.15};};
-  const labelPosition=(x,y,z)=>{const p=projectScreen(x,y,z);p.y+=27;return p;};
+  const labelPosition=(x,y,z)=>{const p=projectScreen(x,y,z);p.y-=10;return p;};
   const worldGate=id=>gates.find(g=>g.id===id);
   function resize(){const rect=canvas.getBoundingClientRect();width=Math.max(1,rect.width);height=Math.max(1,rect.height);renderer.setSize(width,height,false);}
   window.addEventListener('resize',resize);resize();

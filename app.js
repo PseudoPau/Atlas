@@ -14,7 +14,7 @@ function stopInput(){keys.clear();world?.setInput(0,0);}
 function saveHome(){if(world){saved=world.getState();store.set('atlas-home-v3',saved);}}
 function resume(){if(!route&&!directoryOpen){if(saved)world?.restore(saved);else world?.setPaused(false);}}
 const visitor=store.get('atlas-visitor')||(()=>{const a=['游','望','停','拾','渡','听','沿','慢'];const b=['鸫','鹿','鹭','雀','鲟','雁','獾','兔'];const v=a[Math.floor(Math.random()*a.length)]+b[Math.floor(Math.random()*b.length)]+'·'+String(Math.floor(Math.random()*90)+10);store.set('atlas-visitor',v);return v;})();
-let markTimer=null;
+let markTimer=null,labelTick=0;
 let muted=!!store.get('atlas-muted'),ac=null;
 function audioContext(){if(ac)return ac;try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch{ac=null;}return ac;}
 function tone(freq,dur,type='sine',gain=.05,slide=0){const c=audioContext();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+dur);g.gain.value=gain;g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+dur+.02);}
@@ -89,23 +89,27 @@ window.atlasDebug={showFallback:()=>renderFallback(),getState:()=>({ready,route,
 try{const response=await fetch('./content/projects.json');if(!response.ok)throw Error('项目目录加载失败');const data=await response.json();allProjects=data.projects;projects=allProjects.filter(p=>p.visibility==='published');$('projectCount').textContent=String(projects.length).padStart(2,'0');
   for(const p of projects.filter(p=>p.gate!==false)){const label=document.createElement('button');label.className='gate-label';label.innerHTML=`<span>${esc(p.number)}</span><b>${esc(p.title)}</b>`;label.setAttribute('aria-label',`打开 ${p.title}`);label.onclick=()=>openProject(p.id);label.onfocus=()=>{hovered=p;showNear();};label.onblur=()=>{hovered=null;showNear();};label.onpointerenter=()=>{hovered=p;showNear();};label.onpointerleave=()=>{hovered=null;showNear();};$('gateLabels').append(label);labels.set(p.id,label);}
   try{world=createWorld({canvas:$('world'),projects,reducedMotion:reduced,isInteractionOverlay:element=>$('nearCard').contains(element),onNear:p=>{near=p;showNear();},onHover:p=>{hovered=p;showNear();},onObjectFocus:object=>{focusedObject=object;showNear();},onInteract:interactObject,onEnter:id=>openProject(id,{fromGate:true}),visitor,onMark:showMark,onSound:playSound,onGateArrive:id=>{arrived=id?(projects.find(p=>p.id===id)||allProjects.find(p=>p.id===id)||null):null;showNear();},onModeChange:mode=>{$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));document.body.classList.toggle('overview',mode==='overview');$('status').textContent=mode==='overview'?'总览 · 点击作品打开':'自由探索';},onFrame:({labels:positions,info:infoPositions,water,cube})=>{
+      const now=performance.now();
+      if(now-labelTick<110)return;
+      labelTick=now;
       const all=[...(positions||[]),...(infoPositions||[])];if(water)all.push(water);
-      const cx=cube?.x??innerWidth/2, cy=cube?.y??innerHeight/2;
-      const items=[];
-      for(const p of all){const label=labels.get(p.id);if(!label)continue;items.push({p,label,d:Math.hypot(p.x-cx,p.y-cy),visible:p.visible&&p.y>=70&&p.y<=innerHeight-60});}
       const placed=[];
-      for(const it of items){
-        if(!it.visible){it.label.hidden=true;continue;}
-        const w=it.label.offsetWidth||60,h=it.label.offsetHeight||46;
-        let lx=Math.min(Math.max(it.p.x,64),innerWidth-64),ly=it.p.y,ok=false;
-        for(const dy of [0,-(h+6)]){
-          const yy=Math.max(ly+dy,h+8),rx=lx-w/2,ry=yy-h;
+      for(const p of all){
+        const label=labels.get(p.id);if(!label)continue;
+        if(!p.visible||p.y<70||p.y>innerHeight-60){label.hidden=true;continue;}
+        const w=label.offsetWidth||60,h=label.offsetHeight||34;
+        let lx=Math.min(Math.max(p.x,64),innerWidth-64),ly=p.y,ok=false;
+        for(const dy of [0,-(h+6),-(2*(h+6)),-(3*(h+6))]){
+          const yy=Math.max(ly+dy,h+10),rx=lx-w/2,ry=yy-h;
           if(!placed.some(r=>rx<r.x+r.w&&r.x<rx+w&&ry<r.y+r.h&&r.y<ry+h)){ly=yy;ok=true;break;}
         }
-        if(ok){placed.push({x:lx-w/2,y:ly-h,w,h});it.label.style.transform=`translate(${lx}px,${ly}px) translate(-50%,-100%)`;it.label.hidden=false;}
-        else it.label.hidden=true;
+        if(!ok){label.hidden=true;continue;}
+        placed.push({x:lx-w/2,y:ly-h,w,h});
+        label.style.transform=`translate(${lx}px,${ly}px) translate(-50%,-100%)`;
+        label.hidden=false;
       }
-    }});if(saved)world.restore(saved);
+    }
+});if(saved)world.restore(saved);
     const infoNumbers={cv:'◦',spark:'◦',about:'◦'};
     for(const item of world.getState().interactables.filter(i=>i.kind==='info')){
       const key=item.id.split(':')[1];

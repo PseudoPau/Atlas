@@ -28,7 +28,10 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const mainPath=makeRiver([[-16,6],[-8,4.5],[-3,1.8],[0,0]]);
   const leftPath=makeRiver([[0,0],[-5,-1.6],[-11,-4]]);
   const rightPath=makeRiver([[0,0],[5,-1.4],[11,-3.6],[16,-5.6]]);
-  const allPaths=[mainPath,leftPath,rightPath];
+  // The river continues far past the sheet, so it fills the frame at any zoom.
+  const mainTail=makeRiver([[-48,8.5],[-32,7],[-16,6]]);
+  const rightTail=makeRiver([[16,-5.6],[26,-6.6],[38,-7.4],[52,-8]]);
+  const allPaths=[mainTail,mainPath,leftPath,rightPath,rightTail];
   const onBranch=(c,t,side)=>{const p=c.getPointAt(t),tan=c.getTangentAt(t),nx=-tan.z,nz=tan.x;return{x:p.x+nx*side*4.4,z:p.z+nz*side*4.4,angle:Math.atan2(tan.x,tan.z)};};
   const layoutRand=(()=>{let sd=9731;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};})();
   const turned=o=>({...o,angle:o.angle+(layoutRand()-.5)*1.15});
@@ -149,7 +152,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const levels=[.45,.8,1.15,1.5,1.85,2.2];
   const contourPts=[];
   const step=1.25;
-  for(let x=-30;x<30;x+=step)for(let z=-24;z<24;z+=step){
+  for(let x=-46;x<46;x+=step)for(let z=-30;z<30;z+=step){
     const v=[hAt(x,z),hAt(x+step,z),hAt(x+step,z+step),hAt(x,z+step)];
     const corners=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]];
     for(const L of levels){
@@ -400,8 +403,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   const contact=new THREE.Mesh(new THREE.CircleGeometry(.61,32),new THREE.MeshBasicMaterial({color:0x716450,transparent:true,opacity:.105,depthWrite:false}));
   contact.rotation.x=-Math.PI/2;contact.position.y=.013;scene.add(contact);
   // A dark pool at the edge of the territory. Stand at its rim and it takes you.
-  const endPt=rightPath.getPointAt(.985);
-  const PIT={x:endPt.x,z:endPt.z,r:1.9};
+  const PIT={x:-15,z:11,r:1.9};
   const pit=new THREE.Group();scene.add(pit);
   const poolPts=[];
   for(let i=0;i<16;i++){

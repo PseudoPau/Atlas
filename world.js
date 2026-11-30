@@ -5,14 +5,14 @@ import { createCubeLife } from './cube-life.js';
 export function createWorld({canvas, projects = [], reducedMotion = false, onNear = () => {}, onEnter = () => {}, onHover = () => {}, onObjectFocus = () => {}, onInteract = () => {}, isInteractionOverlay = () => false, onModeChange = () => {}, onFrame = () => {}}) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-  renderer.setClearColor(0xf3f0e8);
+  renderer.setClearColor(0xffffff);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf3f0e8);
+  scene.background = new THREE.Color(0xffffff);
   const camera = new THREE.OrthographicCamera(-20, 20, 14, -14, .1, 180);
   const objects = [], gateMeshes = [], gates = [];
   const pickRoots = [], interactables = new Map();
@@ -55,7 +55,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
   sunlight.shadow.camera.near = 1; sunlight.shadow.camera.far = 90;
   sunlight.shadow.normalBias = .04; sunlight.shadow.bias = -.00015;
   sunlight.shadow.radius = 5; scene.add(sunlight);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160,160), new THREE.MeshStandardMaterial({color:0xf3f0e8, roughness:1}));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160,160), new THREE.MeshStandardMaterial({color:0xffffff, roughness:1}));
   ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
   register(ground,{id:'ground',kind:'ground',title:'去那里',summary:'点击空地，让 Cube 走过去。',action:'前往'});
 
@@ -139,6 +139,35 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     const labelY=gh+.5;
     gates.push({id:project.id,project,facing,x,z,normal,group,threshold,hit,labelY});
   });
+  // Everything that is not a project still lives in the field as a small artifact.
+  const infoObjects=[];
+  const infoDefs=[
+    {route:'cv',title:'CV',summary:'履历与联系方式，直接阅读和下载。',action:'打开 CV',t:.10,side:-1,kind:'board'},
+    {route:'spark',title:'Spark',summary:'独立短文与方法笔记。',action:'打开 Spark',t:.30,side:1,kind:'papers'},
+    {route:'about',title:'About',summary:'我是谁、怎么工作、能联系谁。',action:'打开 About',t:.48,side:-1,kind:'table'}
+  ];
+  for(const def of infoDefs){
+    const pos=path.getPointAt(def.t), tan=path.getTangentAt(def.t);
+    const px=-tan.z,pz=tan.x;
+    const x=pos.x+px*def.side*2.2, z=pos.z+pz*def.side*2.2;
+    const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=Math.atan2(tan.x,tan.z);scene.add(group);
+    if(def.kind==='papers'){
+      for(let k=0;k<3;k++){const m=box(group,.64,.02,.46,0,.42+k*.035,.1+k*.03,paleMaterial);m.rotation.y=(k-1)*.09;}
+      box(group,.5,.36,.4,0,.18,0,paleMaterial);
+    } else if(def.kind==='table'){
+      box(group,1.15,.07,.62,0,.62,0,paleMaterial);
+      box(group,.06,.6,.06,-.46,.3,-.22,paleMaterial);
+      box(group,.06,.6,.06,.46,.3,-.22,paleMaterial);
+      box(group,.06,.6,.06,-.46,.3,.22,paleMaterial);
+      box(group,.06,.6,.06,.46,.3,.22,paleMaterial);
+    } else {
+      box(group,.56,.92,.06,0,.5,0,paleMaterial);
+      box(group,.62,.05,.18,0,.04,0,paleMaterial);
+    }
+    const descriptor={id:'info:'+def.route,kind:'info',route:def.route,title:def.title,summary:def.summary,action:def.action};
+    register(group,descriptor);
+    infoObjects.push({group,x,z,descriptor});
+  }
   // One quiet shared bench, away from the thresholds.
   const bench=new THREE.Group();bench.position.set(-5,0,9.5);
   box(bench,2.2,.13,.52,0,.59,0);
@@ -247,6 +276,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
     else if(object.kind==='cube'){flip();onInteract(object);}
     else if(object.kind==='wall'){setMode(mode==='overview'?'walk':'overview');onInteract(object);}
     else if(object.kind==='pit'){enterPit();onInteract(object);}
+    else if(object.kind==='info'){clearMotion();onInteract(object);}
     updateObjectFocus();
   }
   function activateFocused(){if(focusedObject)activateObject(focusedObject.id);else if(nearId)goTo(nearId);}
@@ -269,6 +299,7 @@ export function createWorld({canvas, projects = [], reducedMotion = false, onNea
       cube.x+=cube.vx*dt;cube.z+=cube.vz*dt;
       const g=nearestGate();const dist=g?Math.hypot(cube.x-g.x,cube.z-g.z):999;
       if(g&&dist<.96&&cooldown===0&&hasMoved){const id=g.id;cube.x=g.x+g.normal.x*.78;cube.z=g.z+g.normal.z*.78;paused=true;clearMotion();cooldown=1.2;jumpY=jumpV=flipRemaining=flipAngle=0;transition='impact';transitionId=id;transitionTime=0;transitionYaw=g.facing;}
+      if(cooldown===0&&hasMoved&&!targetId&&!targetPoint){for(const info of infoObjects){if(Math.hypot(cube.x-info.x,cube.z-info.z)<.92){paused=true;clearMotion();cooldown=1.2;onInteract(info.descriptor);break;}}}
       if(jumpY>0||jumpV>0){jumpV-=12.5*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(!jumpY)jumpV=0;}
       if(flipRemaining>0){const change=Math.min(flipRemaining,dt*7);flipAngle+=change;flipRemaining-=change;if(flipRemaining===0)flipAngle=0;}
     }

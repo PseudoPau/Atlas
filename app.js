@@ -21,14 +21,14 @@ function showNear(){
   for(const [id,label] of labels)label.classList.toggle('active',available&&id===(object?.projectId||p?.id));
   if(!available||!p){$('nearCard').hidden=true;return;}
   $('nearCard').hidden=false;
-  $('nearNumber').textContent=object?({artifact:'展物 / 打开作品',bench:'场地 / 歇一会儿',cube:'CUBE / 玩一下',wall:'场地 / 看看四周',ground:'场地 / 前往',pit:'地面 / 一个洞'}[object.kind]||'场景互动'):p.number+' / '+p.type;
+  $('nearNumber').textContent=object?({artifact:'展物 / 打开作品',bench:'场地 / 歇一会儿',cube:'CUBE / 玩一下',wall:'场地 / 看看四周',ground:'场地 / 前往',pit:'地面 / 一个洞',info:'场地 / 读一读'}[object.kind]||'场景互动'):p.number+' / '+p.type;
   $('nearTitle').textContent=p.title;$('nearSummary').textContent=p.summary;
   $('nearGo').dataset.id=p.id;$('nearGo').dataset.kind=object?'object':'gate';
   $('nearGo').textContent=object?`${object.action} →`:'前往这扇门 ↗';
   $('nearHint').hidden=!object;
 }
 // World owns physical interactions; artifact selections use the same project route as the directory.
-function interactObject(object){if(route||directoryOpen)return;if(object.kind==='artifact'&&object.projectId){openProject(object.projectId);return;}$('status').textContent=object.title+' · '+object.action;}
+function interactObject(object){if(route||directoryOpen)return;if(object.kind==='artifact'&&object.projectId){openProject(object.projectId);return;}if(object.kind==='info'&&object.route){location.hash=object.route;return;}$('status').textContent=object.title+' · '+object.action;}
 function setView(mode){world?.setMode(mode);$('walkToggle').setAttribute('aria-pressed',String(mode==='walk'));$('overviewToggle').setAttribute('aria-pressed',String(mode==='overview'));$('status').textContent=mode==='overview'?'总览 · 点击门前往':'自由探索';document.body.classList.toggle('overview',mode==='overview');}
 function renderDirectory(){const query=$('projectSearch').value.trim().toLowerCase();let count=0;$('projectList').innerHTML=projects.map(p=>{if((filter!=='all'&&p.stage!==filter)||!`${p.title} ${p.summary} ${p.type}`.toLowerCase().includes(query))return '';count++;return `<article class="directory-item"><div class="directory-item-top"><span class="project-number">${esc(p.number)}</span><span class="directory-stage">${esc(p.stageLabel)}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="directory-actions">${p.gate!==false?`<button data-go-project="${esc(p.id)}" ${!world?'disabled':''}>前往门口 <span>↗</span></button>`:''}<button data-open-project="${esc(p.id)}">直接打开 <span>→</span></button></div></article>`;}).join('');$('directoryCount').textContent=String(count).padStart(2,'0');$('emptySearch').hidden=count!==0;}
 function setDirectory(open){if(open===directoryOpen)return;directoryOpen=open;$('directory').hidden=!open;$('directoryShade').hidden=!open;$('directoryToggle').setAttribute('aria-expanded',String(open));if(open){originFocus=document.activeElement;if(!route)saveHome();stopInput();world?.setPaused(true);renderDirectory();$('projectSearch').focus();}else{resume();originFocus?.focus?.({preventScroll:true});}showNear();}

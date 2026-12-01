@@ -144,7 +144,22 @@ function initWater(svg){
     if(['arrowleft','a'].includes(k))keys.delete('left');
     if(['arrowright','d'].includes(k))keys.delete('right');
   });
-  let walk=null;
+  let walk=null,wrapCool=0;
+  const startPt=route.getPointAtLength(0);
+  const ghEl=[...svg.querySelectorAll('#map .scene')].find(e=>e.dataset.name==='GitHub');
+  let planePt=null;
+  if(ghEl){
+    try{
+      const bb=ghEl.getBBox(),m=ghEl.getCTM();
+      const q=svg.createSVGPoint();q.x=bb.x+bb.width/2;q.y=bb.y+bb.height/2;
+      planePt=q.matrixTransform(m);
+    }catch{}
+  }
+  function wrapToStart(){
+    pos={x:startPt.x,y:startPt.y};vel={x:0,y:0};jump=0;jumpV=140;wrapCool=1.6;
+    toast('飞到左上，开始新一圈');
+  }
+  window.__atlasCube={get:()=>({...pos}),set:(x,y)=>{pos.x=x;pos.y=y;}};
   const ease=t=>t*t*(3-2*t);
   cubeApi={
     walkTo(target,onDone){
@@ -182,6 +197,13 @@ function initWater(svg){
     }
     pos.x=Math.min(1488,Math.max(12,pos.x+vel.x*dt));
     pos.y=Math.min(1108,Math.max(12,pos.y+vel.y*dt));
+    wrapCool=Math.max(0,wrapCool-dt);
+    if(wrapCool===0){
+      const nr=routeNear(pos.x,pos.y);
+      const atEnd=nr.t>0.972&&nr.d<34;
+      const atPlane=planePt&&Math.hypot(pos.x-planePt.x,pos.y-planePt.y)<36;
+      if(atEnd||atPlane)wrapToStart();
+    }
     if(jumpV!==0||jump>0){jumpV-=GRAVITY*dt;jump+=jumpV*dt;if(jump<=0){jump=0;jumpV=0;}}
     if(roll>0){roll+=dt/0.5;if(roll>=1)roll=0;}
     const tilt=Math.max(-14,Math.min(14,vel.x*.05));

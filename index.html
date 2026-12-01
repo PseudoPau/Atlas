@@ -34,6 +34,13 @@
     opacity:0;transition:opacity .25s;pointer-events:none}
   #toast.on{opacity:1}
   @media(max-width:760px){.hud.top{left:14px;top:12px}.hud.nav{right:12px;top:12px}.hud.bottom{left:14px}}
+  .hud.enter{right:26px;bottom:22px;pointer-events:auto;text-align:right}
+  .hud.enter a{display:inline-block;padding:11px 16px;border:1px solid var(--ink);color:var(--ink);
+    text-decoration:none;font-size:12px;letter-spacing:.08em;line-height:1.5;background:#ffffffe6}
+  .hud.enter a:hover{border-color:var(--accent);color:var(--accent)}
+  .hud.enter em{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+  @media(max-width:760px){.hud.enter{right:12px;bottom:14px}.hud.enter a{padding:9px 12px}}
+
 </style>
 </head>
 <body>
@@ -41,6 +48,7 @@
 <div class="hud top"><b>ATLAS</b><span>作品之间 · 沿河走走</span></div>
 <div class="hud nav"><a href="./field.html">三维场地 ↗</a><a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a></div>
 <div class="hud bottom">点击作品进入 · 点击信息入口阅读 · 游戏与车站只是场地里的动静</div>
+<div class="hud enter"><a href="./field.html">进入场地 ↗<em>方块走走 · 沿河漂 · 点草地种花</em></a></div>
 <div id="tip" role="status"></div>
 <div id="toast" role="status"></div>
 <script>

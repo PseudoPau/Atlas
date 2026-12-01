@@ -24,6 +24,13 @@
   .hud.nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;margin-left:16px}
   .hud.nav button{font-size:11px;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 10px;background:#ffffffe6}
   .hud.nav button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .settings{position:relative;display:inline-block;margin-right:6px}
+  #settingsPanel{position:absolute;right:0;top:calc(100% + 8px);width:216px;background:#fffffff5;border:1px solid var(--line);
+    padding:12px 12px 10px;box-shadow:0 10px 30px rgba(40,45,38,.1);display:grid;gap:10px}
+  #settingsPanel .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.06em;color:var(--ink)}
+  #settingsPanel input[type=range]{width:96px;accent-color:#a96944}
+  #settingsPanel em{font-style:normal;font-family:ui-monospace,monospace;font-size:10px;color:var(--muted);min-width:24px;text-align:right}
+  #settingsPanel #followToggle{padding:3px 10px}
   .hud.nav a:hover{color:var(--accent);border-color:var(--accent)}
   .hud.bottom{left:26px;bottom:14px;font-size:10px;letter-spacing:.06em;color:var(--muted)}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:#353b3bef;color:#fff;
@@ -40,7 +47,16 @@
 <body>
 <div id="map" aria-label="Atlas 场地地图：沿河布置的作品、信息入口与可玩物件"></div>
 <div class="hud top"><b>ATLAS</b><span>作品之间</span></div>
-<div class="hud nav"><button id="followToggle" type="button" aria-pressed="false">跟随方块</button><a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a></div>
+<div class="hud nav">
+  <div class="settings">
+    <button id="settingsToggle" type="button" aria-expanded="false" aria-controls="settingsPanel">方块设置 ▾</button>
+    <div id="settingsPanel" hidden>
+      <div class="row"><span>跟随方块</span><button id="followToggle" type="button" aria-pressed="false">关</button></div>
+      <div class="row"><span>移动速度</span><input id="speedRange" type="range" min="20" max="170" step="2" value="64" aria-label="移动速度"><em id="speedValue">64</em></div>
+    </div>
+  </div>
+  <a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a>
+</div>
 <div class="hud bottom">方向键/WASD 走动（河上会随水漂）· 空格跳 · F 翻滚 · 点作品方块会跳过去 · 点草地种花 · 点车站发车</div>
 <div id="toast" role="status"></div>
 <div id="reader" hidden>
@@ -105,6 +121,16 @@ function go(el){
 const NS='http://www.w3.org/2000/svg';
 let route=null,cube=null,lastT=0,plants=0;
 let cubeApi=null;
+let walkSpeed=64;
+function bindSettings(){
+  const toggle=document.getElementById('settingsToggle');
+  const panel=document.getElementById('settingsPanel');
+  const range=document.getElementById('speedRange');
+  const out=document.getElementById('speedValue');
+  if(toggle&&panel)toggle.onclick=()=>{const open=panel.hidden;panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};
+  if(range){range.oninput=()=>{walkSpeed=+range.value;if(out)out.textContent=String(walkSpeed);};}
+}
+bindSettings();
 function initWater(svg){
   route=svg.querySelector('#river-route path');
   if(!route)return;
@@ -146,7 +172,7 @@ function initWater(svg){
   const pt0=route.getPointAtLength(0);
   let pos={x:pt0.x,y:pt0.y},vel={x:0,y:0},jump=0,jumpV=0,roll=0;
   const keys=new Set();
-  const SPEED=64, WALK_ACC=5.5, GRAVITY=900, JUMP_V=155;
+  const WALK_ACC=5.5, GRAVITY=900, JUMP_V=155;
   function routeNear(x,y){
     let best=null,bd=1e9;
     for(let i=0;i<=360;i++){const t=i/360,q=route.getPointAtLength(len*t);const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;best=t;}}
@@ -188,7 +214,7 @@ function initWater(svg){
   const FULL={x:0,y:0,w:1500,h:1120};
   let view={...FULL},follow=false;
   const followBtn=document.getElementById('followToggle');
-  if(followBtn)followBtn.onclick=()=>{follow=!follow;followBtn.setAttribute('aria-pressed',String(follow));followBtn.textContent=follow?'回到全图':'跟随方块';};
+  if(followBtn)followBtn.onclick=()=>{follow=!follow;followBtn.setAttribute('aria-pressed',String(follow));followBtn.textContent=follow?'开':'关';};
   function updateView(dt){
     const w=follow?760:FULL.w, h=follow?760*1120/1500:1120;
     const tx=follow?Math.min(1500-w,Math.max(0,pos.x-w/2)):0;
@@ -228,15 +254,15 @@ function initWater(svg){
     if(keys.has('left'))ax-=1;if(keys.has('right'))ax+=1;
     if(keys.has('up'))ay-=1;if(keys.has('down'))ay+=1;
     const l=Math.hypot(ax,ay)||1;ax/=l;ay/=l;
-    vel.x+=((ax*SPEED)-vel.x)*Math.min(1,dt*WALK_ACC);
-    vel.y+=((ay*SPEED)-vel.y)*Math.min(1,dt*WALK_ACC);
+    vel.x+=((ax*walkSpeed)-vel.x)*Math.min(1,dt*WALK_ACC);
+    vel.y+=((ay*walkSpeed)-vel.y)*Math.min(1,dt*WALK_ACC);
     // the river still carries the cube while it rides the water
     const near=routeNear(pos.x,pos.y);
     if(near.d<24&&!ax&&!ay){
       const q=route.getPointAtLength(len*Math.min(.999,near.t+.004));
       const pn=route.getPointAtLength(len*near.t);
       const dx=q.x-pn.x,dy=q.y-pn.y,dl=Math.hypot(dx,dy)||1;
-      vel.x+=dx/dl*16;vel.y+=dy/dl*16;
+      vel.x+=dx/dl*(walkSpeed*.25);vel.y+=dy/dl*(walkSpeed*.25);
     }
     pos.x=Math.min(1488,Math.max(12,pos.x+vel.x*dt));
     pos.y=Math.min(1108,Math.max(12,pos.y+vel.y*dt));

@@ -25,6 +25,9 @@
   .hud.nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;margin-left:16px}
   .hud.nav button{font-size:11px;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 10px;background:#ffffffe6}
   .hud.nav button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #editToggle{position:relative;padding-left:22px}
+  #editToggle::before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#c9cbc0;transition:background .15s}
+  #editToggle[aria-pressed="true"]::before{background:#e0a97f}
   .settings{position:relative;display:inline-block;margin-right:6px}
   #settingsPanel{position:absolute;right:0;top:calc(100% + 8px);width:216px;background:#fffffff5;border:1px solid var(--line);
     padding:12px 12px 10px;box-shadow:0 10px 30px rgba(40,45,38,.1);display:grid;gap:10px}
@@ -65,12 +68,12 @@
 <div id="map" aria-label="Atlas 场地地图：沿河布置的作品、信息入口与可玩物件"></div>
 <div class="hud top"><b>ATLAS</b><span>作品之间</span></div>
 <div class="hud nav">
+  <button id="editToggle" type="button" aria-pressed="false" title="编辑排布（作者用）">编辑排布</button>
   <div class="settings">
     <button id="settingsToggle" type="button" aria-expanded="false" aria-controls="settingsPanel">方块设置 ▾</button>
     <div id="settingsPanel" hidden>
       <div class="row"><span>跟随方块</span><button id="followToggle" type="button" aria-pressed="false">关</button></div>
       <div class="row"><span>移动速度</span><input id="speedRange" type="range" min="20" max="170" step="2" value="64" aria-label="移动速度"><em id="speedValue">64</em></div>
-      <div class="row"><span>编辑排布</span><a id="editLink" href="?edit=1" style="font-size:11px;color:#a96944;text-decoration:none;border-bottom:1px solid #a96944">打开 →</a></div>
     </div>
   </div>
   <a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a>
@@ -157,6 +160,18 @@ function bindSettings(){
   if(range){range.oninput=()=>{walkSpeed=+range.value;if(out)out.textContent=String(walkSpeed);};}
 }
 bindSettings();
+(function editSwitch(){
+  const btn=document.getElementById('editToggle');
+  if(!btn)return;
+  const on=new URLSearchParams(location.search).has('edit');
+  btn.setAttribute('aria-pressed',String(on));
+  btn.textContent=on?'编辑中':'编辑排布';
+  btn.onclick=()=>{
+    const url=new URL(location.href);
+    if(url.searchParams.has('edit'))url.searchParams.delete('edit');else url.searchParams.set('edit','1');
+    location.href=url.toString();
+  };
+})();
 function initWater(svg){
   route=svg.querySelector('#river-route path');
   if(!route)return;

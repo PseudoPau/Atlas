@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="./styles.css">
 <style>
   :root{--ink:#353b3b;--muted:#7c8176;--accent:#a96944;--line:#d9dbd2}
-  html,body{overflow:auto;height:auto;background:#fff}
+  html,body{overflow:hidden;height:100%;background:#fff}
   body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-size:13px;color:var(--ink)}
-  #map{display:block;width:100%;height:auto}
-  #map svg{display:block;width:100%;height:auto}
+  #map{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden}
+  #map svg{display:block;height:100%;width:auto;max-width:100%}
   #field-cube{pointer-events:none}
   #map .scene{cursor:pointer;outline:none}
   #map .scene:hover,#map .scene:focus-visible{filter:drop-shadow(0 0 2.5px rgba(169,105,68,.7))}
@@ -37,7 +37,7 @@
 </head>
 <body>
 <div id="map" aria-label="Atlas 场地地图：沿河布置的作品、信息入口与可玩物件"></div>
-<div class="hud top"><b>ATLAS</b><span>作品之间 · 沿河走走</span></div>
+<div class="hud top"><b>ATLAS</b><span>作品之间</span></div>
 <div class="hud nav"><a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a></div>
 <div class="hud bottom">← → 让方块沿河前后走 · 空格跳 · 点草地种花 · 点游戏物件玩一下 · 点车站发车</div>
 <div id="toast" role="status"></div>
@@ -294,7 +294,7 @@ if(location.hash==='#return-graybox'){
 fetch('./assets/atlas-scene.svg').then(r=>{if(!r.ok)throw Error('map');return r.text()}).then(text=>{
   map.innerHTML=text;
   const svg=map.querySelector('svg');
-  svg.setAttribute('width','100%');svg.removeAttribute('height');svg.style.height='auto';
+  svg.removeAttribute('width');svg.removeAttribute('height');svg.style.height='100%';svg.style.width='auto';svg.style.maxWidth='100%';
   wire(svg);
   routeNow();
 }).catch(()=>{

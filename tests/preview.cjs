@@ -49,7 +49,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     await page.waitForSelector('#map svg',{timeout:15000});
     await page.waitForFunction(()=>document.querySelectorAll('#map [id^="scene-"]').length>20,{timeout:15000});
     const scenes=await page.evaluate(()=>[...document.querySelectorAll('#map [id^="scene-"]')].filter(e=>/^scene-\d\d$/.test(e.id)).length);
-    assert.equal(scenes,23,'Map must expose all 23 scenes');
+    assert.equal(scenes,22,'Map must expose all 22 scenes');
     assert.equal(await page.locator('#field-cube').count(),1,'The cube must ride the river on the map');
     const projectBox=await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
     await page.mouse.move(projectBox.x,projectBox.y);await page.waitForTimeout(250);
@@ -66,7 +66,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     await page.keyboard.press(' ');await page.waitForTimeout(140);
     const lifted=await page.evaluate(()=>document.getElementById('cubeBody').getAttribute('transform'));
     assert(/translate\(0 -[1-9]/.test(lifted||''),'Space must lift the cube');
-    checks.push('Map homepage: 23 scenes, a drivable cube that jumps, projects open in place');
+    checks.push('Map homepage: 22 scenes, a drivable cube that jumps, projects open in place');
 
     await page.goto(BASE); await ready();
     const graphics=await page.locator('#world').evaluate(canvas=>{

@@ -117,7 +117,30 @@ function initWater(svg){
       <polygon points="-11,-4 0,2 0,13 -11,7" fill="#b8734f" stroke="#353b3b" stroke-width="1"/>
       <polygon points="11,-4 0,2 0,13 11,7" fill="#cf8a60" stroke="#353b3b" stroke-width="1"/>
     </g>`;
+  const trailPath=document.createElementNS(NS,'path');
+  trailPath.setAttribute('id','cubeTrail');
+  trailPath.setAttribute('fill','none');trailPath.setAttribute('stroke','#c2bcaa');
+  trailPath.setAttribute('stroke-width','3');trailPath.setAttribute('stroke-linecap','round');
+  trailPath.setAttribute('stroke-linejoin','round');trailPath.setAttribute('pointer-events','none');
+  svg.appendChild(trailPath);
   svg.appendChild(cube);
+  const trail=[];
+  function updateTrail(sp){
+    const now=performance.now();
+    const nr=routeNear(pos.x,pos.y);
+    if(sp>14&&nr.d>14){
+      const last=trail[trail.length-1];
+      if(!last||Math.hypot(pos.x-last.x,pos.y-last.y)>4)trail.push({x:pos.x,y:pos.y,t:now});
+    }
+    while(trail.length&&now-trail[0].t>3200)trail.shift();
+    const pts=trail.filter(p=>now-p.t>120);
+    if(pts.length>1){
+      let d='M'+pts[0].x.toFixed(1)+' '+pts[0].y.toFixed(1);
+      for(let i=1;i<pts.length;i++)d+=' L'+pts[i].x.toFixed(1)+' '+pts[i].y.toFixed(1);
+      trailPath.setAttribute('d',d);
+      trailPath.setAttribute('opacity',String(Math.min(.5,pts.length/20).toFixed(2)));
+    }else trailPath.setAttribute('d','');
+  }
   const len=route.getTotalLength();
   const body=cube.querySelector('#cubeBody'),shadow=cube.querySelector('#cubeShadow');
   const pt0=route.getPointAtLength(0);
@@ -158,7 +181,7 @@ function initWater(svg){
     }catch{}
   }
   function wrapToStart(){
-    pos={x:startPt.x,y:startPt.y};vel={x:0,y:0};jump=0;jumpV=140;wrapCool=1.6;
+    pos={x:startPt.x,y:startPt.y};vel={x:0,y:0};jump=0;jumpV=140;wrapCool=1.6;trail.length=0;
     toast('飞到左上，开始新一圈');
   }
   window.__atlasCube={get:()=>({...pos}),set:(x,y)=>{pos.x=x;pos.y=y;}};
@@ -187,6 +210,7 @@ function initWater(svg){
   function step(ts){
     if(!lastT)lastT=ts;
     const dt=Math.min(.06,(ts-lastT)/1000);lastT=ts;
+    const prevX=pos.x,prevY=pos.y;
     if(walk){
       walk.t+=dt/walk.dur;
       const k=Math.min(1,walk.t),e=ease(k);
@@ -196,6 +220,7 @@ function initWater(svg){
       body.setAttribute('transform',`translate(0 ${(-lift).toFixed(1)}) scale(1 ${(1-Math.sin(k*Math.PI*walk.hops)*.12).toFixed(2)})`);
       cube.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${(k*12).toFixed(1)})`);
       if(k>=1){const done=walk.onDone;walk=null;vel={x:0,y:0};if(done)done();}
+      updateTrail(Math.hypot(pos.x-prevX,pos.y-prevY)/Math.max(dt,.001));
       updateView(dt);
       requestAnimationFrame(step);return;
     }
@@ -231,6 +256,7 @@ function initWater(svg){
     const k2=Math.max(.35,1-jump/26);
     shadow.setAttribute('rx',(11*k2).toFixed(1));shadow.setAttribute('ry',(4*k2).toFixed(1));
     shadow.setAttribute('opacity',(0.12*k2+0.02).toFixed(2));
+    updateTrail(Math.hypot(pos.x-prevX,pos.y-prevY)/Math.max(dt,.001));
     updateView(dt);
     requestAnimationFrame(step);
   }

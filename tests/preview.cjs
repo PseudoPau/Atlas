@@ -51,10 +51,22 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     const scenes=await page.evaluate(()=>[...document.querySelectorAll('#map [id^="scene-"]')].filter(e=>/^scene-\d\d$/.test(e.id)).length);
     assert.equal(scenes,23,'Map must expose all 23 scenes');
     assert.equal(await page.locator('#field-cube').count(),1,'The cube must ride the river on the map');
-    await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');el.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+    const projectBox=await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
+    await page.mouse.move(projectBox.x,projectBox.y);await page.waitForTimeout(250);
+    const hoverFilter=await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');return getComputedStyle(el).filter;});
+    assert(hoverFilter&&hoverFilter!=='none','Hovering a project must highlight it');
+    await page.mouse.click(projectBox.x,projectBox.y);
     await page.waitForFunction(()=>!document.getElementById('reader').hidden&&location.hash==='#project/spatial-canvas',{timeout:12000});
     assert((await page.locator('#readerBody').innerText()).length>80,'Map click must open the project reader');
-    checks.push('Map homepage: 23 scenes, a drifting cube, projects open in place');
+    // The cube can be driven along the river and jump.
+    const cubeBefore=await page.evaluate(()=>document.getElementById('field-cube').getAttribute('transform'));
+    await page.keyboard.down('ArrowRight');await page.waitForTimeout(400);await page.keyboard.up('ArrowRight');
+    const cubeAfter=await page.evaluate(()=>document.getElementById('field-cube').getAttribute('transform'));
+    assert.notEqual(cubeAfter,cubeBefore,'Arrow keys must move the cube along the river');
+    await page.keyboard.press(' ');await page.waitForTimeout(140);
+    const lifted=await page.evaluate(()=>document.getElementById('cubeBody').getAttribute('transform'));
+    assert(/translate\(0 -[1-9]/.test(lifted||''),'Space must lift the cube');
+    checks.push('Map homepage: 23 scenes, a drivable cube that jumps, projects open in place');
 
     await page.goto(BASE); await ready();
     const graphics=await page.locator('#world').evaluate(canvas=>{

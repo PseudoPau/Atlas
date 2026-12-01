@@ -537,8 +537,7 @@ function initEditor(svg){
     +'<button class="tool" data-tool="draw" aria-pressed="false">画笔</button>'
     +'<span id="edSwatches"></span>'
     +'<button id="edClearDoodle">清空涂鸦</button>'
-    +'<button id="edExport">导出改动</button><button id="edReset">复位</button>'
-    +'<small>拖物件/河道 · 选颜色后填色或涂鸦</small>';
+    +'<button id="edExport">导出改动</button><button id="edReset">复位</button>';
   document.body.appendChild(bar);
   const out=document.createElement('textarea');out.id='edOut';out.hidden=true;document.body.appendChild(out);
   const readout=document.createElement('div');readout.id='edReadout';document.body.appendChild(readout);

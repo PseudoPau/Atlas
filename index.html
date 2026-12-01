@@ -45,6 +45,9 @@
     background:#fffffff2;border:1px solid var(--line);padding:8px 12px;font-size:11px;letter-spacing:.05em;box-shadow:0 8px 26px rgba(40,45,38,.1)}
   #editorBar b{font-weight:600}
   #editorBar small{color:var(--muted)}
+  #editorBar .tool[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #editorBar .sw{width:16px;height:16px;border-radius:50%;border:1px solid #b9bcb0;padding:0;margin:0 2px}
+  #editorBar .sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
   #editorBar button{font-size:11px;border:1px solid var(--line);padding:4px 10px;background:#fff}
   #editorBar button:hover{border-color:var(--accent);color:var(--accent)}
   #edOut{position:fixed;left:20px;bottom:64px;z-index:60;width:540px;height:240px;font:11px/1.5 ui-monospace,monospace;
@@ -525,11 +528,33 @@ function initEditor(svg){
   if(!riverPaths.length)return;
   const baseD=riverPaths[0].getAttribute('d');
   const bar=document.createElement('div');bar.id='editorBar';
-  bar.innerHTML='<b>编辑模式</b><small>拖物件 · 拖河流控制点</small><button id="edExport">导出改动</button><button id="edReset">复位</button>';
+  bar.innerHTML='<b>编辑模式</b>'
+    +'<button class="tool" data-tool="drag" aria-pressed="true">拖动</button>'
+    +'<button class="tool" data-tool="fill" aria-pressed="false">填色</button>'
+    +'<button class="tool" data-tool="draw" aria-pressed="false">画笔</button>'
+    +'<span id="edSwatches"></span>'
+    +'<button id="edClearDoodle">清空涂鸦</button>'
+    +'<button id="edExport">导出改动</button><button id="edReset">复位</button>'
+    +'<small>拖物件/河道 · 选颜色后填色或涂鸦</small>';
   document.body.appendChild(bar);
   const out=document.createElement('textarea');out.id='edOut';out.hidden=true;document.body.appendChild(out);
   const readout=document.createElement('div');readout.id='edReadout';document.body.appendChild(readout);
   const changes=new Map();
+  const FILLS=new Map(), DOODLES=[];
+  const COLORS=['#353b3b','#a96944','#c98058','#c9d9bd','#a9b5a1','#8f9ec4','#d1a24e','#ffffff'];
+  let tool='drag',color=COLORS[1],drawing=null;
+  const sw=document.getElementById('edSwatches');
+  COLORS.forEach((c,i)=>{
+    const b=document.createElement('button');b.className='sw';b.style.background=c;
+    b.setAttribute('aria-pressed',String(i===1));b.title=c;
+    b.onclick=()=>{color=c;[...sw.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};
+    sw.appendChild(b);
+  });
+  [...bar.querySelectorAll('.tool')].forEach(b=>{
+    b.onclick=()=>{tool=b.dataset.tool;[...bar.querySelectorAll('.tool')].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};
+  });
+  const layer=document.createElementNS(NS,'g');layer.id='doodles';svg.appendChild(layer);
+  document.getElementById('edClearDoodle').onclick=()=>{layer.innerHTML='';DOODLES.length=0;toast('已清空涂鸦');};
   const inv=()=>svg.getScreenCTM().inverse();
   const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(inv());};
   const boxOf=el=>{const m=svg.getScreenCTM().inverse().multiply(el.getScreenCTM());const b=el.getBBox();
@@ -566,12 +591,43 @@ function initEditor(svg){
   }
   svg.addEventListener('pointerdown',e=>{
     if(dragging)return;
+    if(tool==='fill'){
+      const el=e.target.closest?.('path,polygon,rect,circle,ellipse');
+      if(el&&!el.closest('#river-route')&&!el.classList.contains('ed-handle')){
+        el.setAttribute('fill',color);
+        FILLS.set(el,{tag:el.tagName.toLowerCase(),d:el.getAttribute('d'),points:el.getAttribute('points'),fill:color});
+        e.preventDefault();e.stopPropagation();window.__editingDrag=true;setTimeout(()=>{window.__editingDrag=false;},60);
+      }
+      return;
+    }
+    if(tool==='draw'){
+      const p0=toSvg(e);
+      const path=document.createElementNS(NS,'path');
+      path.setAttribute('fill','none');path.setAttribute('stroke',color);
+      path.setAttribute('stroke-width','3');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
+      path.setAttribute('pointer-events','none');
+      path.setAttribute('d',`M${p0.x.toFixed(1)} ${p0.y.toFixed(1)}`);
+      layer.appendChild(path);
+      drawing={path,pts:[p0],stroke:color};
+      DOODLES.push(drawing);
+      e.preventDefault();e.stopPropagation();window.__editingDrag=true;
+      return;
+    }
     const scene=e.target.closest?.('.scene');
     if(scene&&e.button===0){startDrag(scene,e);return;}
     const handle=e.target.closest?.('.ed-handle');
     if(handle){dragging={kind:'river',handle,start:toSvg(e)};e.preventDefault();e.stopPropagation();window.__editingDrag=true;return;}
   },true);
   addEventListener('pointermove',e=>{
+    if(drawing){
+      const p=toSvg(e);
+      const last=drawing.pts[drawing.pts.length-1];
+      if(Math.hypot(p.x-last.x,p.y-last.y)>2){
+        drawing.pts.push(p);
+        drawing.path.setAttribute('d',drawing.path.getAttribute('d')+` L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+      }
+      return;
+    }
     if(!dragging)return;
     if(dragging.kind==='scene'){
       const k=1/(svg.getScreenCTM().a||1);
@@ -592,6 +648,7 @@ function initEditor(svg){
     }
   });
   addEventListener('pointerup',e=>{
+    if(drawing){drawing=null;setTimeout(()=>{window.__editingDrag=false;},60);return;}
     if(!dragging)return;
     if(dragging.kind==='scene'){
       const t=dragging.el.getAttribute('transform');
@@ -620,7 +677,13 @@ function initEditor(svg){
     }
   }
   document.getElementById('edExport').onclick=()=>{
-    const data={river:{d:buildD()},scenes:[...changes.entries()].filter(([k])=>k!=='river').map(([id,el])=>({id,transform:el.getAttribute('transform')}))};
+    const data={
+      river:{d:buildD()},
+      scenes:[...changes.entries()].filter(([k])=>k!=='river').map(([id,el])=>({id,transform:el.getAttribute('transform')})),
+      fills:[...FILLS.values()].map(f=>({tag:f.tag,d:f.d,points:f.points,fill:f.fill}))
+        .filter(f=>f.d||f.points),
+      doodles:DOODLES.map(d=>({d:d.path.getAttribute('d'),stroke:d.stroke,width:3}))
+    };
     out.hidden=false;out.value=JSON.stringify(data,null,2);out.select();
     navigator.clipboard?.writeText(out.value).then(()=>toast('已复制改动到剪贴板'),()=>toast('已生成改动，手动复制'));
   };

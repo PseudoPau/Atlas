@@ -285,8 +285,12 @@ function svgPoint(svg,evt){
 
 // --- play scenes and stations -------------------------------------------------
 function sceneCenter(el){
-  const b=el.querySelector('g')||el;const box=b.getBBox();
-  return {x:box.x+box.width/2,y:box.y+box.height/2,box};
+  const svg=el.ownerSVGElement||map.querySelector('svg');
+  const r=el.getBoundingClientRect(),m=svg.getScreenCTM();
+  if(!m){const b=(el.querySelector('g')||el).getBBox();return {x:b.x+b.width/2,y:b.y+b.height/2};}
+  const pt=svg.createSVGPoint();pt.x=r.x+r.width/2;pt.y=r.y+r.height/2;
+  const q=pt.matrixTransform(m.inverse());
+  return {x:q.x,y:q.y};
 }
 function playScene(el){
   const name=el.dataset.name||'';
@@ -296,8 +300,7 @@ function playScene(el){
   setTimeout(()=>el.classList.remove('flash'),760);
   if(name==='公共池塘'){
     const svg=el.ownerSVGElement;
-    const box=(el.querySelector('g')||el).getBBox();
-    const cx=box.x+box.width/2, cy=box.y+box.height/2;
+    const c=sceneCenter(el),cx=c.x,cy=c.y;
     for(let i=0;i<3;i++){
       const c=document.createElementNS(NS,'circle');
       c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',2);

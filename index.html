@@ -58,9 +58,18 @@ function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTim
 
 fetch('./content/projects.json').then(r=>r.json()).then(d=>{projects=d.projects.filter(p=>p.visibility==='published');}).catch(()=>{});
 
+function hopTo(el,done){
+  const svg=map.querySelector('svg');
+  if(!svg||!cubeApi){done();return;}
+  const r=el.getBoundingClientRect(),m=svg.getScreenCTM();
+  if(!m){done();return;}
+  const pt=svg.createSVGPoint();pt.x=r.x+r.width/2;pt.y=r.y+r.height/2;
+  const p=pt.matrixTransform(m.inverse());
+  cubeApi.walkTo({x:p.x,y:p.y},done);
+}
 function openReader(hash,render){
   if(cleanup){cleanup();cleanup=null;}
-  readerBody.innerHTML=render;
+  if(render!==undefined)readerBody.innerHTML=render;
   cleanup=bindProjectView(readerBody);
   reader.hidden=false;reader.scrollTop=0;
   if(location.hash!==hash)history.pushState(null,'',hash);
@@ -78,11 +87,11 @@ function go(el){
     const id=PROJECTS[name];
     if(!id){toast(name+' · 案例待整理上线');return;}
     const p=projects.find(x=>x.id===id);
-    openReader('#project/'+id,p?renderProject(p):'<p class="project-lede">正在打开 '+name+'…</p>');
+    hopTo(el,()=>openReader('#project/'+id,p?renderProject(p):'<p class="project-lede">正在打开 '+name+'…</p>'));
     return;
   }
   if(role==='info'){
-    if(INFO[name]){openReader('#'+INFO[name],renderInfo(INFO[name]));return;}
+    if(INFO[name]){hopTo(el,()=>openReader('#'+INFO[name],renderInfo(INFO[name])));return;}
     if(name==='GitHub'){window.open('https://github.com/PseudoPau','_blank','noopener');return;}
     toast(name+' · 待接入');return;
   }
@@ -94,6 +103,7 @@ function go(el){
 const NS='http://www.w3.org/2000/svg';
 let route=null,cube=null,cubeT=0,lastT=0,plants=0;
 let cubeDir=0,cubeJump=0,cubeJumpV=0;
+let cubeApi=null;
 const CUBE_FWD=280, CUBE_BACK=180, CUBE_DRIFT=16, GRAVITY=900, JUMP_V=170;
 function initWater(svg){
   route=svg.querySelector('#river-route path');
@@ -121,9 +131,37 @@ function initWater(svg){
     const k=e.key.toLowerCase();
     if(['arrowright','arrowup','d','w','arrowleft','arrowdown','a','s'].includes(k))cubeDir=0;
   });
+  let walk=null;
+  const ease=t=>t*t*(3-2*t);
+  function nearestLength(pt){
+    let best=0,bd=1e9;
+    for(let i=0;i<=600;i++){const q=route.getPointAtLength(len*i/600);const d=(q.x-pt.x)**2+(q.y-pt.y)**2;if(d<bd){bd=d;best=len*i/600;}}
+    return best;
+  }
+  cubeApi={
+    walkTo(target,onDone){
+      const p=route.getPointAtLength(cubeT);
+      walk={from:{x:p.x,y:p.y},to:target,t:0,dur:Math.max(.7,Math.min(1.5,Math.hypot(target.x-p.x,target.y-p.y)/520)),hops:Math.max(2,Math.round(Math.hypot(target.x-p.x,target.y-p.y)/70)),onDone};
+    },
+    show(v){cube.style.opacity=v?'1':'0'},
+    settle(pt){cubeT=nearestLength(pt);}
+  };
   function step(ts){
     if(!lastT)lastT=ts;
     const dt=Math.min(.06,(ts-lastT)/1000);lastT=ts;
+    if(walk){
+      walk.t+=dt/walk.dur;
+      const k=Math.min(1,walk.t),e=ease(k);
+      const x=walk.from.x+(walk.to.x-walk.from.x)*e;
+      const y=walk.from.y+(walk.to.y-walk.from.y)*e;
+      const lift=Math.abs(Math.sin(k*Math.PI*walk.hops))*(14*(1-k*.35));
+      cube.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(k*12).toFixed(1)})`);
+      body.setAttribute('transform',`translate(0 ${(-lift).toFixed(1)})`);
+      const sq=1-Math.sin(k*Math.PI*walk.hops)*.12;
+      body.setAttribute('transform',`translate(0 ${(-lift).toFixed(1)}) scale(1 ${sq.toFixed(2)})`);
+      if(k>=1){const done=walk.onDone;const to=walk.to;walk=null;cubeApi.settle(to);if(done)done();}
+      requestAnimationFrame(step);return;
+    }
     const drift=prefersReduced?6:CUBE_DRIFT;
     const vel=cubeDir>0?CUBE_FWD:cubeDir<0?-CUBE_BACK:0;
     cubeT=(cubeT+(drift+vel)*dt+len)%len;
@@ -283,7 +321,7 @@ function routeNow(){
     toast('回到了地图');
   }
 }
-document.getElementById('readerBack').onclick=()=>{history.replaceState(null,'',location.pathname);reader.hidden=true;if(cleanup){cleanup();cleanup=null;}};
+document.getElementById('readerBack').onclick=()=>{history.replaceState(null,'',location.pathname);reader.hidden=true;if(cleanup){cleanup();cleanup=null;}cubeApi?.show(true);};
 addEventListener('popstate',routeNow);
 addEventListener('hashchange',routeNow);
 

@@ -43,9 +43,9 @@
   #tip span{color:var(--muted);letter-spacing:.02em}
   #editorBar{position:fixed;top:10px;left:300px;right:300px;z-index:60;display:flex;align-items:center;gap:10px;
     background:#fffffff2;border:1px solid var(--line);padding:7px 12px;font-size:11px;letter-spacing:.05em;
-    box-shadow:0 8px 26px rgba(40,45,38,.08);animation:edSlide .24s ease;white-space:nowrap;overflow-x:auto}
+    box-shadow:0 8px 26px rgba(40,45,38,.08);animation:edSlide .24s ease;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+  #editorBar::-webkit-scrollbar{display:none}
   @keyframes edSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-  @media(max-width:1400px){#editorBar{left:16px;right:16px;top:52px;flex-wrap:wrap;justify-content:flex-start;white-space:normal}}
   #editorBar b{font-weight:600}
   #editorBar small{color:var(--muted)}
   #editorBar .tool[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -678,6 +678,28 @@ function initEditor(svg){
       svg.appendChild(c);hi++;
     }
   }
+  function placeBar(){
+    const brandEl=document.querySelector('.hud.top');
+    const navEl=document.querySelector('.hud.nav');
+    const br=brandEl?brandEl.getBoundingClientRect():null;
+    const nr=navEl?navEl.getBoundingClientRect():null;
+    const minLeft=(br?br.right:64)+12;
+    const navLeft=nr?nr.left:innerWidth-64;
+    bar.style.right='auto';
+    bar.style.left=minLeft+'px';
+    const content=bar.scrollWidth;
+    const avail=navLeft-12-minLeft;
+    if(content<=avail){
+      const left=Math.max(minLeft, Math.min(300, navLeft-12-content-8));
+      bar.style.left=left+'px';bar.style.right='auto';
+    }else{
+      // not enough room: stay in the band and scroll inside instead of dropping
+      bar.style.left=minLeft+'px';
+      bar.style.right=(innerWidth-navLeft+12)+'px';
+    }
+    bar.style.top='10px';
+  }
+  placeBar();addEventListener('resize',placeBar);
   document.getElementById('edExport').onclick=()=>{
     const data={
       river:{d:buildD()},

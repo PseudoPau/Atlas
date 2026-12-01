@@ -25,13 +25,15 @@ const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:4173/';
     const site=document.getElementById('site');
     const sb=site.getBBox(), siteBox=toRoot(site,sb);
     const scenes=[];
+    const loose=[...svg.querySelectorAll('text')].filter(t=>!t.closest('.scene')&&t.textContent.trim()&&!/^\d+$/.test(t.textContent.trim()))
+      .map(t=>({t:t.textContent.trim(),box:toRoot(t,t.getBBox())}));
     for(const el of document.querySelectorAll('#map .scene')){
       const bb=el.getBBox();
       const box=toRoot(el,bb);
       const texts=[...el.querySelectorAll('text')].map(t=>({t:t.textContent.trim(),box:toRoot(t,t.getBBox())}));
       scenes.push({id:el.id,name:el.dataset.name||el.id,role:el.dataset.role||'',box,texts});
     }
-    return {site:siteBox,scenes};
+    return {site:siteBox,scenes,loose};
   });
 
   const R={
@@ -72,6 +74,19 @@ const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:4173/';
     if(o.id===s.id)continue;
     if(overlaps(t.box,o.box))issues.push(`${s.name} 标题「${t.t}」压到 ${o.name}`);
   }
+  // loose titles (text outside any scene) must not touch scenes and must stay inside the sheet
+  for(const t of data.loose){
+    const tm=Math.min(t.box.x1-S.x1,S.x2-t.box.x2,t.box.y1-S.y1,S.y2-t.box.y2);
+    if(tm<R.sheetTitleGap)issues.push(`游离标题「${t.t}」距白场边 ${Math.round(tm)} < ${R.sheetTitleGap}`);
+    for(const s of data.scenes){
+      if(overlaps(t.box,s.box)){issues.push(`游离标题「${t.t}」压到 ${s.name}`);break;}
+    }
+    const near=Math.min(...data.scenes.map(s=>{
+      const g=gap(t.box,s.box);return Math.hypot(Math.max(0,g.dx),Math.max(0,g.dy));
+    }));
+    if(near>60)issues.push(`游离标题「${t.t}」离最近的物件 ${Math.round(near)} > 60（可能没跟上对象）`);
+  }
+  if(data.loose.length)console.log('游离标题:',data.loose.map(t=>t.t).join(' / '));
   const fmt=(a)=>`[${a.map(n=>String(n).padStart(4)).join(',')}]`;
   console.log('白场:',fmt([S.x1,S.y1,S.x2,S.y2].map(Math.round)));
   for(const r of rows)console.log(r.id.padEnd(9),String(r.name).padEnd(16),String(r.role||'-').padEnd(8),fmt(r.box),r.titles.length?('标题: '+r.titles.join(' / ')):'');

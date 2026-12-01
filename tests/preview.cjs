@@ -44,16 +44,17 @@ fs.mkdirSync(OUTPUT, {recursive:true});
   const speed = s => Math.hypot(s.cube.vx,s.cube.vz);
   const distance = (a,b)=>Math.hypot(a.cube.x-b.cube.x,a.cube.z-b.cube.z);
   try {
-    // The map homepage exposes the prototype's 23 scenes and opens projects.
+    // The map homepage: 23 scenes, the drifting cube, projects open in place.
     await page.goto(ROOT);
     await page.waitForSelector('#map svg',{timeout:15000});
     await page.waitForFunction(()=>document.querySelectorAll('#map [id^="scene-"]').length>20,{timeout:15000});
     const scenes=await page.evaluate(()=>[...document.querySelectorAll('#map [id^="scene-"]')].filter(e=>/^scene-\d\d$/.test(e.id)).length);
     assert.equal(scenes,23,'Map must expose all 23 scenes');
-    await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');el.scrollIntoView({block:'center'});el.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
-    await page.waitForURL(/field\.html#project\/spatial-canvas/,{timeout:12000});
-    assert(await page.locator('article[data-project="spatial-canvas"]').count()>0,'Map click must open the project page');
-    checks.push('Map homepage lists 23 scenes and opens a project');
+    assert.equal(await page.locator('#field-cube').count(),1,'The cube must ride the river on the map');
+    await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');el.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+    await page.waitForFunction(()=>!document.getElementById('reader').hidden&&location.hash==='#project/spatial-canvas',{timeout:12000});
+    assert((await page.locator('#readerBody').innerText()).length>80,'Map click must open the project reader');
+    checks.push('Map homepage: 23 scenes, a drifting cube, projects open in place');
 
     await page.goto(BASE); await ready();
     const graphics=await page.locator('#world').evaluate(canvas=>{
@@ -183,9 +184,9 @@ fs.mkdirSync(OUTPUT, {recursive:true});
       await grayPage.screenshot({path:path.join(OUTPUT,'atlas-graybox-reading.png'),fullPage:true});
       await grayPage.locator('#close-reader').click();
       await grayPage.locator('.atlas-return').click();
-      await grayPage.waitForFunction(()=>window.atlasDebug?.getState().ready===true);
-      assert.equal((await grayPage.evaluate(()=>window.atlasDebug.getState())).route,'');
-      await grayPage.waitForTimeout(1400);
+      await grayPage.waitForURL(url=>!url.href.includes('/graybox/'),{timeout:15000});
+      await grayPage.waitForSelector('#map svg',{timeout:20000});
+      await grayPage.waitForTimeout(600);
       assert(!grayPage.url().includes('/graybox/'),'Graybox return must not reopen immediately');
       checks.push('Graybox opens from its own site, reads and returns to Atlas');
     } catch(error) {

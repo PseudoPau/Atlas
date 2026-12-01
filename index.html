@@ -121,7 +121,7 @@ function initWater(svg){
   const pt0=route.getPointAtLength(0);
   let pos={x:pt0.x,y:pt0.y},vel={x:0,y:0},jump=0,jumpV=0,roll=0;
   const keys=new Set();
-  const SPEED=80, WALK_ACC=6, GRAVITY=900, JUMP_V=160;
+  const SPEED=46, WALK_ACC=4.5, GRAVITY=900, JUMP_V=150;
   function routeNear(x,y){
     let best=null,bd=1e9;
     for(let i=0;i<=360;i++){const t=i/360,q=route.getPointAtLength(len*t);const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;best=t;}}
@@ -178,7 +178,7 @@ function initWater(svg){
       const q=route.getPointAtLength(len*Math.min(.999,near.t+.004));
       const pn=route.getPointAtLength(len*near.t);
       const dx=q.x-pn.x,dy=q.y-pn.y,dl=Math.hypot(dx,dy)||1;
-      vel.x+=dx/dl*26;vel.y+=dy/dl*26;
+      vel.x+=dx/dl*11;vel.y+=dy/dl*11;
     }
     pos.x=Math.min(1488,Math.max(12,pos.x+vel.x*dt));
     pos.y=Math.min(1108,Math.max(12,pos.y+vel.y*dt));

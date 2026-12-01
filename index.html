@@ -246,7 +246,7 @@ function playScene(el){
   }
 }
 
-const STATIONS=['Station A','Station B','Station C'];
+const STATIONS=['Station A','Station C'];
 function stationLength(el){
   const c=sceneCenter(el);
   let best=0,bd=1e9;
@@ -254,39 +254,42 @@ function stationLength(el){
     const d=(p.x-c.x)**2+(p.y-c.y)**2;if(d<bd){bd=d;best=route.getTotalLength()*i/400;}}
   return best;
 }
+function stationRoster(svg){
+  return [...svg.querySelectorAll('#map .scene')]
+    .filter(e=>e.dataset.role==='transit')
+    .map(e=>({el:e,name:e.dataset.name,len:stationLength(e)}))
+    .sort((a,b)=>a.len-b.len);
+}
 function dispatchTrain(el){
   if(!route)return;
   const svg=el.ownerSVGElement;
-  const start=stationLength(el);
-  const len=route.getTotalLength();
-  // next station along the line, or a full lap
-  let next=len;
-  for(const n of STATIONS){
-    const other=[...svg.querySelectorAll('[id^="scene-"]')].find(s=>s.dataset.name===n);
-    if(!other||other===el)continue;
-    const l=stationLength(other);
-    if(l>start+40&&l<next)next=l;
-  }
-  if(next>=len)next=Math.min(len,start+420);
+  const roster=stationRoster(svg);
+  if(!roster.length)return;
+  const idx=Math.max(0,roster.findIndex(s=>s.el===el));
+  const start=roster[idx].len;
+  const next=roster[(idx+1)%roster.length];
+  const total=route.getTotalLength();
+  const end=(idx===roster.length-1)?next.len+total:next.len;
   const train=document.createElementNS(NS,'g');
+  train.setAttribute('pointer-events','none');
   train.innerHTML=`
     <rect x="-16" y="-7" width="32" height="11" rx="2.5" fill="#fdfaf2" stroke="#353b3b" stroke-width="1"/>
     <rect x="-11" y="-4.4" width="7" height="5" fill="#c9d3cc" stroke="#353b3b" stroke-width=".6"/>
     <rect x="-1" y="-4.4" width="7" height="5" fill="#c9d3cc" stroke="#353b3b" stroke-width=".6"/>
     <circle cx="-9" cy="4.6" r="2.1" fill="#353b3b"/><circle cx="9" cy="4.6" r="2.1" fill="#353b3b"/>`;
-  train.setAttribute('pointer-events','none');svg.appendChild(train);
-  const t0=performance.now(),dur=2600,d=next-start;
+  svg.appendChild(train);
+  const t0=performance.now(),dur=3600,dist=end-start;
   const step=t=>{
     const k=Math.min(1,(t-t0)/dur);
     const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-    const at=start+d*e;
-    const p=route.getPointAtLength(at),q=route.getPointAtLength(Math.min(len,at+5));
+    const at=(start+dist*e)%total;
+    const p=route.getPointAtLength(at),q=route.getPointAtLength((at+5)%total);
     const ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
     train.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${ang*0.4})`);
     if(k<1)requestAnimationFrame(step);else train.remove();
   };
   requestAnimationFrame(step);
-  toast('发车 · '+el.dataset.name+' → 下一站');
+  toast('发车 · '+roster[idx].name+' → '+next.name);
 }
 
 function wire(svg){

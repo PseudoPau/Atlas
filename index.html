@@ -53,7 +53,8 @@
 <div id="toast" role="status"></div>
 <script>
 // A return from the Graybox site lands on the field page, which knows how to restore.
-if(location.hash==='#return-graybox')location.replace('./field.html#return-graybox');
+const returningFromGraybox=location.hash==='#return-graybox';
+if(returningFromGraybox)location.replace('./field.html#return-graybox');
 const PROJECTS={'Sitescout':'sitescout','Create Junior':'createjunior','Spatial Canvas':'spatial-canvas','AICAD':'aicad','Graybox':'graybox'};
 const INFO={CV:'#cv',Spark:'#spark',About:'#about'};
 const EXTRA={'GitHub':'https://github.com/PseudoPau'};
@@ -99,7 +100,7 @@ function wire(svg){
   }
 }
 
-fetch('./assets/atlas-scene.svg').then(r=>{if(!r.ok)throw Error('map');return r.text()}).then(text=>{
+if(!returningFromGraybox)fetch('./assets/atlas-scene.svg').then(r=>{if(!r.ok)throw Error('map');return r.text()}).then(text=>{
   map.innerHTML=text;
   const svg=map.querySelector('svg');
   svg.setAttribute('width','100%');svg.removeAttribute('height');

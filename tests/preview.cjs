@@ -46,6 +46,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
   try {
     // The map homepage exposes the prototype's 23 scenes and opens projects.
     await page.goto(ROOT);
+    await page.waitForSelector('#map svg',{timeout:15000});
     await page.waitForFunction(()=>document.querySelectorAll('#map [id^="scene-"]').length>20,{timeout:15000});
     const scenes=await page.evaluate(()=>[...document.querySelectorAll('#map [id^="scene-"]')].filter(e=>/^scene-\d\d$/.test(e.id)).length);
     assert.equal(scenes,23,'Map must expose all 23 scenes');

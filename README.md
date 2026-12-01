@@ -70,3 +70,19 @@ cd ../graybox/graybox-mvp/public/exhibition && python3 -m http.server 4320 --bin
 - `project-view.js`：项目正文与展示交互。
 - `assets/`：项目截图；`vendor/`：本地 Three.js。Graybox 不在这个仓库里，它自己部署、自己维护。
 - `tests/visual-layout.cjs`：验证 1440、1280、1024 和 661 像素宽度下的物件尺度、间距与标签，以及桥面通行、缩放上下限和四个项目的进入／返回。通过 `PLAYWRIGHT_MODULE` 和 `BROWSER_EXECUTABLE` 指定本机测试环境。
+
+## SVG 首页的性能回归
+
+当前 `index.html` 的河道查询由 `path-cache.js` 缓存浏览器原生计算的精确坐标和长度。方块自动漂流按当前河道的弧长推进，编辑河道后会同步更新长度、漂流位置和回环起点。火车与方块连续运动的位置不放入缓存，避免缓存随动画帧无限增长。方块、轨迹和镜头的 SVG 属性只在值变化时写入。
+
+先运行 `python3 serve.py`，再执行：
+
+```bash
+node tests/performance.cjs
+```
+
+测试环境需能解析 `playwright` 和 `pngjs`。可用 `PLAYWRIGHT_MODULE`、`PNGJS_MODULE`、`BROWSER_EXECUTABLE` 指定本机安装，用 `ATLAS_URL` 指定预览地址。默认以当前代码关闭几何缓存作为对照，保证正确性修复同时应用于两组；也可用 `ATLAS_BASELINE_REF` 或 `ATLAS_BASELINE_FILE` 显式指定行为兼容的对照首页。
+
+该检查先独立测量首页和阅读态的帧率、脚本耗时，再固定时间戳和随机种子，逐项对比移动、漂流、跟随镜头、跳跃、翻滚、项目进入／返回、种花、火车、河道编辑、物件拖动、填色、涂鸦与导出，并覆盖 1440、1280、1024、661、390 像素宽度。SVG、状态和导出内容要求完全一致；截图仅容许极少量像素出现 1 个色阶的浏览器取整差异。结果和前后截图在 `test-output/performance/`。
+
+另运行 `node tests/river-motion.cjs`，可在独立 SVG 测试环境中验证 30／60／120 Hz 下完整河道的贴合、回环、编辑后的轨迹同步，以及键盘自由行走和重新入河。该检查不依赖旧版本轨迹作为正确性标准，也不需要启动预览服务。

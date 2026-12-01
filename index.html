@@ -93,6 +93,7 @@
 </div>
 <script type="module">
 import {renderProject, renderInfo, bindProjectView} from './project-view.js';
+import {createPathCache} from './path-cache.js';
 
 const PROJECTS={'Sitescout':'sitescout','Create Junior':'createjunior','Spatial Canvas':'spatial-canvas','AICAD':'aicad','Graybox':'graybox'};
 const INFO={CV:'cv',Spark:'spark',About:'about'};
@@ -155,6 +156,7 @@ function go(el){
 // --- the water route, the cube and the flowers --------------------------------
 const NS='http://www.w3.org/2000/svg';
 let route=null,cube=null,lastT=0,plants=0;
+let routeGeometry=null;
 let cubeApi=null;
 let walkSpeed=64;
 function bindSettings(){
@@ -181,6 +183,10 @@ bindSettings();
 function initWater(svg){
   route=svg.querySelector('#river-route path');
   if(!route)return;
+  routeGeometry=createPathCache(route);
+  function write(el,name,value){
+    if(el.getAttribute(name)!==value)el.setAttribute(name,value);
+  }
   cube=document.createElementNS(NS,'g');
   cube.setAttribute('id','field-cube');cube.setAttribute('pointer-events','none');
   cube.innerHTML=`
@@ -210,21 +216,26 @@ function initWater(svg){
     if(pts.length>1){
       let d='M'+pts[0].x.toFixed(1)+' '+pts[0].y.toFixed(1);
       for(let i=1;i<pts.length;i++)d+=' L'+pts[i].x.toFixed(1)+' '+pts[i].y.toFixed(1);
-      trailPath.setAttribute('d',d);
-      trailPath.setAttribute('opacity',String(Math.min(.4,pts.length/14).toFixed(2)));
-    }else trailPath.setAttribute('d','');
+      write(trailPath,'d',d);
+      write(trailPath,'opacity',String(Math.min(.4,pts.length/14).toFixed(2)));
+    }else write(trailPath,'d','');
   }
-  const len=route.getTotalLength();
   const body=cube.querySelector('#cubeBody'),shadow=cube.querySelector('#cubeShadow');
-  const pt0=route.getPointAtLength(0);
+  const pt0=routeGeometry.pointAt(0);
   let pos={x:pt0.x,y:pt0.y},vel={x:0,y:0},jump=0,jumpV=0,roll=0;
   const keys=new Set();
   const WALK_ACC=5.5, GRAVITY=900, JUMP_V=155;
+  let lastNear=null,drift=null;
   function routeNear(x,y){
+    const shape=route.getAttribute('d');
+    if(lastNear&&lastNear.x===x&&lastNear.y===y&&lastNear.shape===shape)return lastNear.result;
+    const len=routeGeometry.length;
     let best=null,bd=1e9;
-    for(let i=0;i<=360;i++){const t=i/360,q=route.getPointAtLength(len*t);const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;best=t;}}
-    const p=route.getPointAtLength(len*best);
-    return {d:Math.sqrt(bd),p,t:best};
+    for(let i=0;i<=360;i++){const t=i/360,q=routeGeometry.pointAt(len*t);const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;best=t;}}
+    const p=routeGeometry.pointAt(len*best);
+    const result={d:Math.sqrt(bd),p,t:best};
+    lastNear={x,y,shape,result};
+    return result;
   }
   addEventListener('keydown',e=>{
     const k=e.key.toLowerCase();
@@ -243,7 +254,6 @@ function initWater(svg){
     if(['arrowright','d'].includes(k))keys.delete('right');
   });
   let walk=null,wrapCool=0;
-  const startPt=route.getPointAtLength(0);
   const ghEl=[...svg.querySelectorAll('#map .scene')].find(e=>e.dataset.name==='GitHub');
   let planePt=null;
   if(ghEl){
@@ -254,10 +264,12 @@ function initWater(svg){
     }catch{}
   }
   function wrapToStart(){
+    const startPt=routeGeometry.pointAt(0);
+    drift=null;
     pos={x:startPt.x,y:startPt.y};vel={x:0,y:0};jump=0;jumpV=140;wrapCool=1.6;trail.length=0;
     toast('飞到左上，开始新一圈');
   }
-  window.__atlasCube={get:()=>({...pos}),set:(x,y)=>{pos.x=x;pos.y=y;}};
+  window.__atlasCube={get:()=>({...pos}),set:(x,y)=>{pos.x=x;pos.y=y;drift=null;}};
   const FULL={x:0,y:0,w:1500,h:1120};
   let view={...FULL},follow=false;
   const followBtn=document.getElementById('followToggle');
@@ -271,11 +283,12 @@ function initWater(svg){
     view.y+=((follow?ty:0)-view.y)*k;
     view.w+=(w-view.w)*k;
     view.h+=(h-view.h)*k;
-    svg.setAttribute('viewBox',`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`);
+    write(svg,'viewBox',`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`);
   }
   const ease=t=>t*t*(3-2*t);
   cubeApi={
     walkTo(target,onDone){
+      drift=null;
       walk={from:{x:pos.x,y:pos.y},to:target,t:0,dur:Math.max(.7,Math.min(1.5,Math.hypot(target.x-pos.x,target.y-pos.y)/520)),hops:Math.max(2,Math.round(Math.hypot(target.x-pos.x,target.y-pos.y)/70)),onDone};
     },
     show(v){cube.style.opacity=v?'1':'0';}
@@ -290,8 +303,8 @@ function initWater(svg){
       pos.x=walk.from.x+(walk.to.x-walk.from.x)*e;
       pos.y=walk.from.y+(walk.to.y-walk.from.y)*e;
       const lift=Math.abs(Math.sin(k*Math.PI*walk.hops))*(14*(1-k*.35));
-      body.setAttribute('transform',`translate(0 ${(-lift).toFixed(1)}) scale(1 ${(1-Math.sin(k*Math.PI*walk.hops)*.12).toFixed(2)})`);
-      cube.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${(k*12).toFixed(1)})`);
+      write(body,'transform',`translate(0 ${(-lift).toFixed(1)}) scale(1 ${(1-Math.sin(k*Math.PI*walk.hops)*.12).toFixed(2)})`);
+      write(cube,'transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${(k*12).toFixed(1)})`);
       if(k>=1){const done=walk.onDone;walk=null;vel={x:0,y:0};if(done)done();}
       updateTrail(Math.hypot(pos.x-prevX,pos.y-prevY)/Math.max(dt,.001));
       updateView(dt);
@@ -303,16 +316,30 @@ function initWater(svg){
     const l=Math.hypot(ax,ay)||1;ax/=l;ay/=l;
     vel.x+=((ax*walkSpeed)-vel.x)*Math.min(1,dt*WALK_ACC);
     vel.y+=((ay*walkSpeed)-vel.y)*Math.min(1,dt*WALK_ACC);
-    // the river still carries the cube while it rides the water
+    // Follow the live curve by arc length; integrating its tangent cuts corners.
+    const len=routeGeometry.length,shape=route.getAttribute('d');
+    if(drift&&drift.shape!==shape){
+      drift={at:drift.length?drift.at/drift.length*len:0,length:len,shape};
+      const p=route.getPointAtLength(drift.at);
+      pos={x:p.x,y:p.y};
+    }
     const near=routeNear(pos.x,pos.y);
     if(near.d<24&&!ax&&!ay){
-      const q=route.getPointAtLength(len*Math.min(.999,near.t+.004));
-      const pn=route.getPointAtLength(len*near.t);
+      if(!drift)drift={at:near.t*len,length:len,shape};
+      const q=routeGeometry.pointAt(len*Math.min(.999,near.t+.004));
+      const pn=routeGeometry.pointAt(len*near.t);
       const dx=q.x-pn.x,dy=q.y-pn.y,dl=Math.hypot(dx,dy)||1;
-      vel.x+=dx/dl*(walkSpeed*.25);vel.y+=dy/dl*(walkSpeed*.25);
+      const speed=(vel.x*dx+vel.y*dy)/dl+walkSpeed*.25;
+      vel={x:dx/dl*speed,y:dy/dl*speed};
+      drift.at=Math.min(len,Math.max(0,drift.at+speed*dt));
+      // Continuous positions stay native rather than accumulating cache entries.
+      const p=route.getPointAtLength(drift.at);
+      pos={x:p.x,y:p.y};
+    }else{
+      drift=null;
+      pos.x=Math.min(1488,Math.max(12,pos.x+vel.x*dt));
+      pos.y=Math.min(1108,Math.max(12,pos.y+vel.y*dt));
     }
-    pos.x=Math.min(1488,Math.max(12,pos.x+vel.x*dt));
-    pos.y=Math.min(1108,Math.max(12,pos.y+vel.y*dt));
     wrapCool=Math.max(0,wrapCool-dt);
     if(wrapCool===0){
       const nr=routeNear(pos.x,pos.y);
@@ -324,11 +351,11 @@ function initWater(svg){
     if(roll>0){roll+=dt/0.5;if(roll>=1)roll=0;}
     const tilt=Math.max(-14,Math.min(14,vel.x*.05));
     const spin=roll>0?roll*360:0;
-    cube.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${(tilt+spin*0).toFixed(1)})`);
-    body.setAttribute('transform',`translate(0 ${(-jump).toFixed(1)}) rotate(${spin.toFixed(1)} 0 0)`);
+    write(cube,'transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${(tilt+spin*0).toFixed(1)})`);
+    write(body,'transform',`translate(0 ${(-jump).toFixed(1)}) rotate(${spin.toFixed(1)} 0 0)`);
     const k2=Math.max(.35,1-jump/26);
-    shadow.setAttribute('rx',(11*k2).toFixed(1));shadow.setAttribute('ry',(4*k2).toFixed(1));
-    shadow.setAttribute('opacity',(0.12*k2+0.02).toFixed(2));
+    write(shadow,'rx',(11*k2).toFixed(1));write(shadow,'ry',(4*k2).toFixed(1));
+    write(shadow,'opacity',(0.12*k2+0.02).toFixed(2));
     updateTrail(Math.hypot(pos.x-prevX,pos.y-prevY)/Math.max(dt,.001));
     updateView(dt);
     requestAnimationFrame(step);
@@ -392,9 +419,10 @@ function playScene(el){
 const STATIONS=['Station A','Station C'];
 function stationLength(el){
   const c=sceneCenter(el);
+  const total=routeGeometry.length;
   let best=0,bd=1e9;
-  for(let i=0;i<=400;i++){const p=route.getPointAtLength(route.getTotalLength()*i/400);
-    const d=(p.x-c.x)**2+(p.y-c.y)**2;if(d<bd){bd=d;best=route.getTotalLength()*i/400;}}
+  for(let i=0;i<=400;i++){const p=routeGeometry.pointAt(total*i/400);
+    const d=(p.x-c.x)**2+(p.y-c.y)**2;if(d<bd){bd=d;best=total*i/400;}}
   return best;
 }
 function stationRoster(svg){
@@ -409,7 +437,7 @@ function dispatchTrain(el){
   const roster=stationRoster(svg);
   if(!roster.length)return;
   const idx=Math.max(0,roster.findIndex(s=>s.el===el));
-  const total=route.getTotalLength();
+  const total=routeGeometry.length;
   const start=roster[idx].len;
   const wrap=idx===roster.length-1;
   const dest=wrap?roster[0]:roster[(idx+1)%roster.length];

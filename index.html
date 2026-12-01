@@ -119,8 +119,8 @@ function initWater(svg){
     </g>`;
   const trailPath=document.createElementNS(NS,'path');
   trailPath.setAttribute('id','cubeTrail');
-  trailPath.setAttribute('fill','none');trailPath.setAttribute('stroke','#c2bcaa');
-  trailPath.setAttribute('stroke-width','3');trailPath.setAttribute('stroke-linecap','round');
+  trailPath.setAttribute('fill','none');trailPath.setAttribute('stroke','#c6bfab');
+  trailPath.setAttribute('stroke-width','11');trailPath.setAttribute('stroke-linecap','round');
   trailPath.setAttribute('stroke-linejoin','round');trailPath.setAttribute('pointer-events','none');
   svg.appendChild(trailPath);
   svg.appendChild(cube);
@@ -138,7 +138,7 @@ function initWater(svg){
       let d='M'+pts[0].x.toFixed(1)+' '+pts[0].y.toFixed(1);
       for(let i=1;i<pts.length;i++)d+=' L'+pts[i].x.toFixed(1)+' '+pts[i].y.toFixed(1);
       trailPath.setAttribute('d',d);
-      trailPath.setAttribute('opacity',String(Math.min(.5,pts.length/20).toFixed(2)));
+      trailPath.setAttribute('opacity',String(Math.min(.4,pts.length/14).toFixed(2)));
     }else trailPath.setAttribute('d','');
   }
   const len=route.getTotalLength();

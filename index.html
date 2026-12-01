@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="./styles.css">
 <style>
   :root{--ink:#353b3b;--muted:#7c8176;--accent:#a96944;--line:#d9dbd2}
-  html,body{overflow:hidden;height:100%;background:#fff}
+  html,body{overflow:hidden;height:100%;background:#e6efe0}
+  body{background-image:linear-gradient(#c9d9bd 1px,transparent 1px),linear-gradient(90deg,#c9d9bd 1px,transparent 1px);background-repeat:repeat}
   body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-size:13px;color:var(--ink)}
   #map{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden}
   #map svg{display:block;height:100%;width:auto;max-width:100%}
@@ -497,6 +498,14 @@ fetch('./assets/atlas-scene.svg').then(r=>{if(!r.ok)throw Error('map');return r.
   map.innerHTML=text;
   const svg=map.querySelector('svg');
   svg.removeAttribute('width');svg.removeAttribute('height');svg.style.height='100%';svg.style.width='auto';svg.style.maxWidth='100%';
+  function fitGrid(){
+    const r=svg.getBoundingClientRect();
+    const scale=(r.height||1120)/1120;
+    const cell=14*scale;
+    document.body.style.backgroundSize=cell+'px '+cell+'px';
+    document.body.style.backgroundPosition=r.left+'px '+r.top+'px';
+  }
+  fitGrid();addEventListener('resize',()=>setTimeout(fitGrid,60));
   wire(svg);
   routeNow();
 }).catch(()=>{

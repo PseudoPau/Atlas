@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1120" viewBox="0 0 1500 1120"><title>Atlas original layout study</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1120" viewBox="0 0 1500 1120" role="img" aria-label="Atlas 场地地图"><defs>
   <pattern id="grass" width="14" height="14" patternUnits="userSpaceOnUse">
     <rect width="14" height="14" fill="#e6efe0"/>
     <path d="M0 0H14M0 0V14" stroke="#c9d9bd" stroke-width="1"/>

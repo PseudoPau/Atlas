@@ -123,7 +123,7 @@ function initWater(svg){
   const pt0=route.getPointAtLength(0);
   let pos={x:pt0.x,y:pt0.y},vel={x:0,y:0},jump=0,jumpV=0,roll=0;
   const keys=new Set();
-  const SPEED=46, WALK_ACC=4.5, GRAVITY=900, JUMP_V=150;
+  const SPEED=64, WALK_ACC=5.5, GRAVITY=900, JUMP_V=155;
   function routeNear(x,y){
     let best=null,bd=1e9;
     for(let i=0;i<=360;i++){const t=i/360,q=route.getPointAtLength(len*t);const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;best=t;}}
@@ -211,7 +211,7 @@ function initWater(svg){
       const q=route.getPointAtLength(len*Math.min(.999,near.t+.004));
       const pn=route.getPointAtLength(len*near.t);
       const dx=q.x-pn.x,dy=q.y-pn.y,dl=Math.hypot(dx,dy)||1;
-      vel.x+=dx/dl*11;vel.y+=dy/dl*11;
+      vel.x+=dx/dl*16;vel.y+=dy/dl*16;
     }
     pos.x=Math.min(1488,Math.max(12,pos.x+vel.x*dt));
     pos.y=Math.min(1108,Math.max(12,pos.y+vel.y*dt));
@@ -307,30 +307,47 @@ function dispatchTrain(el){
   const roster=stationRoster(svg);
   if(!roster.length)return;
   const idx=Math.max(0,roster.findIndex(s=>s.el===el));
-  const start=roster[idx].len;
-  const next=roster[(idx+1)%roster.length];
   const total=route.getTotalLength();
-  const end=(idx===roster.length-1)?next.len+total:next.len;
+  const start=roster[idx].len;
+  const wrap=idx===roster.length-1;
+  const dest=wrap?roster[0]:roster[(idx+1)%roster.length];
   const train=document.createElementNS(NS,'g');
-  train.setAttribute('pointer-events','none');
+  train.setAttribute('pointer-events','none');train.setAttribute('data-train','1');
   train.innerHTML=`
     <rect x="-16" y="-7" width="32" height="11" rx="2.5" fill="#fdfaf2" stroke="#353b3b" stroke-width="1"/>
     <rect x="-11" y="-4.4" width="7" height="5" fill="#c9d3cc" stroke="#353b3b" stroke-width=".6"/>
     <rect x="-1" y="-4.4" width="7" height="5" fill="#c9d3cc" stroke="#353b3b" stroke-width=".6"/>
     <circle cx="-9" cy="4.6" r="2.1" fill="#353b3b"/><circle cx="9" cy="4.6" r="2.1" fill="#353b3b"/>`;
   svg.appendChild(train);
-  const t0=performance.now(),dur=3600,dist=end-start;
-  const step=t=>{
-    const k=Math.min(1,(t-t0)/dur);
-    const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-    const at=(start+dist*e)%total;
+  const place=at=>{
     const p=route.getPointAtLength(at),q=route.getPointAtLength((at+5)%total);
     const ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
     train.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${ang*0.4})`);
-    if(k<1)requestAnimationFrame(step);else train.remove();
   };
-  requestAnimationFrame(step);
-  toast('发车 · '+roster[idx].name+' → '+next.name);
+  function run(from,to,done){
+    const t0=performance.now(),dur=Math.max(800,Math.abs(to-from)/0.9);
+    const step=t=>{
+      const k=Math.min(1,(t-t0)/dur);
+      const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      place(from+(to-from)*e);
+      if(k<1)requestAnimationFrame(step);else done&&done();
+    };
+    requestAnimationFrame(step);
+  }
+  if(!wrap){
+    run(start,dest.len,()=>train.remove());
+    toast('发车 · '+roster[idx].name+' → '+dest.name);
+  }else{
+    toast('发车 · '+roster[idx].name+' → 路尽头 → 左上 → '+dest.name);
+    run(start,total,()=>{
+      train.style.opacity='0';
+      setTimeout(()=>{
+        train.style.opacity='1';
+        place(0);
+        run(0,dest.len,()=>train.remove());
+      },520);
+    });
+  }
 }
 
 function wire(svg){

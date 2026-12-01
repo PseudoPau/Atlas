@@ -38,6 +38,18 @@
     padding:9px 12px;box-shadow:0 8px 26px rgba(40,45,38,.10);font-size:11px;line-height:1.65}
   #tip b{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;margin-bottom:3px}
   #tip span{color:var(--muted);letter-spacing:.02em}
+  #editorBar{position:fixed;left:20px;bottom:18px;z-index:60;display:flex;align-items:center;gap:10px;
+    background:#fffffff2;border:1px solid var(--line);padding:8px 12px;font-size:11px;letter-spacing:.05em;box-shadow:0 8px 26px rgba(40,45,38,.1)}
+  #editorBar b{font-weight:600}
+  #editorBar small{color:var(--muted)}
+  #editorBar button{font-size:11px;border:1px solid var(--line);padding:4px 10px;background:#fff}
+  #editorBar button:hover{border-color:var(--accent);color:var(--accent)}
+  #edOut{position:fixed;left:20px;bottom:64px;z-index:60;width:540px;height:240px;font:11px/1.5 ui-monospace,monospace;
+    border:1px solid var(--line);padding:8px;background:#fffffff7}
+  #edReadout{position:fixed;z-index:61;pointer-events:none;background:#353b3bee;color:#fff;font-size:10px;
+    padding:4px 8px;letter-spacing:.04em;display:none}
+  .ed-handle{fill:#fff;stroke:#a96944;stroke-width:1.4;cursor:grab;pointer-events:all}
+  .ed-handle.anchor{fill:#a96944}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:#353b3bef;color:#fff;
     padding:9px 16px;font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none}
   #toast.on{opacity:1}
@@ -421,6 +433,7 @@ function dispatchTrain(el){
 function wire(svg){
   initWater(svg);
   svg.addEventListener('click',e=>{
+    if(window.__editingDrag)return;
     let scene=null,node=e.target;
     while(node&&node!==svg){if(node.classList&&node.classList.contains('scene')){scene=node;break;}node=node.parentElement;}
     if(scene){
@@ -490,6 +503,115 @@ document.getElementById('readerBack').onclick=()=>{history.replaceState(null,'',
 addEventListener('popstate',routeNow);
 addEventListener('hashchange',routeNow);
 
+function initEditor(svg){
+  if(!new URLSearchParams(location.search).has('edit'))return;
+  const riverPaths=[...svg.querySelectorAll('#river-route path')];
+  if(!riverPaths.length)return;
+  const baseD=riverPaths[0].getAttribute('d');
+  const bar=document.createElement('div');bar.id='editorBar';
+  bar.innerHTML='<b>编辑模式</b><small>拖物件 · 拖河流控制点</small><button id="edExport">导出改动</button><button id="edReset">复位</button>';
+  document.body.appendChild(bar);
+  const out=document.createElement('textarea');out.id='edOut';out.hidden=true;document.body.appendChild(out);
+  const readout=document.createElement('div');readout.id='edReadout';document.body.appendChild(readout);
+  const changes=new Map();
+  const inv=()=>svg.getScreenCTM().inverse();
+  const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(inv());};
+  const boxOf=el=>{const m=svg.getScreenCTM().inverse().multiply(el.getScreenCTM());const b=el.getBBox();
+    const p=svg.createSVGPoint();p.x=b.x;p.y=b.y;const a=p.matrixTransform(m);
+    p.x=b.x+b.width;p.y=b.y+b.height;const c=p.matrixTransform(m);
+    return {x1:Math.min(a.x,c.x),y1:Math.min(a.y,c.y),x2:Math.max(a.x,c.x),y2:Math.max(a.y,c.y)};};
+  const site=document.getElementById('site');
+  const scenes=[...svg.querySelectorAll('#map .scene')];
+  let dragging=null;
+  function nearest(x1,y1,x2,y2,skip){
+    let best=1e9,who='';
+    for(const o of scenes){
+      if(o===skip)continue;
+      const b=boxOf(o);
+      const dx=Math.max(b.x1-x2,x1-b.x2,0),dy=Math.max(b.y1-y2,y1-b.y2,0);
+      const d=Math.hypot(dx,dy);
+      if(d<best){best=d;who=o.dataset.name||o.id;}
+    }
+    return {d:Math.round(best),who};
+  }
+  function margins(b){
+    const s=boxOf(site);
+    return Math.round(Math.min(b.x1-s.x1,s.x2-b.x2,b.y1-s.y1,s.y2-b.y2));
+  }
+  function startDrag(el,e){
+    e.preventDefault();e.stopPropagation();
+    const t=el.getAttribute('transform')||'';
+    const mt=t.match(/translate\(([-\d.]+)[ ,]([-\d.]+)\)/);
+    const scale=t.match(/scale\(([-\d.]+)\)/);
+    const start={px:e.clientX,py:e.clientY,x:mt?+mt[1]:0,y:mt?+mt[2]:0,scale:scale?+scale[1]:1,el,scaleStr:scale?`, scale(${scale[1]})`:''};
+    dragging={kind:'scene',...start};
+    changes.set(el.id,el);
+    el.setPointerCapture?.(e.pointerId);
+  }
+  svg.addEventListener('pointerdown',e=>{
+    if(dragging)return;
+    const scene=e.target.closest?.('.scene');
+    if(scene&&e.button===0){startDrag(scene,e);return;}
+    const handle=e.target.closest?.('.ed-handle');
+    if(handle){dragging={kind:'river',handle,start:toSvg(e)};e.preventDefault();e.stopPropagation();window.__editingDrag=true;return;}
+  },true);
+  addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    if(dragging.kind==='scene'){
+      const k=1/(svg.getScreenCTM().a||1);
+      const x=dragging.x+(e.clientX-dragging.px)*k;
+      const y=dragging.y+(e.clientY-dragging.py)*k;
+      dragging.el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})${dragging.scaleStr}`);
+      const b=boxOf(dragging.el),n=nearest(b.x1,b.y1,b.x2,b.y2,dragging.el);
+      readout.style.display='block';readout.style.left=(e.clientX+14)+'px';readout.style.top=(e.clientY+14)+'px';
+      readout.textContent=`与 ${n.who} 间距 ${n.d}（规则 ≥16）· 距白场边 ${margins(b)}（≥36）`;
+      readout.style.background=n.d<16||margins(b)<36?'#8f3f2fee':'#353b3bee';
+    }else{
+      const cur=toSvg(e),t=dragging.handle.__tok,idx=dragging.handle.__i;
+      t.nums[idx]=+(t.nums[idx]+(cur.x-dragging.start.x)).toFixed(1);
+      t.nums[idx+1]=+(t.nums[idx+1]+(cur.y-dragging.start.y)).toFixed(1);
+      dragging.start=cur;
+      applyRiver();
+      dragging.handle.setAttribute('cx',t.nums[idx]);dragging.handle.setAttribute('cy',t.nums[idx+1]);
+    }
+  });
+  addEventListener('pointerup',e=>{
+    if(!dragging)return;
+    if(dragging.kind==='scene'){
+      const t=dragging.el.getAttribute('transform');
+      const mt=t.match(/translate\(([-\d.]+)[ ,]([-\d.]+)\)/);
+      if(mt){const x=Math.round(+mt[1]/4)*4,y=Math.round(+mt[2]/4)*4;
+        dragging.el.setAttribute('transform',`translate(${x} ${y})${dragging.scaleStr}`);}
+      readout.style.display='none';
+    }
+    dragging=null;window.__editingDrag=true;setTimeout(()=>{window.__editingDrag=false;},60);
+  });
+  // river tokens
+  const tokens=(d=>{const out=[];const re=/([MLC])([^MLC]*)/g;let m;while((m=re.exec(d))){out.push({cmd:m[1],nums:(m[2].trim().match(/-?\d*\.?\d+/g)||[]).map(Number)});}return out;})(baseD);
+  function buildD(){return tokens.map(t=>t.cmd+t.nums.map(n=>+(+n).toFixed(1)).join(' ')).join(' ');}
+  function applyRiver(){const d=buildD();riverPaths.forEach(p=>p.setAttribute('d',d));changes.set('river',d);}
+  // handles: anchors (M/L endpoints and C endpoints) + control points
+  let hi=0;
+  for(const t of tokens){
+    const pts=t.cmd==='C'?[[0,1,'control'],[2,3,'control'],[4,5,'anchor']]:[[0,1,'anchor']];
+    for(const [i,iy,kind] of pts){
+      const c=document.createElementNS(NS,'circle');
+      c.setAttribute('cx',t.nums[i]);c.setAttribute('cy',t.nums[i+1]);
+      c.setAttribute('r',kind==='anchor'?4:3);
+      c.setAttribute('class','ed-handle'+(kind==='anchor'?' anchor':''));
+      c.__tok=t;c.__i=i;
+      svg.appendChild(c);hi++;
+    }
+  }
+  document.getElementById('edExport').onclick=()=>{
+    const data={river:{d:buildD()},scenes:[...changes.entries()].filter(([k])=>k!=='river').map(([id,el])=>({id,transform:el.getAttribute('transform')}))};
+    out.hidden=false;out.value=JSON.stringify(data,null,2);out.select();
+    navigator.clipboard?.writeText(out.value).then(()=>toast('已复制改动到剪贴板'),()=>toast('已生成改动，手动复制'));
+  };
+  document.getElementById('edReset').onclick=()=>location.reload();
+  toast('编辑模式：拖物件（吸附 4）· 拖河流控制点');
+}
+
 if(location.hash==='#return-graybox'){
   history.replaceState(null,'',location.pathname);
   toast('回到了地图');
@@ -507,6 +629,7 @@ fetch('./assets/atlas-scene.svg').then(r=>{if(!r.ok)throw Error('map');return r.
   }
   fitGrid();addEventListener('resize',()=>setTimeout(fitGrid,60));
   wire(svg);
+  initEditor(svg);
   routeNow();
 }).catch(()=>{
   map.innerHTML='<img src="./assets/atlas-scene.svg" alt="Atlas 场地地图" style="width:100%;height:auto">';

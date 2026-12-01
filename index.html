@@ -33,6 +33,10 @@
   #settingsPanel #followToggle{padding:3px 10px}
   .hud.nav a:hover{color:var(--accent);border-color:var(--accent)}
   .hud.bottom{left:26px;bottom:14px;font-size:10px;letter-spacing:.06em;color:var(--muted)}
+  #tip{position:fixed;z-index:45;pointer-events:none;max-width:300px;background:#fffffff2;border:1px solid var(--line);
+    padding:9px 12px;box-shadow:0 8px 26px rgba(40,45,38,.10);font-size:11px;line-height:1.65}
+  #tip b{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;margin-bottom:3px}
+  #tip span{color:var(--muted);letter-spacing:.02em}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:#353b3bef;color:#fff;
     padding:9px 16px;font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none}
   #toast.on{opacity:1}
@@ -58,6 +62,7 @@
   <a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a>
 </div>
 <div class="hud bottom">方向键/WASD 走动（河上会随水漂）· 空格跳 · F 翻滚 · 点作品方块会跳过去 · 点草地种花 · 点车站发车</div>
+<div id="tip" role="status" hidden></div>
 <div id="toast" role="status"></div>
 <div id="reader" hidden>
   <div class="project-bar"><button id="readerBack" type="button">← 回到地图</button><span class="brand">ATLAS</span></div>
@@ -68,7 +73,14 @@ import {renderProject, renderInfo, bindProjectView} from './project-view.js';
 
 const PROJECTS={'Sitescout':'sitescout','Create Junior':'createjunior','Spatial Canvas':'spatial-canvas','AICAD':'aicad','Graybox':'graybox'};
 const INFO={CV:'cv',Spark:'spark',About:'about'};
-const map=document.getElementById('map'),toastEl=document.getElementById('toast');
+const NOTES={
+  CV:'履历与联系方式，可直接阅读和下载。',
+  Spark:'独立短文与方法笔记。',
+  About:'我是谁、怎么工作、能联系谁。',
+  GitHub:'所有代码与仓库都在这里。',
+  Guestbook:'留言板：写下你的一句话。'
+};
+const map=document.getElementById('map'),toastEl=document.getElementById('toast'),tipEl=document.getElementById('tip');
 const reader=document.getElementById('reader'),readerBody=document.getElementById('readerBody');
 let projects=[],cleanup=null;
 let toastTimer=null;
@@ -437,6 +449,26 @@ function wire(svg){
     el.setAttribute('aria-label',(role==='project'?'作品：':role==='info'?'信息：':role==='transit'?'车站：':'场地：')+(el.dataset.name||''));
     el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();
       if(role==='transit')dispatchTrain(el);else go(el);}});
+    if(role==='project'||role==='info'){
+      const name=el.dataset.name||'';
+      const note=role==='project'?null:NOTES[name];
+      const show=e=>{
+        const p=role==='project'?projects.find(x=>x.id===PROJECTS[name]):null;
+        const summary=p?p.summary:(note||'');
+        if(!summary)return;
+        tipEl.innerHTML='<b>'+name+'</b><span>'+summary+'</span>';
+        tipEl.hidden=false;
+        const w=tipEl.offsetWidth,h=tipEl.offsetHeight;
+        let x=e.clientX+16,y=e.clientY+16;
+        if(x+w>innerWidth-12)x=e.clientX-w-16;
+        if(y+h>innerHeight-12)y=e.clientY-h-16;
+        tipEl.style.left=x+'px';tipEl.style.top=y+'px';
+      };
+      el.addEventListener('mouseenter',show);
+      el.addEventListener('mousemove',show);
+      el.addEventListener('mouseleave',()=>{tipEl.hidden=true;});
+      el.addEventListener('blur',()=>{tipEl.hidden=true;});
+    }
   }
 }
 

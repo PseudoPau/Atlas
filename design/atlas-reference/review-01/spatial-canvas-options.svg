@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="660" viewBox="0 0 1440 660"><rect width="1440" height="660" fill="#fff"/><text x="42" y="53" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="25" font-weight="400">Spatial Canvas · 两种「一个整体」的表达</text><text x="42" y="85" fill="#909a87" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="15" font-weight="400">两版都把页面与来路收在同一物件内。</text><text x="42" y="136" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="20" font-weight="400">路径场 · 推荐</text><svg xmlns="http://www.w3.org/2000/svg" width="650" height="310" viewBox="32 29 279 166" role="img" aria-labelledby="option0-asset-title" x="42" y="165"><title id="option0-asset-title">Spatial Canvas · 整体路径场</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#option0-crop-rows); }
+  .mesh { stroke:none; fill:url(#option0-field-grid); }
+</style>
+<pattern id="option0-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="option0-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="option0-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="option0-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="option0-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="option0-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="option0-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="option0-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="option0-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="option0-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="option0-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="option0-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="option0-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="option0-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="option0-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="option0-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="option0-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="option0-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="option0-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="option0-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="option0-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="option0-spatial-canvas-courtyard" transform="translate(171 113) rotate(16)" style="stroke:#757c70;stroke-width:.7;fill:none">
+<path d="M-119 0V9C-119 38-96 50-69 50H69C96 50 119 38 119 9V0" fill="#e9ece2" />
+<rect x="-119" y="-43" width="238" height="86" rx="43" fill="#fff" />
+<rect x="-113" y="-37" width="226" height="74" rx="37" fill="none" stroke="#bfc7b6" stroke-width=".5" />
+
+<path d="M-91 7H-55Q-49 7-49 1V-9Q-49-18-39-18H-1Q10-18 10-8V10Q10 17 20 17H82" class="proposal-line" stroke-width="1.2" />
+<path d="M-29-18V13Q-29 26-16 26H19Q29 26 29 13V-16Q29-27 40-27H64Q75-27 75-17V17" class="proposal-line" />
+
+<g transform="translate(-91 7)" style="stroke:#757c70;stroke-width:.65;fill:none"><rect x="-10" y="-12" width="20" height="24" rx="2" fill="#fff" /><path d="M-10-6H10M-6-9h1M-3-9h1M0-9h1M-5-1h10M-5 3h7M-5 7h9" /></g>
+<g transform="translate(-29 -18)" style="stroke:#757c70;stroke-width:.65;fill:none"><rect x="-13" y="-12" width="26" height="23" rx="2" fill="#f3f5ee" /><path d="M-13-6H13M-8-9h1M-5-9h1M-2-9h1M-8-1H7M-8 3H3M-8 7H6" /></g>
+<g transform="translate(-16 26)" style="stroke:#b9c0b1;stroke-width:.55;fill:none"><rect x="-10" y="-11" width="20" height="21" rx="2" fill="#fff" stroke-dasharray="1.7 1.7" /><path d="M-10-5H10M-5-1H5M-5 3H2" /></g>
+<g transform="translate(51 -27)" style="stroke:#757c70;stroke-width:.65;fill:none"><rect x="-11" y="-11" width="22" height="22" rx="2" fill="#fff" /><path d="M-11-5H11M-6-8h1M-3-8h1M0-8h1M-6 0H6M-6 4H3" /></g>
+<g transform="translate(82 17)" style="stroke:#656e5d;stroke-width:.8;fill:none"><rect x="-12" y="-13" width="24" height="25" rx="2" fill="#fff" /><path d="M-12-6H12M-7-9h1M-4-9h1M-1-9h1M-7-1H6M-7 3H3M-7 7H7" /></g>
+
+<path d="M-7-31H6V-20H-7ZM-4-28H3M-4-25H1M-7-22L-14-18" fill="#f1efdf" stroke="#999e88" stroke-width=".5" />
+<circle cx="10" cy="0" r="1.5" fill="#67735b" stroke="none" />
+<path d="M-109 17Q-100 35-79 36M-62 47V52M-15 47V52M32 47V52M78 47V52" class="proposal-faint" />
+</g></svg><text x="42" y="540" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="15" font-weight="400">保留原运动场的椭圆外形，把内部换成浏览路径。</text><text x="42" y="574" fill="#828d77" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">主干、分支、灰色关闭页与页边笔记，都嵌在同一底盘。</text><text x="742" y="136" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="20" font-weight="400">折叠路径册 · 备选</text><svg xmlns="http://www.w3.org/2000/svg" width="650" height="310" viewBox="32 42 274 176" role="img" aria-labelledby="option1-asset-title" x="742" y="165"><title id="option1-asset-title">Spatial Canvas · 连续折叠路径册</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#option1-crop-rows); }
+  .mesh { stroke:none; fill:url(#option1-field-grid); }
+</style>
+<pattern id="option1-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="option1-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="option1-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="option1-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="option1-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="option1-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="option1-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="option1-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="option1-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="option1-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="option1-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="option1-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="option1-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="option1-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="option1-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="option1-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="option1-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="option1-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="option1-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="option1-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="option1-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="option1-spatial-canvas-foldbook" transform="translate(164 120)" style="stroke:#757c70;stroke-width:.75;fill:none">
+<path d="M-118 13L-67-28L-13-9L38-42L101-10L111 20L59 63L5 45L-45 75L-109 42Z" fill="#eef0e7" stroke="#c0c7b7" stroke-width=".55" />
+
+<path d="M-105 10L-65-44L-16-17L26-61L88-27L104 18L61 64L5 35L-40 77L-104 41Z" fill="#fafbf6" />
+<path d="M-65-44L-16-17L5 35L-40 77L-48 21Z" fill="#e7ebe0" />
+<path d="M26-61L88-27L104 18L61 64L43 12Z" fill="#f0f3e9" />
+<path d="M-104 41L-40 77L5 35L61 64L104 18V23L61 69L5 40L-40 82L-104 46Z" fill="#dce2d2" />
+<path d="M-101 23L-66-4L-26 15L11-13L46 6L79-18M-26 15L-13 35L-35 54M11-13L6-30L26-45" fill="none" stroke="#7c8870" stroke-width="1.2" />
+
+<path d="M-91 13L-76-8L-59 1L-73 23ZM-85 6L-68 15M-83 11L-76 15M-29 9L-15 0L1 9L-13 19ZM-23 7L-7 16M16-20L27-33L45-23L34-10ZM21-25L39-15M60 3L74-13L89-5L75 12ZM65-3L81 6" fill="#fff" stroke="#929c88" stroke-width=".65" />
+<path d="M-45 47L-34 34L-19 42L-30 55Z" fill="none" stroke="#b9c0b1" stroke-width=".6" stroke-dasharray="1.7 1.7" />
+<path d="M-60-17L-49-31L-35-23L-46-10Z" fill="#f1efdf" stroke="#a7ac96" stroke-width=".5" />
+</g></svg><text x="742" y="540" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="15" font-weight="400">一张连续折叠的纸，承载页面与探索轨迹。</text><text x="742" y="574" fill="#828d77" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">整体性更强，物件感更突出；会改变原来的椭圆轮廓。</text></svg>

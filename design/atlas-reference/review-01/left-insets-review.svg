@@ -1,0 +1,573 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="610" viewBox="0 0 1500 610"><rect width="1500" height="610" fill="#fff"/><text x="46" y="51" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="25" font-weight="400">左侧三组小图 · 取舍建议</text><text x="46" y="81" fill="#8d9586" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">保留左侧的版面平衡，同时让每组图有明确职责。</text><text x="46" y="127" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="18" font-weight="400">上方功能岛</text><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="430" height="265" viewBox="75 45 205 185" role="img" aria-labelledby="left0-asset-title" x="46" y="150"><title id="left0-asset-title">08a-left-islands</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#left0-crop-rows); }
+  .mesh { stroke:none; fill:url(#left0-field-grid); }
+</style>
+<pattern id="left0-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="left0-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="left0-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="left0-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="left0-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="left0-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="left0-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="left0-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="left0-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="left0-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="left0-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="left0-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="left0-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="left0-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="left0-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="left0-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="left0-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="left0-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="left0-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="left0-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="left0-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="left0-inset-program-islands" inkscape:groupmode="layer" inkscape:label="01 · 六个独立的功能岛 / program islands"><title>01 · 六个独立的功能岛 / program islands</title>
+<g id="left0-program-island-1" transform="translate(118 84) rotate(-19)">
+<path d="M-17.46 0C-19.26 -16.56 -7.2 -25.76 3.96 -21.849999999999998C18.900000000000002 -20.7 19.8 -3.68 15.84 8.74C9.9 24.380000000000003 -3.6 26.68 -12.959999999999999 15.87Q-18 8.51 -17.46 0Z" class="paper" />
+<path d="M16.56 0.00L15.57 0.00" class="fine" />
+<path d="M13.57 12.27L12.75 11.53" class="fine" />
+<path d="M5.66 20.10L5.32 18.89" class="fine" />
+<path d="M-4.29 20.66L-4.03 19.42" class="fine" />
+<path d="M-12.69 13.75L-11.92 12.92" class="fine" />
+<path d="M-16.50 1.86L-15.51 1.75" class="fine" />
+<path d="M-14.34 -10.70L-13.48 -10.05" class="fine" />
+<path d="M-7.00 -19.39L-6.58 -18.22" class="fine" />
+<path d="M2.88 -21.07L2.70 -19.80" class="fine" />
+<path d="M11.71 -15.13L11.01 -14.22" class="fine" />
+<path d="M16.31 -3.71L15.33 -3.49" class="fine" />
+<use href="#left0-island-study" transform="translate(0 0) rotate(0) scale(0.86)" />
+<path d="M-5-12l-4 17M0-11L-4 7M5-9L1 7" class="strong" />
+</g>
+<g id="left0-program-island-2" transform="translate(192 84) rotate(-11)">
+<path d="M-35.89 0C-39.59 -19.439999999999998 -14.8 -30.240000000000002 8.14 -25.65C38.85 -24.3 40.7 -4.32 32.56 10.26C20.35 28.62 -7.4 31.319999999999997 -26.64 18.63Q-37 9.99 -35.89 0Z" class="paper" />
+<path d="M34.04 0.00L32.00 0.00" class="fine" />
+<path d="M27.88 14.40L26.21 13.54" class="fine" />
+<path d="M11.64 23.60L10.94 22.18" class="fine" />
+<path d="M-8.81 24.25L-8.28 22.80" class="fine" />
+<path d="M-26.08 16.14L-24.51 15.17" class="fine" />
+<path d="M-33.91 2.19L-31.88 2.06" class="fine" />
+<path d="M-29.48 -12.56L-27.71 -11.80" class="fine" />
+<path d="M-14.39 -22.76L-13.52 -21.39" class="fine" />
+<path d="M5.91 -24.73L5.56 -23.24" class="fine" />
+<path d="M24.07 -17.76L22.63 -16.69" class="fine" />
+<path d="M33.52 -4.36L31.51 -4.10" class="fine" />
+<use href="#left0-island-garden" transform="translate(0 0) rotate(0) scale(1.1)" />
+</g>
+<g id="left0-program-island-3" transform="translate(249 117) rotate(-20)">
+<path d="M-17.46 0C-19.26 -16.56 -7.2 -25.76 3.96 -21.849999999999998C18.900000000000002 -20.7 19.8 -3.68 15.84 8.74C9.9 24.380000000000003 -3.6 26.68 -12.959999999999999 15.87Q-18 8.51 -17.46 0Z" class="paper" />
+<path d="M16.56 0.00L15.57 0.00" class="fine" />
+<path d="M13.57 12.27L12.75 11.53" class="fine" />
+<path d="M5.66 20.10L5.32 18.89" class="fine" />
+<path d="M-4.29 20.66L-4.03 19.42" class="fine" />
+<path d="M-12.69 13.75L-11.92 12.92" class="fine" />
+<path d="M-16.50 1.86L-15.51 1.75" class="fine" />
+<path d="M-14.34 -10.70L-13.48 -10.05" class="fine" />
+<path d="M-7.00 -19.39L-6.58 -18.22" class="fine" />
+<path d="M2.88 -21.07L2.70 -19.80" class="fine" />
+<path d="M11.71 -15.13L11.01 -14.22" class="fine" />
+<path d="M16.31 -3.71L15.33 -3.49" class="fine" />
+<use href="#left0-island-desk" transform="translate(0 0) rotate(0) scale(0.86)" />
+</g>
+<g id="left0-program-island-4" transform="translate(207 142) rotate(15)">
+<path d="M-22.31 0C-24.610000000000003 -12.959999999999999 -9.200000000000001 -20.160000000000004 5.06 -17.099999999999998C24.150000000000002 -16.2 25.3 -2.88 20.24 6.84C12.65 19.080000000000002 -4.6000000000000005 20.88 -16.56 12.419999999999998Q-23 6.66 -22.31 0Z" class="paper" />
+<path d="M21.16 0.00L19.89 0.00" class="fine" />
+<path d="M17.33 9.60L16.29 9.03" class="fine" />
+<path d="M7.24 15.73L6.80 14.79" class="fine" />
+<path d="M-5.48 16.17L-5.15 15.20" class="fine" />
+<path d="M-16.21 10.76L-15.24 10.11" class="fine" />
+<path d="M-21.08 1.46L-19.81 1.37" class="fine" />
+<path d="M-18.33 -8.37L-17.23 -7.87" class="fine" />
+<path d="M-8.94 -15.17L-8.41 -14.26" class="fine" />
+<path d="M3.67 -16.49L3.45 -15.50" class="fine" />
+<path d="M14.96 -11.84L14.06 -11.13" class="fine" />
+<path d="M20.84 -2.91L19.59 -2.73" class="fine" />
+<use href="#left0-island-meeting" transform="translate(0 0) rotate(0) scale(0.86)" />
+</g>
+<g id="left0-program-island-5" transform="translate(113 158) rotate(-13)">
+<path d="M-18.43 0C-20.330000000000002 -14.399999999999999 -7.6000000000000005 -22.400000000000002 4.18 -19.0C19.95 -18.0 20.900000000000002 -3.2 16.72 7.6C10.450000000000001 21.200000000000003 -3.8000000000000003 23.2 -13.68 13.799999999999999Q-19 7.4 -18.43 0Z" class="paper" />
+<path d="M17.48 0.00L16.43 0.00" class="fine" />
+<path d="M14.32 10.67L13.46 10.03" class="fine" />
+<path d="M5.98 17.48L5.62 16.43" class="fine" />
+<path d="M-4.52 17.97L-4.25 16.89" class="fine" />
+<path d="M-13.39 11.96L-12.59 11.24" class="fine" />
+<path d="M-17.41 1.62L-16.37 1.52" class="fine" />
+<path d="M-15.14 -9.30L-14.23 -8.74" class="fine" />
+<path d="M-7.39 -16.86L-6.94 -15.85" class="fine" />
+<path d="M3.04 -18.32L2.85 -17.22" class="fine" />
+<path d="M12.36 -13.15L11.62 -12.36" class="fine" />
+<path d="M17.21 -3.23L16.18 -3.04" class="fine" />
+<use href="#left0-island-study" transform="translate(0 0) rotate(0) scale(0.86)" />
+</g>
+<g id="left0-program-island-6" transform="translate(153 183) rotate(29)">
+<path d="M-23.28 0C-25.68 -20.88 -9.600000000000001 -32.480000000000004 5.28 -27.549999999999997C25.200000000000003 -26.1 26.400000000000002 -4.64 21.12 11.02C13.200000000000001 30.740000000000002 -4.800000000000001 33.64 -17.28 20.009999999999998Q-24 10.73 -23.28 0Z" class="paper" />
+<path d="M22.08 0.00L20.76 0.00" class="fine" />
+<path d="M18.09 15.47L17.00 14.54" class="fine" />
+<path d="M7.55 25.34L7.10 23.82" class="fine" />
+<path d="M-5.71 26.05L-5.37 24.49" class="fine" />
+<path d="M-16.91 17.34L-15.90 16.30" class="fine" />
+<path d="M-22.00 2.35L-20.68 2.21" class="fine" />
+<path d="M-19.12 -13.49L-17.97 -12.68" class="fine" />
+<path d="M-9.33 -24.44L-8.77 -22.98" class="fine" />
+<path d="M3.83 -26.56L3.60 -24.97" class="fine" />
+<path d="M15.61 -19.07L14.68 -17.93" class="fine" />
+<path d="M21.74 -4.68L20.44 -4.40" class="fine" />
+<use href="#left0-island-garden" transform="translate(0 0) rotate(0) scale(1.1)" />
+</g>
+</g>
+</svg><text x="46" y="455" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="17" font-weight="400">建议保留 → 全部项目</text><text x="46" y="490" fill="#7c8674" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">重画成五个项目的缩略物件。</text><text x="46" y="516" fill="#7c8674" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">作为主场景的紧凑目录。</text><text x="536" y="127" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="18" font-weight="400">中部飞行图</text><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="430" height="265" viewBox="73 260 218 150" role="img" aria-labelledby="left1-asset-title" x="536" y="150"><title id="left1-asset-title">08b-left-flight</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#left1-crop-rows); }
+  .mesh { stroke:none; fill:url(#left1-field-grid); }
+</style>
+<pattern id="left1-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="left1-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="left1-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="left1-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="left1-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="left1-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="left1-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="left1-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="left1-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="left1-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="left1-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="left1-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="left1-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="left1-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="left1-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="left1-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="left1-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="left1-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="left1-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="left1-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="left1-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="left1-inset-flight-map" inkscape:groupmode="layer" inkscape:label="02 · 功能岛之间的飞行轨迹 / flight map"><title>02 · 功能岛之间的飞行轨迹 / flight map</title>
+<path d="M82 370C111 324 133 329 166 359S218 395 237 371C253 350 242 321 255 295Q265 280 276 276" class="fine" />
+<g transform="translate(115 317) rotate(10)">
+<ellipse cx="0" cy="0" rx="9" ry="12" class="paper" />
+<use href="#left1-island-study" transform="translate(0 0) rotate(0) scale(0.48)" />
+</g>
+<g transform="translate(179 326) rotate(-12)">
+<ellipse cx="0" cy="0" rx="22" ry="14" class="paper" />
+<use href="#left1-island-garden" transform="translate(0 0) rotate(0) scale(0.48)" />
+</g>
+<g transform="translate(111 362) rotate(0)">
+<ellipse cx="0" cy="0" rx="13" ry="12" class="paper" />
+<use href="#left1-island-study" transform="translate(0 0) rotate(0) scale(0.48)" />
+</g>
+<g transform="translate(136 379) rotate(30)">
+<ellipse cx="0" cy="0" rx="14" ry="17" class="paper" />
+<use href="#left1-island-garden" transform="translate(0 0) rotate(0) scale(0.48)" />
+</g>
+<g transform="translate(188 361) rotate(0)">
+<ellipse cx="0" cy="0" rx="13" ry="11" class="paper" />
+<use href="#left1-island-meeting" transform="translate(0 0) rotate(0) scale(0.48)" />
+</g>
+<g transform="translate(221 359) rotate(-6)">
+<ellipse cx="0" cy="0" rx="12" ry="13" class="paper" />
+<use href="#left1-island-desk" transform="translate(0 0) rotate(0) scale(0.48)" />
+</g>
+<use href="#left1-little-plane" transform="translate(276 275) rotate(45) scale(1.05)" />
+<ellipse cx="164" cy="362" rx="1.2" ry="2" class="solid" />
+<ellipse cx="237" cy="371" rx="1" ry="2" class="solid" />
+</g>
+</svg><text x="536" y="455" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="17" font-weight="400">建议移除 → 留给 About</text><text x="536" y="490" fill="#7c8674" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">它与右端 Graybox 飞机重复。</text><text x="536" y="516" fill="#7c8674" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">这里留作者名字和简短介绍。</text><text x="1026" y="127" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="18" font-weight="400">下方折返线</text><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="430" height="265" viewBox="65 456 225 176" role="img" aria-labelledby="left2-asset-title" x="1026" y="150"><title id="left2-asset-title">08c-left-timeline</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#left2-crop-rows); }
+  .mesh { stroke:none; fill:url(#left2-field-grid); }
+</style>
+<pattern id="left2-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="left2-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="left2-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="left2-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="left2-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="left2-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="left2-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="left2-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="left2-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="left2-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="left2-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="left2-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="left2-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="left2-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="left2-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="left2-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="left2-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="left2-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="left2-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="left2-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="left2-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="left2-inset-serpentine" inkscape:groupmode="layer" inkscape:label="03 · 折返的线性景观剖面 / serpentine section"><title>03 · 折返的线性景观剖面 / serpentine section</title>
+<path d="M81 484H246C282 484 282 533 247 533H100C66 533 65 567 100 567H246C283 567 283 613 246 613H81" stroke="#868a81" stroke-width="5.4" />
+<path d="M81 484H246C282 484 282 533 247 533H100C66 533 65 567 100 567H246C283 567 283 613 246 613H81" stroke="#fff" stroke-width="4.2" />
+<path d="M81 490H248M96 539H247M98 574H249M82 619H246" class="fine" />
+<use href="#left2-small-house" transform="translate(187.76 480) rotate(0) scale(0.4402739081937349)" />
+<use href="#left2-person" transform="translate(191.7595551966213 480) rotate(0) scale(0.52)" />
+<use href="#left2-shrub" transform="translate(237.13 480) rotate(0) scale(0.3982015545440801)" />
+<use href="#left2-shrub" transform="translate(94.46 480) rotate(0) scale(0.7121287149919708)" />
+<use href="#left2-tree" transform="translate(137.29 480) rotate(0) scale(0.3668174271053037)" />
+<use href="#left2-shrub" transform="translate(214.38 480) rotate(0) scale(0.39166738483249697)" />
+<use href="#left2-small-house" transform="translate(229.55 480) rotate(0) scale(0.39823389920792257)" />
+<use href="#left2-tree" transform="translate(95.41 480) rotate(0) scale(0.5086312154365096)" />
+<use href="#left2-person" transform="translate(99.41395417420676 480) rotate(0) scale(0.52)" />
+<use href="#left2-shrub" transform="translate(175.68 480) rotate(0) scale(0.3393660612806525)" />
+<use href="#left2-shrub" transform="translate(218.17 480) rotate(0) scale(0.687407527930687)" />
+<use href="#left2-tree" transform="translate(202.43 480) rotate(0) scale(0.440957332657765)" />
+<use href="#left2-small-house" transform="translate(242.83 480) rotate(0) scale(0.30242070830615986)" />
+<use href="#left2-shrub" transform="translate(239.91 480) rotate(0) scale(0.6213740418795897)" />
+<use href="#left2-tree" transform="translate(124.47 480) rotate(0) scale(0.4292354356084306)" />
+<use href="#left2-person" transform="translate(128.47023312750864 480) rotate(0) scale(0.52)" />
+<use href="#left2-shrub" transform="translate(138.05 480) rotate(0) scale(0.6251571440229992)" />
+<use href="#left2-shrub" transform="translate(196.68 480) rotate(0) scale(0.5621168275958721)" />
+<use href="#left2-small-house" transform="translate(99.8 480) rotate(0) scale(0.3783881779789116)" />
+<use href="#left2-shrub" transform="translate(132.33 480) rotate(0) scale(0.6747055411183296)" />
+<use href="#left2-shrub" transform="translate(233.0 480) rotate(0) scale(0.6878266389661827)" />
+<use href="#left2-small-house" transform="translate(175.45 538) rotate(0) scale(-0.3340364492827238)" />
+<use href="#left2-person" transform="translate(179.45067364273757 538) rotate(0) scale(-0.52)" />
+<use href="#left2-shrub" transform="translate(201.3 538) rotate(0) scale(-0.43252871312306734)" />
+<use href="#left2-shrub" transform="translate(243.61 538) rotate(0) scale(-0.3864546633343616)" />
+<use href="#left2-tree" transform="translate(239.36 538) rotate(0) scale(-0.2739127223010224)" />
+<use href="#left2-shrub" transform="translate(211.84 538) rotate(0) scale(-0.47317871708300857)" />
+<use href="#left2-small-house" transform="translate(181.82 538) rotate(0) scale(-0.3831623927727103)" />
+<use href="#left2-tree" transform="translate(142.96 538) rotate(0) scale(-0.3837981069597013)" />
+<use href="#left2-person" transform="translate(146.95575564731843 538) rotate(0) scale(-0.52)" />
+<use href="#left2-shrub" transform="translate(217.11 538) rotate(0) scale(-0.476353115635685)" />
+<use href="#left2-shrub" transform="translate(150.7 538) rotate(0) scale(-0.6907173546604947)" />
+<use href="#left2-tree" transform="translate(123.95 538) rotate(0) scale(-0.36292307576896093)" />
+<use href="#left2-small-house" transform="translate(173.4 538) rotate(0) scale(-0.40347041524834126)" />
+<use href="#left2-shrub" transform="translate(122.81 538) rotate(0) scale(-0.682215167340299)" />
+<use href="#left2-tree" transform="translate(169.41 538) rotate(0) scale(-0.2937764113172369)" />
+<use href="#left2-person" transform="translate(173.4138472462773 538) rotate(0) scale(-0.52)" />
+<use href="#left2-shrub" transform="translate(147.4 538) rotate(0) scale(-0.3285996399562067)" />
+<use href="#left2-shrub" transform="translate(148.19 538) rotate(0) scale(-0.3571558151467388)" />
+<use href="#left2-small-house" transform="translate(135.14 538) rotate(0) scale(-0.4111805896391582)" />
+<use href="#left2-shrub" transform="translate(198.67 538) rotate(0) scale(-0.4499097066245205)" />
+<use href="#left2-shrub" transform="translate(165.66 538) rotate(0) scale(-0.5566095334192848)" />
+<use href="#left2-small-house" transform="translate(184.71 564) rotate(0) scale(0.4813891564085608)" />
+<use href="#left2-person" transform="translate(188.7058133134898 564) rotate(0) scale(0.52)" />
+<use href="#left2-shrub" transform="translate(130.06 564) rotate(0) scale(0.6866842034371122)" />
+<use href="#left2-shrub" transform="translate(180.03 564) rotate(0) scale(0.7472659266314929)" />
+<use href="#left2-tree" transform="translate(199.4 564) rotate(0) scale(0.27101124818666444)" />
+<use href="#left2-shrub" transform="translate(106.51 564) rotate(0) scale(0.6985703110309011)" />
+<use href="#left2-small-house" transform="translate(141.83 564) rotate(0) scale(0.4228399185166271)" />
+<use href="#left2-tree" transform="translate(112.37 564) rotate(0) scale(0.4161598768081969)" />
+<use href="#left2-person" transform="translate(116.37031442487853 564) rotate(0) scale(0.52)" />
+<use href="#left2-shrub" transform="translate(158.78 564) rotate(0) scale(0.5302981046459099)" />
+<use href="#left2-shrub" transform="translate(98.51 564) rotate(0) scale(0.7478657393122847)" />
+<use href="#left2-tree" transform="translate(222.91 564) rotate(0) scale(0.4629560771865926)" />
+<use href="#left2-small-house" transform="translate(189.91 564) rotate(0) scale(0.34537204113747955)" />
+<use href="#left2-shrub" transform="translate(126.39 564) rotate(0) scale(0.7189506461711801)" />
+<use href="#left2-tree" transform="translate(146.74 564) rotate(0) scale(0.3697593453142064)" />
+<use href="#left2-person" transform="translate(150.7446238323416 564) rotate(0) scale(0.52)" />
+<use href="#left2-shrub" transform="translate(228.24 564) rotate(0) scale(0.47243142420473605)" />
+<use href="#left2-shrub" transform="translate(244.98 564) rotate(0) scale(0.3917316193228626)" />
+<use href="#left2-small-house" transform="translate(224.03 564) rotate(0) scale(0.35888989453425174)" />
+<use href="#left2-shrub" transform="translate(118.31 564) rotate(0) scale(0.5311844885529886)" />
+<use href="#left2-shrub" transform="translate(220.02 564) rotate(0) scale(0.3512403370159316)" />
+<use href="#left2-small-house" transform="translate(181.8 617) rotate(0) scale(-0.4711641494637411)" />
+<use href="#left2-person" transform="translate(185.8001122883195 617) rotate(0) scale(-0.52)" />
+<use href="#left2-shrub" transform="translate(93.74 617) rotate(0) scale(-0.5454691982318307)" />
+<use href="#left2-shrub" transform="translate(137.72 617) rotate(0) scale(-0.5337197222331431)" />
+<use href="#left2-tree" transform="translate(218.66 617) rotate(0) scale(-0.383662773588311)" />
+<use href="#left2-shrub" transform="translate(136.42 617) rotate(0) scale(-0.4017331611714875)" />
+<use href="#left2-small-house" transform="translate(216.44 617) rotate(0) scale(-0.3300468276719564)" />
+<use href="#left2-tree" transform="translate(200.6 617) rotate(0) scale(-0.5288596816944147)" />
+<use href="#left2-person" transform="translate(204.60243454427325 617) rotate(0) scale(-0.52)" />
+<use href="#left2-shrub" transform="translate(196.91 617) rotate(0) scale(-0.7505836674079426)" />
+<use href="#left2-shrub" transform="translate(108.5 617) rotate(0) scale(-0.6040433213694869)" />
+<use href="#left2-tree" transform="translate(183.85 617) rotate(0) scale(-0.29061110841832344)" />
+<use href="#left2-small-house" transform="translate(156.66 617) rotate(0) scale(-0.36123440868209133)" />
+<use href="#left2-shrub" transform="translate(108.69 617) rotate(0) scale(-0.5002985324312899)" />
+<use href="#left2-tree" transform="translate(102.55 617) rotate(0) scale(-0.509224664666263)" />
+<use href="#left2-person" transform="translate(106.5456869483543 617) rotate(0) scale(-0.52)" />
+<use href="#left2-shrub" transform="translate(114.88 617) rotate(0) scale(-0.5729049724963156)" />
+<use href="#left2-shrub" transform="translate(199.7 617) rotate(0) scale(-0.3101501985914919)" />
+<use href="#left2-small-house" transform="translate(235.84 617) rotate(0) scale(-0.48393049545666106)" />
+<use href="#left2-shrub" transform="translate(179.52 617) rotate(0) scale(-0.5605336189957794)" />
+<use href="#left2-shrub" transform="translate(221.7 617) rotate(0) scale(-0.6009395713013126)" />
+<path d="M85.00 463.00L85.00 487.00" class="strong" />
+<path d="M80.00 470.00L90.00 470.00" class="fine" />
+<path d="M81.00 475.00L89.00 475.00" class="fine" />
+<path d="M89.00 463.00L89.00 487.00" class="strong" />
+<path d="M84.00 470.00L94.00 470.00" class="fine" />
+<path d="M85.00 475.00L93.00 475.00" class="fine" />
+<ellipse cx="270" cy="505" rx="2.2" ry="2.4" class="paper" />
+<ellipse cx="270" cy="519" rx="2.2" ry="2.4" class="paper" />
+<ellipse cx="81" cy="555" rx="2.2" ry="2.4" class="paper" />
+<ellipse cx="268" cy="594" rx="2.2" ry="2.4" class="paper" />
+<ellipse cx="264" cy="605" rx="2.2" ry="2.4" class="paper" />
+<path d="M121.94 481.00L121.35 478.45" class="strong" />
+<path d="M176.47 481.00L177.00 479.30" class="strong" />
+<path d="M145.24 481.00L144.65 479.10" class="strong" />
+<path d="M198.73 481.00L198.43 480.14" class="strong" />
+<path d="M170.42 481.00L171.24 478.90" class="strong" />
+<path d="M242.00 481.00L241.13 479.46" class="strong" />
+<path d="M182.38 481.00L182.85 479.22" class="strong" />
+<path d="M93.77 481.00L93.03 478.75" class="strong" />
+<path d="M220.77 481.00L220.86 478.34" class="strong" />
+<path d="M158.54 481.00L157.81 479.05" class="strong" />
+<path d="M192.61 481.00L193.48 478.63" class="strong" />
+<path d="M199.68 481.00L200.61 478.92" class="strong" />
+<path d="M147.94 481.00L148.92 479.76" class="strong" />
+<path d="M96.27 481.00L96.76 479.74" class="strong" />
+<path d="M238.67 481.00L238.05 478.74" class="strong" />
+<path d="M215.26 481.00L215.32 480.01" class="strong" />
+<path d="M185.47 481.00L184.92 478.34" class="strong" />
+<path d="M142.57 481.00L142.16 479.82" class="strong" />
+<path d="M112.72 481.00L112.25 479.61" class="strong" />
+<path d="M128.42 481.00L127.64 478.67" class="strong" />
+<path d="M160.78 481.00L159.89 480.41" class="strong" />
+<path d="M223.46 481.00L224.32 478.77" class="strong" />
+<path d="M103.95 481.00L103.55 478.79" class="strong" />
+<path d="M213.89 481.00L213.75 479.25" class="strong" />
+<path d="M186.36 481.00L186.43 479.93" class="strong" />
+<path d="M222.38 481.00L222.89 479.08" class="strong" />
+<path d="M242.49 481.00L243.04 480.23" class="strong" />
+<path d="M241.48 481.00L241.15 479.31" class="strong" />
+<path d="M189.40 481.00L189.91 480.26" class="strong" />
+<path d="M206.24 481.00L206.30 480.45" class="strong" />
+<path d="M165.98 481.00L165.83 478.89" class="strong" />
+<path d="M99.80 481.00L99.36 480.45" class="strong" />
+<path d="M101.49 481.00L101.72 480.11" class="strong" />
+<path d="M229.41 481.00L229.53 480.11" class="strong" />
+<path d="M164.82 481.00L165.74 479.08" class="strong" />
+<path d="M146.32 481.00L146.31 479.21" class="strong" />
+<path d="M110.50 481.00L111.44 479.48" class="strong" />
+<path d="M205.57 481.00L205.24 480.06" class="strong" />
+<path d="M117.23 481.00L117.15 479.60" class="strong" />
+<path d="M107.96 481.00L108.93 479.55" class="strong" />
+<path d="M149.55 481.00L150.50 479.09" class="strong" />
+<path d="M148.37 481.00L148.25 479.75" class="strong" />
+<path d="M111.95 481.00L111.23 480.35" class="strong" />
+<path d="M197.29 481.00L197.83 478.78" class="strong" />
+<path d="M109.01 481.00L109.83 479.88" class="strong" />
+<path d="M202.92 481.00L203.41 479.64" class="strong" />
+<path d="M129.42 481.00L130.24 480.29" class="strong" />
+<path d="M225.73 481.00L225.57 479.41" class="strong" />
+<path d="M234.27 481.00L235.20 479.27" class="strong" />
+<path d="M87.69 481.00L87.20 479.07" class="strong" />
+<path d="M201.66 481.00L200.70 478.48" class="strong" />
+<path d="M194.77 481.00L194.74 478.71" class="strong" />
+<path d="M105.88 481.00L106.27 479.41" class="strong" />
+<path d="M173.15 481.00L172.79 479.26" class="strong" />
+<path d="M138.92 481.00L139.38 479.96" class="strong" />
+<path d="M108 481h8v-2.1h-8Z" class="solid" />
+<path d="M153 481h8v-2.1h-8Z" class="solid" />
+<path d="M201 481h8v-2.1h-8Z" class="solid" />
+<path d="M102.69 537.00L103.02 538.81" class="strong" />
+<path d="M165.47 537.00L166.03 538.43" class="strong" />
+<path d="M173.39 537.00L173.83 537.63" class="strong" />
+<path d="M240.89 537.00L241.61 539.66" class="strong" />
+<path d="M107.24 537.00L106.61 538.74" class="strong" />
+<path d="M219.84 537.00L219.84 537.78" class="strong" />
+<path d="M229.79 537.00L230.30 537.92" class="strong" />
+<path d="M241.54 537.00L241.52 538.46" class="strong" />
+<path d="M112.72 537.00L112.04 539.51" class="strong" />
+<path d="M208.83 537.00L208.37 539.08" class="strong" />
+<path d="M242.29 537.00L242.54 539.54" class="strong" />
+<path d="M161.15 537.00L161.03 538.57" class="strong" />
+<path d="M196.14 537.00L195.33 539.67" class="strong" />
+<path d="M141.44 537.00L141.69 538.67" class="strong" />
+<path d="M201.05 537.00L201.72 539.52" class="strong" />
+<path d="M153.74 537.00L153.86 538.40" class="strong" />
+<path d="M234.91 537.00L234.20 537.98" class="strong" />
+<path d="M145.45 537.00L145.72 539.06" class="strong" />
+<path d="M163.91 537.00L164.26 538.60" class="strong" />
+<path d="M224.22 537.00L224.24 537.58" class="strong" />
+<path d="M105.76 537.00L105.75 539.19" class="strong" />
+<path d="M233.41 537.00L233.98 539.02" class="strong" />
+<path d="M171.10 537.00L170.60 539.20" class="strong" />
+<path d="M125.41 537.00L125.40 538.80" class="strong" />
+<path d="M179.13 537.00L179.22 539.28" class="strong" />
+<path d="M198.23 537.00L198.08 539.00" class="strong" />
+<path d="M215.85 537.00L216.07 538.99" class="strong" />
+<path d="M227.53 537.00L227.45 538.96" class="strong" />
+<path d="M136.84 537.00L137.74 539.38" class="strong" />
+<path d="M161.30 537.00L161.47 538.82" class="strong" />
+<path d="M206.42 537.00L206.83 538.67" class="strong" />
+<path d="M215.75 537.00L216.17 538.08" class="strong" />
+<path d="M213.50 537.00L214.38 538.82" class="strong" />
+<path d="M233.58 537.00L233.41 538.03" class="strong" />
+<path d="M228.41 537.00L227.82 539.38" class="strong" />
+<path d="M132.30 537.00L133.28 537.85" class="strong" />
+<path d="M108.44 537.00L108.93 539.28" class="strong" />
+<path d="M171.66 537.00L171.55 537.63" class="strong" />
+<path d="M239.59 537.00L239.43 537.76" class="strong" />
+<path d="M211.36 537.00L211.06 538.04" class="strong" />
+<path d="M175.55 537.00L175.86 538.48" class="strong" />
+<path d="M239.16 537.00L239.57 537.51" class="strong" />
+<path d="M158.11 537.00L158.47 537.76" class="strong" />
+<path d="M204.43 537.00L204.56 539.16" class="strong" />
+<path d="M103.23 537.00L103.74 538.13" class="strong" />
+<path d="M129.26 537.00L128.90 538.98" class="strong" />
+<path d="M181.18 537.00L180.84 539.11" class="strong" />
+<path d="M117.94 537.00L117.84 539.62" class="strong" />
+<path d="M216.72 537.00L217.06 537.80" class="strong" />
+<path d="M215.62 537.00L216.03 538.74" class="strong" />
+<path d="M239.15 537.00L239.35 537.51" class="strong" />
+<path d="M211.48 537.00L211.73 539.41" class="strong" />
+<path d="M194.38 537.00L193.68 539.21" class="strong" />
+<path d="M149.95 537.00L149.46 537.71" class="strong" />
+<path d="M111.98 537.00L112.30 537.91" class="strong" />
+<path d="M123 537h8v2.1h-8Z" class="solid" />
+<path d="M168 537h8v2.1h-8Z" class="solid" />
+<path d="M216 537h8v2.1h-8Z" class="solid" />
+<path d="M119.26 566.00L119.39 565.05" class="strong" />
+<path d="M144.41 566.00L143.62 565.14" class="strong" />
+<path d="M234.77 566.00L234.15 564.31" class="strong" />
+<path d="M125.93 566.00L126.82 564.87" class="strong" />
+<path d="M215.40 566.00L214.99 564.79" class="strong" />
+<path d="M219.45 566.00L219.41 564.66" class="strong" />
+<path d="M148.50 566.00L149.33 564.61" class="strong" />
+<path d="M191.05 566.00L190.86 563.39" class="strong" />
+<path d="M250.46 566.00L251.12 563.93" class="strong" />
+<path d="M160.89 566.00L161.60 564.97" class="strong" />
+<path d="M110.45 566.00L110.43 564.24" class="strong" />
+<path d="M250.48 566.00L250.97 563.90" class="strong" />
+<path d="M99.79 566.00L100.13 564.71" class="strong" />
+<path d="M238.25 566.00L239.17 563.78" class="strong" />
+<path d="M223.93 566.00L224.87 564.34" class="strong" />
+<path d="M122.98 566.00L122.46 564.39" class="strong" />
+<path d="M233.91 566.00L233.53 564.35" class="strong" />
+<path d="M244.66 566.00L245.50 564.95" class="strong" />
+<path d="M185.17 566.00L186.08 563.66" class="strong" />
+<path d="M170.96 566.00L171.24 565.20" class="strong" />
+<path d="M221.50 566.00L220.76 565.14" class="strong" />
+<path d="M108.56 566.00L109.11 564.54" class="strong" />
+<path d="M238.06 566.00L238.04 565.15" class="strong" />
+<path d="M174.63 566.00L173.65 563.59" class="strong" />
+<path d="M93.71 566.00L93.03 564.83" class="strong" />
+<path d="M152.12 566.00L153.06 565.08" class="strong" />
+<path d="M119.64 566.00L119.25 563.53" class="strong" />
+<path d="M107.07 566.00L107.85 564.80" class="strong" />
+<path d="M249.13 566.00L249.55 564.25" class="strong" />
+<path d="M190.23 566.00L191.06 564.01" class="strong" />
+<path d="M195.74 566.00L195.50 563.50" class="strong" />
+<path d="M192.16 566.00L192.23 564.49" class="strong" />
+<path d="M115.75 566.00L115.85 563.75" class="strong" />
+<path d="M216.93 566.00L216.73 563.93" class="strong" />
+<path d="M91.82 566.00L91.99 563.32" class="strong" />
+<path d="M113.65 566.00L113.28 564.22" class="strong" />
+<path d="M126.84 566.00L127.08 565.01" class="strong" />
+<path d="M117.86 566.00L117.31 564.07" class="strong" />
+<path d="M100.04 566.00L99.10 563.72" class="strong" />
+<path d="M167.46 566.00L167.39 565.23" class="strong" />
+<path d="M235.09 566.00L235.80 564.29" class="strong" />
+<path d="M187.32 566.00L186.63 564.97" class="strong" />
+<path d="M224.17 566.00L223.27 563.80" class="strong" />
+<path d="M238.65 566.00L239.41 564.01" class="strong" />
+<path d="M155.49 566.00L155.33 563.76" class="strong" />
+<path d="M191.12 566.00L191.30 564.28" class="strong" />
+<path d="M177.76 566.00L177.75 565.22" class="strong" />
+<path d="M126.10 566.00L125.82 565.34" class="strong" />
+<path d="M122.71 566.00L123.35 564.56" class="strong" />
+<path d="M101.07 566.00L101.97 565.05" class="strong" />
+<path d="M230.18 566.00L230.65 563.51" class="strong" />
+<path d="M174.46 566.00L173.70 564.56" class="strong" />
+<path d="M206.52 566.00L206.72 564.24" class="strong" />
+<path d="M159.52 566.00L160.09 563.81" class="strong" />
+<path d="M188.83 566.00L188.59 564.31" class="strong" />
+<path d="M111 566h8v-2.1h-8Z" class="solid" />
+<path d="M156 566h8v-2.1h-8Z" class="solid" />
+<path d="M204 566h8v-2.1h-8Z" class="solid" />
+<path d="M188.14 615.00L187.57 617.61" class="strong" />
+<path d="M136.57 615.00L136.06 617.34" class="strong" />
+<path d="M165.08 615.00L164.78 617.68" class="strong" />
+<path d="M113.70 615.00L113.88 617.21" class="strong" />
+<path d="M195.66 615.00L195.48 617.48" class="strong" />
+<path d="M157.37 615.00L156.48 617.29" class="strong" />
+<path d="M158.88 615.00L159.36 616.18" class="strong" />
+<path d="M153.59 615.00L153.68 615.69" class="strong" />
+<path d="M244.78 615.00L243.90 615.77" class="strong" />
+<path d="M107.81 615.00L106.82 617.29" class="strong" />
+<path d="M159.41 615.00L159.35 617.17" class="strong" />
+<path d="M91.26 615.00L90.52 617.31" class="strong" />
+<path d="M176.31 615.00L176.56 616.50" class="strong" />
+<path d="M174.05 615.00L174.69 617.53" class="strong" />
+<path d="M240.61 615.00L241.54 615.56" class="strong" />
+<path d="M126.05 615.00L125.08 617.12" class="strong" />
+<path d="M211.78 615.00L212.51 617.39" class="strong" />
+<path d="M228.56 615.00L229.12 615.76" class="strong" />
+<path d="M197.82 615.00L197.28 616.77" class="strong" />
+<path d="M208.32 615.00L208.31 616.63" class="strong" />
+<path d="M125.75 615.00L124.91 616.55" class="strong" />
+<path d="M225.52 615.00L225.59 616.59" class="strong" />
+<path d="M200.20 615.00L201.07 615.51" class="strong" />
+<path d="M86.43 615.00L86.94 616.02" class="strong" />
+<path d="M143.94 615.00L144.15 617.14" class="strong" />
+<path d="M242.30 615.00L241.63 615.63" class="strong" />
+<path d="M221.49 615.00L222.09 615.78" class="strong" />
+<path d="M135.14 615.00L135.48 617.43" class="strong" />
+<path d="M105.33 615.00L104.54 615.64" class="strong" />
+<path d="M246.88 615.00L246.25 616.22" class="strong" />
+<path d="M121.64 615.00L122.22 616.17" class="strong" />
+<path d="M232.83 615.00L233.36 616.91" class="strong" />
+<path d="M218.60 615.00L218.39 615.72" class="strong" />
+<path d="M240.62 615.00L240.74 617.00" class="strong" />
+<path d="M214.91 615.00L215.72 617.00" class="strong" />
+<path d="M98.83 615.00L98.85 617.36" class="strong" />
+<path d="M184.26 615.00L184.64 615.81" class="strong" />
+<path d="M217.55 615.00L217.53 617.15" class="strong" />
+<path d="M123.76 615.00L124.75 617.16" class="strong" />
+<path d="M96.81 615.00L97.38 617.24" class="strong" />
+<path d="M92.23 615.00L92.29 615.68" class="strong" />
+<path d="M194.84 615.00L194.46 616.11" class="strong" />
+<path d="M233.84 615.00L234.49 616.92" class="strong" />
+<path d="M147.95 615.00L148.16 617.40" class="strong" />
+<path d="M212.82 615.00L213.73 617.13" class="strong" />
+<path d="M145.16 615.00L145.26 617.32" class="strong" />
+<path d="M164.40 615.00L164.55 616.45" class="strong" />
+<path d="M144.45 615.00L144.38 615.79" class="strong" />
+<path d="M158.10 615.00L159.03 616.04" class="strong" />
+<path d="M232.47 615.00L232.73 616.41" class="strong" />
+<path d="M237.84 615.00L237.56 616.21" class="strong" />
+<path d="M239.27 615.00L239.79 616.38" class="strong" />
+<path d="M166.28 615.00L166.79 616.52" class="strong" />
+<path d="M99.73 615.00L98.77 616.54" class="strong" />
+<path d="M141.34 615.00L141.55 616.26" class="strong" />
+<path d="M108 615h8v2.1h-8Z" class="solid" />
+<path d="M153 615h8v2.1h-8Z" class="solid" />
+<path d="M201 615h8v2.1h-8Z" class="solid" />
+</g>
+</svg><text x="1026" y="455" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="17" font-weight="400">建议保留 → CV / 经历</text><text x="1026" y="490" fill="#7c8674" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">沿线放真实经历与作品阶段。</text><text x="1026" y="516" fill="#7c8674" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">保留折返轮廓，减少微型景物。</text></svg>

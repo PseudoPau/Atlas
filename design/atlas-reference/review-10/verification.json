@@ -1,0 +1,13 @@
+{
+  "scene_count": 8,
+  "all_emoji_original_paths_and_colours": true,
+  "no_embedded_raster": true,
+  "no_font_emoji_or_artwork_text": true,
+  "no_external_references": true,
+  "main_route_geometry_preserved": true,
+  "middle_flight_inset_removed": true,
+  "all_left_insets_removed": true,
+  "single_trunk_canopies": 100,
+  "unique_ids": true,
+  "all_local_references_resolve": true
+}

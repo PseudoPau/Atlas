@@ -1,0 +1,11 @@
+{
+  "vector_only": true,
+  "single_shared_ground": true,
+  "crop_fields": 2,
+  "crop_stems_connected": 132,
+  "max_row_connection_error": 0.0006691037382324794,
+  "access_edges_join_launch_marker": true,
+  "flag_attached_to_pole": true,
+  "original_vehicle_asset_unchanged": true,
+  "illustrator_copy_identical": true
+}

@@ -3,7 +3,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'C:/Program Files/Wi
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const BASE = process.env.ATLAS_URL || 'http://127.0.0.1:4173/';
+const ROOT = process.env.ATLAS_URL || 'http://127.0.0.1:4173/';
+const BASE = ROOT + 'field.html';
 const GRAYBOX = process.env.GRAYBOX_URL || 'http://127.0.0.1:4320/';
 const OUTPUT = path.resolve(__dirname, '../test-output');
 const EXECUTABLE = process.env.BROWSER_EXECUTABLE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
@@ -43,6 +44,16 @@ fs.mkdirSync(OUTPUT, {recursive:true});
   const speed = s => Math.hypot(s.cube.vx,s.cube.vz);
   const distance = (a,b)=>Math.hypot(a.cube.x-b.cube.x,a.cube.z-b.cube.z);
   try {
+    // The map homepage exposes the prototype's 23 scenes and opens projects.
+    await page.goto(ROOT);
+    await page.waitForFunction(()=>document.querySelectorAll('#map [id^="scene-"]').length>20,{timeout:15000});
+    const scenes=await page.evaluate(()=>[...document.querySelectorAll('#map [id^="scene-"]')].filter(e=>/^scene-\d\d$/.test(e.id)).length);
+    assert.equal(scenes,23,'Map must expose all 23 scenes');
+    await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');el.scrollIntoView({block:'center'});el.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+    await page.waitForURL(/field\.html#project\/spatial-canvas/,{timeout:12000});
+    assert(await page.locator('article[data-project="spatial-canvas"]').count()>0,'Map click must open the project page');
+    checks.push('Map homepage lists 23 scenes and opens a project');
+
     await page.goto(BASE); await ready();
     const graphics=await page.locator('#world').evaluate(canvas=>{
       const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');
@@ -101,7 +112,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     await clickFirst(['#directoryToggle','#directory-toggle','[data-action="directory"]']);
     assert.equal(await page.locator('[data-open-project]').count(),published.length,'Directory must include every published project');
     await page.locator('[data-open-project="createjunior"]').click();
-    await page.waitForURL('**/#project/createjunior');
+    await page.waitForURL(/#project\/createjunior/,{timeout:20000});
     assert(await page.locator('article[data-project="createjunior"]').isVisible());
     await shot('atlas-project');
     const stopped=await world();
@@ -126,7 +137,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     await clickFirst(['[data-go-project="sitescout"]','[data-locate-project="sitescout"]']);
     await page.waitForFunction(()=>{const b=document.getElementById('nearGo');return b.dataset.kind==='arrived'&&(document.getElementById('nearTitle').textContent||'').includes('SiteScout');},{timeout:30000});
     await page.locator('#nearGo').click();
-    await page.waitForURL('**/#project/sitescout',{timeout:30000});
+    await page.waitForURL(/#project\/sitescout/,{timeout:30000});
     assert(await page.locator('article[data-project="sitescout"]').isVisible());
     checks.push('Distant gate navigation arrives, then a confirm opens the project');
     await clickFirst(['#backHome','#back-home','[data-action="back"]']);

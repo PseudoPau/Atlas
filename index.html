@@ -1,36 +1,106 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f0e8"><title>ATLAS — 作品之间</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23c98058' d='M32 3 58 18v29L32 62 6 47V18z'/%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css"></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas — 作品之间</title>
+<style>
+  :root{--ink:#353b3b;--muted:#7c8176;--accent:#a96944;--line:#d9dbd2;--paper:#fff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-size:13px}
+  #map{display:block;width:100%;height:auto;min-height:100vh}
+  #map svg{display:block;width:100%;height:auto}
+  #map [id^="scene-"]{cursor:default}
+  #map [id^="scene-"][role="button"]{cursor:pointer;outline:none}
+  #map [id^="scene-"][role="button"]:hover,[id^="scene-"][role="button"]:focus-visible{
+    filter:drop-shadow(0 0 2.5px rgba(169,105,68,.65))}
+  #map [id^="scene-"][role="button"]:focus-visible{outline:1px dashed var(--accent);outline-offset:3px}
+  .hud{position:fixed;z-index:5;pointer-events:none}
+  .hud.top{left:26px;top:18px}
+  .hud.top b{font-size:15px;letter-spacing:.28em;font-weight:500}
+  .hud.top span{display:block;margin-top:4px;font-size:10px;letter-spacing:.14em;color:var(--muted)}
+  .hud.bottom{left:26px;bottom:16px;font-size:10px;letter-spacing:.06em;color:var(--muted)}
+  .hud.nav{right:26px;top:18px;font-size:11px;letter-spacing:.08em;pointer-events:auto}
+  .hud.nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;margin-left:18px}
+  .hud.nav a:hover{border-color:var(--accent);color:var(--accent)}
+  #tip{position:fixed;z-index:9;pointer-events:none;display:none;max-width:280px;
+    background:#fffffff2;border:1px solid var(--line);padding:7px 10px;font-size:11px;line-height:1.6;
+    box-shadow:0 6px 24px rgba(40,45,38,.08);white-space:normal}
+  #tip b{display:block;font-size:12px;font-weight:600;letter-spacing:.04em}
+  #tip span{color:var(--muted)}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9;
+    background:#353b3bef;color:#fff;padding:9px 16px;font-size:12px;letter-spacing:.04em;
+    opacity:0;transition:opacity .25s;pointer-events:none}
+  #toast.on{opacity:1}
+  @media(max-width:760px){.hud.top{left:14px;top:12px}.hud.nav{right:12px;top:12px}.hud.bottom{left:14px}}
+</style>
+</head>
 <body>
-<a class="skip-link" href="#directoryToggle">跳到项目目录</a>
-<main id="home">
-  <canvas id="world" aria-label="轴测展场。方向键或 WASD 移动，空格跳跃，F 翻转，E 与身边对象互动。点击展物打开作品，点击地面前往，靠近作品进入项目。也可使用全部项目目录。" tabindex="0"></canvas>
-  <div class="scene-labels" id="gateLabels"></div>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="Atlas 首页">ATLAS<span>作品之间</span></a>
-    <nav class="main-nav" aria-label="网站导航">
-      <button id="directoryToggle" aria-expanded="false" aria-controls="directory">全部项目 <span id="projectCount">—</span></button><a href="./sheet.html" title="图纸视图">图纸</a>
-      <a href="#spark">Spark</a><a href="#about">About</a><a href="#cv">CV</a>
-    </nav>
-  </header>
-  <div class="scene-toolbar"><div class="view-controls" aria-label="场景视图"><button id="walkToggle" aria-pressed="true">漫游</button><button id="overviewToggle" aria-pressed="false">总览 <span>↗</span></button></div><button id="motionToggle" aria-pressed="false" title="减弱镜头和身体动态">减弱动态</button><button id="soundToggle" aria-pressed="false" title="打开或关闭声音">声音开</button></div>
-  <section class="scene-caption" aria-label="浏览说明"><p class="eyebrow">A FIELD OF WORK</p><h1>在作品之间，<br>走走。</h1><p class="caption-note">沿着河流，遇见正在形成的作品。</p></section>
-  <aside id="nearCard" class="near-card" hidden><span id="nearNumber" class="eyebrow"></span><h2 id="nearTitle"></h2><p id="nearSummary"></p><button id="nearGo">打开作品 <span>↗</span></button><small id="nearHint" class="interaction-hint" hidden><span class="keyboard-hint">E / </span>点击互动</small></aside>
-  <div id="loading" class="loading"><span class="loading-cube"></span><p>正在打开场地</p></div>
-  <div id="markLabel" class="mark-label" hidden></div>
-  <section id="fallback" class="fallback" hidden aria-label="文字版作品索引">
-    <h1>张蔚 · 作品索引</h1>
-    <p class="fallback-lead">场景无法显示时，这里是同样的入口。</p>
-    <ul id="fallbackList"></ul>
-  </section>
-  <div id="sceneError" class="scene-error" hidden><h2>场景暂时无法显示</h2><p id="errorText"></p><button id="errorDirectory">打开项目目录 ↗</button><button id="retry">重新加载</button></div>
-  <footer class="scene-footer"><div class="desktop-controls"><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> / WASD</span><span><kbd>Space</kbd> 跳跃</span><span><kbd>F</kbd> 翻转</span><span><kbd>E</kbd> 互动</span><span>滚轮 缩放</span><span>点击展物 · 靠近进入</span></div><span class="position-status"><i></i><span id="status" role="status" aria-live="polite">自由探索</span><em class="build" id="buildTag" title="本地预览版本">v12.01.05</em></span></footer>
-  <div class="touch-controls" aria-label="触屏控制"><div class="touch-direction"><button data-key="ArrowUp" aria-label="向前">↑</button><div><button data-key="ArrowLeft" aria-label="向左">←</button><button data-key="ArrowDown" aria-label="向后">↓</button><button data-key="ArrowRight" aria-label="向右">→</button></div></div><div class="touch-actions"><button data-interact disabled aria-label="靠近对象后互动">互动</button><button data-jump aria-label="跳跃">跳</button><button data-flip aria-label="翻转">翻</button></div></div>
-</main>
-<div id="directoryShade" class="directory-shade" hidden></div>
-<aside id="directory" class="directory" hidden aria-label="全部项目"><div class="directory-heading"><div><span class="eyebrow">INDEX OF WORK</span><h2>全部项目 <small id="directoryCount"></small></h2></div><button id="closeDirectory" aria-label="关闭目录">×</button></div><label class="search-label"><span>⌕</span><input id="projectSearch" placeholder="找一个项目…" aria-label="搜索项目"></label><div class="filters" role="group" aria-label="按项目阶段筛选"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="current" aria-pressed="false">正在做</button><button data-filter="past" aria-pressed="false">此前探索</button></div><div id="projectList" class="project-list"></div><p id="emptySearch" hidden>没有符合的项目。试试其他名字。</p><p class="directory-note">沿着场地继续走，也可以直接打开。</p></aside>
-<main id="projectPage" hidden tabindex="-1"><nav class="project-bar"><button id="backHome">← 回到 Atlas</button><a class="brand" href="#">ATLAS</a><button id="projectDirectory">项目目录 ↗</button></nav><div id="projectBody"></div></main>
-<div id="transitionVeil" aria-hidden="true"></div>
-<noscript><div class="scene-error"><h2>Atlas 需要 JavaScript 来展示空间。</h2><p>可先阅读 <a href="README.md">项目说明</a>。</p></div></noscript>
-<script type="module" src="app.js"></script>
-</body></html>
+<div id="map" aria-label="Atlas 场地地图：沿河布置的作品与信息入口"></div>
+<div class="hud top"><b>ATLAS</b><span>作品之间 · 沿河走走</span></div>
+<div class="hud nav"><a href="./field.html">三维场地 ↗</a><a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a></div>
+<div class="hud bottom">点击作品进入 · 点击信息入口阅读 · 游戏与车站只是场地里的动静</div>
+<div id="tip" role="status"></div>
+<div id="toast" role="status"></div>
+<script>
+// A return from the Graybox site lands on the field page, which knows how to restore.
+if(location.hash==='#return-graybox')location.replace('./field.html#return-graybox');
+const PROJECTS={'Sitescout':'sitescout','Create Junior':'createjunior','Spatial Canvas':'spatial-canvas','AICAD':'aicad','Graybox':'graybox'};
+const INFO={CV:'#cv',Spark:'#spark',About:'#about'};
+const EXTRA={'GitHub':'https://github.com/PseudoPau'};
+const map=document.getElementById('map'),tip=document.getElementById('tip'),toastEl=document.getElementById('toast');
+let toastTimer=null;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),1900);}
+function showTip(x,y,name,hint){tip.innerHTML='<b>'+name+'</b><span>'+hint+'</span>';tip.style.display='block';tip.style.left=Math.min(x+16,innerWidth-300)+'px';tip.style.top=Math.min(y+16,innerHeight-90)+'px';}
+function hideTip(){tip.style.display='none';}
+
+function go(el){
+  const role=el.dataset.role,name=el.dataset.name||'',interaction=el.dataset.interaction||'';
+  if(role==='project'){
+    const id=PROJECTS[name];
+    if(id){location.href='./field.html#project/'+id;return;}
+    toast(name+' · 案例待整理上线');return;
+  }
+  if(role==='info'){
+    if(INFO[name]){location.href='./field.html'+INFO[name];return;}
+    if(EXTRA[name]){window.open(EXTRA[name],'_blank','noopener');return;}
+    toast(name+' · 待接入');return;
+  }
+  if(role==='wip'){toast(name+' · 装修中，暂不开放');return;}
+  toast(name+'：'+interaction);
+}
+
+function wire(svg){
+  const scenes=svg.querySelectorAll('[id^="scene-"]');
+  for(const el of scenes){
+    if(!/^scene-\d\d$/.test(el.id))continue;
+    const name=el.dataset.name||el.id;
+    const interaction=el.dataset.interaction||'';
+    const role=el.dataset.role||'';
+    el.setAttribute('role','button');
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label',(role==='project'?'作品：':role==='info'?'信息：':'场地：')+name);
+    el.addEventListener('mouseenter',e=>showTip(e.clientX,e.clientY,name,interaction));
+    el.addEventListener('mousemove',e=>{if(tip.style.display==='block')showTip(e.clientX,e.clientY,name,interaction)});
+    el.addEventListener('mouseleave',hideTip);
+    el.addEventListener('click',()=>{hideTip();go(el)});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(el)}});
+    el.addEventListener('focus',()=>{const r=el.getBoundingClientRect();showTip(r.left+r.width/2,r.top,name,interaction)});
+    el.addEventListener('blur',hideTip);
+  }
+}
+
+fetch('./assets/atlas-scene.svg').then(r=>{if(!r.ok)throw Error('map');return r.text()}).then(text=>{
+  map.innerHTML=text;
+  const svg=map.querySelector('svg');
+  svg.setAttribute('width','100%');svg.removeAttribute('height');
+  svg.style.height='auto';
+  wire(svg);
+}).catch(()=>{
+  map.innerHTML='<img src="./assets/atlas-scene.svg" alt="Atlas 场地地图" style="width:100%;height:auto">';
+  toast('地图加载失败，已显示静态图');
+});
+</script>
+</body>
+</html>

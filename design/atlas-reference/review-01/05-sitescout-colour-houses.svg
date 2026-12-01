@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1440" height="960" viewBox="799 347 281 159" role="img" aria-labelledby="asset-title"><title id="asset-title">SiteScout · 原街区与三间彩色小屋</title><defs xmlns="http://www.w3.org/2000/svg">
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#crop-rows); }
+  .mesh { stroke:none; fill:url(#field-grid); }
+</style>
+<pattern id="crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" id="east-building-and-garden" inkscape:groupmode="layer" inkscape:label="11 · 东侧建筑、树带与花园 / east garden"><title>11 · 东侧建筑、树带与花园 / east garden</title>
+<rect x="966" y="379" width="77" height="58" class="paper" />
+<rect x="969" y="382" width="17" height="22" class="" />
+<path d="M977.50 382.00L977.50 404.00" class="fine" />
+<path d="M969.00 389.00L986.00 389.00" class="strong" />
+<path d="M969.00 396.00L986.00 396.00" class="fine" />
+<path d="M971.00 384.00L971.00 387.00" class="fine" />
+<path d="M981.00 397.00L981.00 402.00" class="strong" />
+<rect x="969" y="415" width="17" height="22" class="" />
+<path d="M977.50 415.00L977.50 437.00" class="fine" />
+<path d="M969.00 422.00L986.00 422.00" class="strong" />
+<path d="M969.00 429.00L986.00 429.00" class="fine" />
+<path d="M971.00 417.00L971.00 420.00" class="fine" />
+<path d="M981.00 430.00L981.00 435.00" class="strong" />
+<rect x="996" y="382" width="17" height="22" class="" />
+<path d="M1004.50 382.00L1004.50 404.00" class="fine" />
+<path d="M996.00 389.00L1013.00 389.00" class="strong" />
+<path d="M996.00 396.00L1013.00 396.00" class="fine" />
+<path d="M998.00 384.00L998.00 387.00" class="fine" />
+<path d="M1008.00 397.00L1008.00 402.00" class="strong" />
+<rect x="996" y="415" width="17" height="22" class="" />
+<path d="M1004.50 415.00L1004.50 437.00" class="fine" />
+<path d="M996.00 422.00L1013.00 422.00" class="strong" />
+<path d="M996.00 429.00L1013.00 429.00" class="fine" />
+<path d="M998.00 417.00L998.00 420.00" class="fine" />
+<path d="M1008.00 430.00L1008.00 435.00" class="strong" />
+<rect x="1023" y="382" width="17" height="22" class="" />
+<path d="M1031.50 382.00L1031.50 404.00" class="fine" />
+<path d="M1023.00 389.00L1040.00 389.00" class="strong" />
+<path d="M1023.00 396.00L1040.00 396.00" class="fine" />
+<path d="M1025.00 384.00L1025.00 387.00" class="fine" />
+<path d="M1035.00 397.00L1035.00 402.00" class="strong" />
+<rect x="1023" y="415" width="17" height="22" class="" />
+<path d="M1031.50 415.00L1031.50 437.00" class="fine" />
+<path d="M1023.00 422.00L1040.00 422.00" class="strong" />
+<path d="M1023.00 429.00L1040.00 429.00" class="fine" />
+<path d="M1025.00 417.00L1025.00 420.00" class="fine" />
+<path d="M1035.00 430.00L1035.00 435.00" class="strong" />
+<use href="#canopy" transform="translate(975 366) rotate(0) scale(0.94)" />
+<use href="#canopy" transform="translate(1008 366) rotate(0) scale(1.28)" />
+<use href="#canopy" transform="translate(1031 369) rotate(0) scale(0.57)" />
+<use href="#canopy" transform="translate(880 398) rotate(0) scale(1.02)" />
+<use href="#canopy" transform="translate(913 399) rotate(0) scale(1.05)" />
+<use href="#canopy" transform="translate(936 401) rotate(0) scale(0.85)" />
+<use href="#canopy" transform="translate(885 424) rotate(0) scale(0.8)" />
+<use href="#canopy" transform="translate(923 425) rotate(0) scale(1.13)" />
+<use href="#canopy" transform="translate(946 429) rotate(0) scale(0.72)" />
+<use href="#canopy" transform="translate(957 445) rotate(0) scale(0.92)" />
+<use href="#canopy" transform="translate(985 442) rotate(0) scale(1.16)" />
+<use href="#canopy" transform="translate(1025 446) rotate(0) scale(1.1)" />
+<use href="#canopy" transform="translate(1036 432) rotate(0) scale(0.7)" />
+<g transform="translate(850 410)">
+<path d="M-26-3V5C-24 27 24 28 26 5V-3" class="paper" />
+<ellipse cx="0" cy="0" rx="26" ry="18" class="paper" />
+<ellipse cx="0" cy="0" rx="22" ry="14" class="" />
+<path d="M6.00 0.00L22.00 0.00" class="fine" />
+<path d="M5.20 2.00L19.05 7.00" class="fine" />
+<path d="M3.00 3.46L11.00 12.12" class="fine" />
+<path d="M0.00 4.00L0.00 14.00" class="fine" />
+<path d="M-3.00 3.46L-11.00 12.12" class="fine" />
+<path d="M-5.20 2.00L-19.05 7.00" class="fine" />
+<path d="M-6.00 0.00L-22.00 0.00" class="fine" />
+<path d="M-5.20 -2.00L-19.05 -7.00" class="fine" />
+<path d="M-3.00 -3.46L-11.00 -12.12" class="fine" />
+<path d="M-0.00 -4.00L-0.00 -14.00" class="fine" />
+<path d="M3.00 -3.46L11.00 -12.12" class="fine" />
+<path d="M5.20 -2.00L19.05 -7.00" class="fine" />
+<ellipse cx="0" cy="0" rx="6" ry="4" class="paper" />
+<path d="M-26 5Q0 37 26 5" class="fine" />
+</g>
+<path d="M809 455Q834 449 850 459L877 467L915 475L901 492L873 498L853 488L828 470L809 465Z" class="paper" />
+<path d="M811.00 452.16L811.00 448.51" class="fine" />
+<path d="M813.85 454.23L813.85 451.68" class="fine" />
+<path d="M816.70 452.96L816.70 449.80" class="fine" />
+<path d="M819.55 453.53L819.55 449.66" class="fine" />
+<path d="M822.40 455.98L822.40 454.26" class="fine" />
+<path d="M825.25 456.28L825.25 452.37" class="fine" />
+<path d="M828.10 455.72L828.10 453.47" class="fine" />
+<path d="M830.95 457.84L830.95 454.34" class="fine" />
+<path d="M833.80 457.86L833.80 453.75" class="fine" />
+<path d="M836.65 458.35L836.65 456.28" class="fine" />
+<path d="M839.50 458.29L839.50 455.75" class="fine" />
+<path d="M842.35 461.06L842.35 458.58" class="fine" />
+<path d="M845.20 461.96L845.20 458.65" class="fine" />
+<path d="M848.05 462.76L848.05 459.31" class="fine" />
+<path d="M850.90 461.72L850.90 459.03" class="fine" />
+<path d="M853.75 464.00L853.75 460.29" class="fine" />
+<path d="M856.60 464.27L856.60 461.40" class="fine" />
+<path d="M859.45 464.58L859.45 460.11" class="fine" />
+<path d="M862.30 465.09L862.30 463.10" class="fine" />
+<path d="M865.15 464.10L865.15 461.26" class="fine" />
+<path d="M868.00 467.09L868.00 465.39" class="fine" />
+<path d="M870.85 465.47L870.85 462.47" class="fine" />
+<path d="M873.70 465.99L873.70 462.65" class="fine" />
+<path d="M876.55 468.93L876.55 465.19" class="fine" />
+<path d="M879.40 467.13L879.40 464.26" class="fine" />
+<path d="M882.25 469.94L882.25 467.07" class="fine" />
+<path d="M885.10 469.03L885.10 465.18" class="fine" />
+<path d="M887.95 471.39L887.95 467.14" class="fine" />
+<path d="M890.80 471.91L890.80 467.51" class="fine" />
+<path d="M893.65 470.63L893.65 467.73" class="fine" />
+<path d="M896.50 472.98L896.50 468.92" class="fine" />
+<path d="M899.35 474.17L899.35 471.44" class="fine" />
+<path d="M902.20 472.47L902.20 470.56" class="fine" />
+<path d="M905.05 474.55L905.05 470.32" class="fine" />
+<path d="M907.90 473.83L907.90 471.93" class="fine" />
+<use href="#shrub" transform="translate(835 463) rotate(0) scale(0.57)" />
+<use href="#person" transform="translate(846 466) rotate(0) scale(0.7)" />
+<use href="#person" transform="translate(868 484) rotate(0) scale(0.7)" />
+<use href="#person" transform="translate(880 482) rotate(0) scale(0.7)" />
+<use href="#person" transform="translate(858 478) rotate(0) scale(0.7)" />
+<use href="#canopy" transform="translate(915 479) rotate(0) scale(0.8)" />
+<use href="#canopy" transform="translate(939 477) rotate(0) scale(0.73)" />
+<rect x="946" y="463" width="41" height="25" class="paper" />
+<rect x="951" y="466" width="21" height="11" class="" />
+<rect x="954" y="468" width="14" height="7" class="" />
+<rect x="977" y="465" width="6" height="8" class="" />
+<rect x="977" y="478" width="5" height="5" class="" />
+<rect x="951" y="481" width="13" height="3" class="" />
+<path d="M954 468L957 471L955 474M964 468L967 471L965 475" class="fine" />
+<use href="#person" transform="translate(992 463) rotate(0) scale(0.72)" />
+<use href="#person" transform="translate(997 467) rotate(0) scale(0.72)" />
+<use href="#person" transform="translate(1002 472) rotate(0) scale(0.72)" />
+<use href="#person" transform="translate(1006 464) rotate(0) scale(0.72)" />
+<use href="#person" transform="translate(988 470) rotate(0) scale(0.72)" />
+<rect x="876" y="510" width="37" height="5" class="strong" style="fill:url(#dense-hatch)" />
+<rect x="876" y="521" width="37" height="5" class="strong" style="fill:url(#dense-hatch)" />
+<path d="M881.00 526.00L881.00 534.00" class="fine" />
+<path d="M891.00 526.00L891.00 534.00" class="fine" />
+<path d="M904.00 526.00L904.00 534.00" class="fine" />
+<rect x="932" y="514" width="24" height="3" class="" style="fill:url(#crosshatch)" />
+<use href="#person" transform="translate(879 537) rotate(0) scale(0.56)" />
+<use href="#person" transform="translate(898 539) rotate(0) scale(0.56)" />
+<use href="#person" transform="translate(914 536) rotate(0) scale(0.56)" />
+</g>
+<g transform="translate(929 458) scale(0.8)" style="stroke:#818575;stroke-width:.65;fill:none">
+<path d="M-10-1L0-7L11-1V12L1 18L-10 12Z" fill="#f5ead9"/>
+<path d="M1 4L11-1V12L1 18Z" fill="#eeeedd"/>
+<path d="M-13-3L-2-18L10-12L13 0L1 7Z" fill="#d7a080"/>
+<path d="M-13-3L-2-9L1 7M-2-18L-2-9L10-12" stroke="#9f9f88" stroke-width=".45"/>
+<path d="M-6 11V5L-2 7V13M5 7L8 5V9L5 11Z" fill="#fdfdf7"/>
+</g><g transform="translate(1056 416) scale(0.82)" style="stroke:#818575;stroke-width:.65;fill:none">
+<path d="M-10-1L0-7L11-1V12L1 18L-10 12Z" fill="#e7efe6"/>
+<path d="M1 4L11-1V12L1 18Z" fill="#eeeedd"/>
+<path d="M-13-3L-2-18L10-12L13 0L1 7Z" fill="#8dada5"/>
+<path d="M-13-3L-2-9L1 7M-2-18L-2-9L10-12" stroke="#9f9f88" stroke-width=".45"/>
+<path d="M-6 11V5L-2 7V13M5 7L8 5V9L5 11Z" fill="#fdfdf7"/>
+</g><g transform="translate(1018 484) scale(0.73)" style="stroke:#818575;stroke-width:.65;fill:none">
+<path d="M-10-1L0-7L11-1V12L1 18L-10 12Z" fill="#f3edd8"/>
+<path d="M1 4L11-1V12L1 18Z" fill="#eeeedd"/>
+<path d="M-13-3L-2-18L10-12L13 0L1 7Z" fill="#dbc687"/>
+<path d="M-13-3L-2-9L1 7M-2-18L-2-9L10-12" stroke="#9f9f88" stroke-width=".45"/>
+<path d="M-6 11V5L-2 7V13M5 7L8 5V9L5 11Z" fill="#fdfdf7"/>
+</g></svg>

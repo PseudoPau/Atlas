@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · 河畔全场景底稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#252b27;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}header{padding:24px 32px 18px;display:flex;align-items:end;justify-content:space-between;gap:20px}h1{margin:0;font-size:22px;font-weight:500;letter-spacing:-.5px}header p{margin:5px 0 0;color:#737d73;font-size:12px}.version{font:11px ui-monospace,monospace;letter-spacing:1px;color:#7b857b}.controls{padding:0 32px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:9px}button,a.control{border:1px solid #d9ded5;border-radius:5px;background:transparent;color:inherit;padding:7px 13px;cursor:pointer;text-decoration:none;font:inherit;font-size:12px}button[aria-pressed=true]{background:#2c3930;color:white;border-color:#2c3930}.spacer{flex:1}.zoom{display:flex;gap:10px;align-items:center;color:#6c776a;font:12px ui-monospace,monospace}input{accent-color:#536b57;width:130px}.stage{height:calc(100vh - 176px);min-height:420px;margin:0 32px;border:1px solid #e0e4db;border-radius:7px;overflow:auto;background:white;scrollbar-gutter:stable}.stage img{display:block;width:100%;max-width:none;height:auto}main{padding:36px 32px 50px}.section-heading{font-size:13px;font-weight:500;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.scene{background:white;border:1px solid #e0e4db;border-radius:6px;text-decoration:none;color:inherit;overflow:hidden}.scene img{display:block;width:100%;height:210px;object-fit:contain;padding:20px}.scene span{display:block;padding:11px 15px;border-top:1px solid #eff1eb;font-size:12px;color:#667160}.scene:hover{border-color:#8b9d85}.note{margin:28px 0 0;color:#838c7f;font-size:12px}a{color:#596d57}@media(max-width:800px){header{padding:20px}.controls{padding:0 20px 14px}.stage{margin:0 20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:28px 20px}.scene img{height:160px}}@media(max-width:480px){.grid{grid-template-columns:1fr}.version{display:none}.spacer{display:none}.zoom{width:100%;margin-top:4px}}
+</style>
+<header><div><h1>Atlas · 河畔底稿</h1><p>沿原图动线拼合全部主场景，左侧三组小图已移除。</p></div><div class="version">RIVERSIDE / 08</div></header>
+<div class="controls">
+<button data-mode="complete" aria-pressed="true">合成稿</button><button data-mode="labelled" aria-pressed="false">场景标注</button><button data-mode="source" aria-pressed="false">原图</button>
+<span class="spacer"></span><label class="zoom">缩放 <input id="zoom" type="range" min="100" max="300" step="10" value="100" aria-label="画面缩放"><output id="amount">100%</output></label><button id="fit">适合窗口</button><a class="control" href="atlas-riverside-complete-illustrator.svg" download>下载 SVG</a>
+</div>
+<div class="stage" id="stage"><img id="art" src="atlas-riverside-complete.svg" alt="Atlas 全场景河畔合成稿"></div>
+<main><h2 class="section-heading">单场景 · 点击打开可编辑 SVG</h2><div class="grid">
+<a class="scene" href="scenes/upstream.svg" target="_blank"><img src="scenes/upstream.svg" loading="lazy" alt="田地与气球"><span>01 / 上游田地与单色气球</span></a>
+<a class="scene" href="scenes/createjunior.svg" target="_blank"><img src="scenes/createjunior.svg" loading="lazy" alt="林间木椅"><span>02 / CreateJunior · 林间木椅</span></a>
+<a class="scene" href="scenes/spatial-canvas.svg" target="_blank"><img src="scenes/spatial-canvas.svg" loading="lazy" alt="整体路径场"><span>03 / Spatial Canvas · 整体路径场</span></a>
+<a class="scene" href="scenes/ai-cad.svg" target="_blank"><img src="scenes/ai-cad.svg" loading="lazy" alt="有机 CAD 场景"><span>04 / AI CAD · 有机生成场</span></a>
+<a class="scene" href="scenes/sitescout.svg" target="_blank"><img src="scenes/sitescout.svg" loading="lazy" alt="街区与花园"><span>05 / SiteScout · 街区与花园</span></a>
+<a class="scene" href="scenes/spark.svg" target="_blank"><img src="scenes/spark.svg" loading="lazy" alt="田地温室"><span>06 / Spark · 田地、温室与小想法</span></a>
+<a class="scene" href="scenes/beatbox.svg" target="_blank"><img src="scenes/beatbox.svg" loading="lazy" alt="声音出发台"><span>07 / Beatbox · 声音出发台</span></a>
+<a class="scene" href="scenes/graybox.svg" target="_blank"><img src="scenes/graybox.svg" loading="lazy" alt="飞机离场"><span>08 / Graybox · 飞机离场</span></a>
+</div><p class="note">emoji 素材：<a href="https://github.com/jdecked/twemoji">Twemoji</a>，Twitter, Inc. and contributors，CC BY 4.0。此页为底稿预览。</p></main>
+<script>
+const sources={complete:['atlas-riverside-complete.svg','Atlas 全场景河畔合成稿'],labelled:['atlas-riverside-labelled.svg','Atlas 场景标注稿'],source:['reference-crop.png','原始建筑景观参考图，同区域裁切']};
+const art=document.querySelector('#art'),zoom=document.querySelector('#zoom'),amount=document.querySelector('#amount'),stage=document.querySelector('#stage');
+document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const [src,alt]=sources[button.dataset.mode];art.src=src;art.alt=alt;}));
+function setZoom(){if(!art.naturalWidth)return;const fit=Math.min(stage.clientWidth-24,(stage.clientHeight-24)*art.naturalWidth/art.naturalHeight);art.style.width=fit*zoom.value/100+'px';art.style.margin='12px auto';amount.value=zoom.value+'%'}zoom.addEventListener('input',setZoom);art.addEventListener('load',setZoom);new ResizeObserver(setZoom).observe(stage);document.querySelector('#fit').addEventListener('click',()=>{zoom.value=100;setZoom();stage.scrollTo(0,0)});if(art.complete)setZoom();
+</script>
+</html>

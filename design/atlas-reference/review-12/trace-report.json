@@ -1,0 +1,139 @@
+{
+  "source_size": [
+    896,
+    668
+  ],
+  "output_size": [
+    3584,
+    2672
+  ],
+  "bands": [
+    {
+      "threshold": 254,
+      "gray": 252,
+      "closed_contours": 9250
+    },
+    {
+      "threshold": 250,
+      "gray": 248,
+      "closed_contours": 7027
+    },
+    {
+      "threshold": 246,
+      "gray": 244,
+      "closed_contours": 5527
+    },
+    {
+      "threshold": 242,
+      "gray": 240,
+      "closed_contours": 4197
+    },
+    {
+      "threshold": 238,
+      "gray": 236,
+      "closed_contours": 3721
+    },
+    {
+      "threshold": 234,
+      "gray": 232,
+      "closed_contours": 3339
+    },
+    {
+      "threshold": 230,
+      "gray": 227,
+      "closed_contours": 2978
+    },
+    {
+      "threshold": 224,
+      "gray": 220,
+      "closed_contours": 2426
+    },
+    {
+      "threshold": 216,
+      "gray": 212,
+      "closed_contours": 1786
+    },
+    {
+      "threshold": 208,
+      "gray": 204,
+      "closed_contours": 2595
+    },
+    {
+      "threshold": 200,
+      "gray": 196,
+      "closed_contours": 2882
+    },
+    {
+      "threshold": 192,
+      "gray": 188,
+      "closed_contours": 2849
+    },
+    {
+      "threshold": 184,
+      "gray": 180,
+      "closed_contours": 2661
+    },
+    {
+      "threshold": 176,
+      "gray": 172,
+      "closed_contours": 2626
+    },
+    {
+      "threshold": 168,
+      "gray": 164,
+      "closed_contours": 2492
+    },
+    {
+      "threshold": 160,
+      "gray": 152,
+      "closed_contours": 1761
+    },
+    {
+      "threshold": 144,
+      "gray": 136,
+      "closed_contours": 1126
+    },
+    {
+      "threshold": 128,
+      "gray": 120,
+      "closed_contours": 775
+    },
+    {
+      "threshold": 112,
+      "gray": 104,
+      "closed_contours": 525
+    },
+    {
+      "threshold": 96,
+      "gray": 88,
+      "closed_contours": 326
+    },
+    {
+      "threshold": 80,
+      "gray": 72,
+      "closed_contours": 205
+    },
+    {
+      "threshold": 64,
+      "gray": 56,
+      "closed_contours": 138
+    },
+    {
+      "threshold": 48,
+      "gray": 40,
+      "closed_contours": 89
+    },
+    {
+      "threshold": 32,
+      "gray": 24,
+      "closed_contours": 63
+    },
+    {
+      "threshold": 16,
+      "gray": 8,
+      "closed_contours": 39
+    }
+  ],
+  "seconds": 17.99,
+  "svg_bytes": 41869225
+}

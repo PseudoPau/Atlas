@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1440" height="960" viewBox="75 45 205 185" role="img" aria-labelledby="asset-title"><title id="asset-title">08a-left-islands</title><defs xmlns="http://www.w3.org/2000/svg">
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#crop-rows); }
+  .mesh { stroke:none; fill:url(#field-grid); }
+</style>
+<pattern id="crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" id="inset-program-islands" inkscape:groupmode="layer" inkscape:label="01 · 六个独立的功能岛 / program islands"><title>01 · 六个独立的功能岛 / program islands</title>
+<g id="program-island-1" transform="translate(118 84) rotate(-19)">
+<path d="M-17.46 0C-19.26 -16.56 -7.2 -25.76 3.96 -21.849999999999998C18.900000000000002 -20.7 19.8 -3.68 15.84 8.74C9.9 24.380000000000003 -3.6 26.68 -12.959999999999999 15.87Q-18 8.51 -17.46 0Z" class="paper" />
+<path d="M16.56 0.00L15.57 0.00" class="fine" />
+<path d="M13.57 12.27L12.75 11.53" class="fine" />
+<path d="M5.66 20.10L5.32 18.89" class="fine" />
+<path d="M-4.29 20.66L-4.03 19.42" class="fine" />
+<path d="M-12.69 13.75L-11.92 12.92" class="fine" />
+<path d="M-16.50 1.86L-15.51 1.75" class="fine" />
+<path d="M-14.34 -10.70L-13.48 -10.05" class="fine" />
+<path d="M-7.00 -19.39L-6.58 -18.22" class="fine" />
+<path d="M2.88 -21.07L2.70 -19.80" class="fine" />
+<path d="M11.71 -15.13L11.01 -14.22" class="fine" />
+<path d="M16.31 -3.71L15.33 -3.49" class="fine" />
+<use href="#island-study" transform="translate(0 0) rotate(0) scale(0.86)" />
+<path d="M-5-12l-4 17M0-11L-4 7M5-9L1 7" class="strong" />
+</g>
+<g id="program-island-2" transform="translate(192 84) rotate(-11)">
+<path d="M-35.89 0C-39.59 -19.439999999999998 -14.8 -30.240000000000002 8.14 -25.65C38.85 -24.3 40.7 -4.32 32.56 10.26C20.35 28.62 -7.4 31.319999999999997 -26.64 18.63Q-37 9.99 -35.89 0Z" class="paper" />
+<path d="M34.04 0.00L32.00 0.00" class="fine" />
+<path d="M27.88 14.40L26.21 13.54" class="fine" />
+<path d="M11.64 23.60L10.94 22.18" class="fine" />
+<path d="M-8.81 24.25L-8.28 22.80" class="fine" />
+<path d="M-26.08 16.14L-24.51 15.17" class="fine" />
+<path d="M-33.91 2.19L-31.88 2.06" class="fine" />
+<path d="M-29.48 -12.56L-27.71 -11.80" class="fine" />
+<path d="M-14.39 -22.76L-13.52 -21.39" class="fine" />
+<path d="M5.91 -24.73L5.56 -23.24" class="fine" />
+<path d="M24.07 -17.76L22.63 -16.69" class="fine" />
+<path d="M33.52 -4.36L31.51 -4.10" class="fine" />
+<use href="#island-garden" transform="translate(0 0) rotate(0) scale(1.1)" />
+</g>
+<g id="program-island-3" transform="translate(249 117) rotate(-20)">
+<path d="M-17.46 0C-19.26 -16.56 -7.2 -25.76 3.96 -21.849999999999998C18.900000000000002 -20.7 19.8 -3.68 15.84 8.74C9.9 24.380000000000003 -3.6 26.68 -12.959999999999999 15.87Q-18 8.51 -17.46 0Z" class="paper" />
+<path d="M16.56 0.00L15.57 0.00" class="fine" />
+<path d="M13.57 12.27L12.75 11.53" class="fine" />
+<path d="M5.66 20.10L5.32 18.89" class="fine" />
+<path d="M-4.29 20.66L-4.03 19.42" class="fine" />
+<path d="M-12.69 13.75L-11.92 12.92" class="fine" />
+<path d="M-16.50 1.86L-15.51 1.75" class="fine" />
+<path d="M-14.34 -10.70L-13.48 -10.05" class="fine" />
+<path d="M-7.00 -19.39L-6.58 -18.22" class="fine" />
+<path d="M2.88 -21.07L2.70 -19.80" class="fine" />
+<path d="M11.71 -15.13L11.01 -14.22" class="fine" />
+<path d="M16.31 -3.71L15.33 -3.49" class="fine" />
+<use href="#island-desk" transform="translate(0 0) rotate(0) scale(0.86)" />
+</g>
+<g id="program-island-4" transform="translate(207 142) rotate(15)">
+<path d="M-22.31 0C-24.610000000000003 -12.959999999999999 -9.200000000000001 -20.160000000000004 5.06 -17.099999999999998C24.150000000000002 -16.2 25.3 -2.88 20.24 6.84C12.65 19.080000000000002 -4.6000000000000005 20.88 -16.56 12.419999999999998Q-23 6.66 -22.31 0Z" class="paper" />
+<path d="M21.16 0.00L19.89 0.00" class="fine" />
+<path d="M17.33 9.60L16.29 9.03" class="fine" />
+<path d="M7.24 15.73L6.80 14.79" class="fine" />
+<path d="M-5.48 16.17L-5.15 15.20" class="fine" />
+<path d="M-16.21 10.76L-15.24 10.11" class="fine" />
+<path d="M-21.08 1.46L-19.81 1.37" class="fine" />
+<path d="M-18.33 -8.37L-17.23 -7.87" class="fine" />
+<path d="M-8.94 -15.17L-8.41 -14.26" class="fine" />
+<path d="M3.67 -16.49L3.45 -15.50" class="fine" />
+<path d="M14.96 -11.84L14.06 -11.13" class="fine" />
+<path d="M20.84 -2.91L19.59 -2.73" class="fine" />
+<use href="#island-meeting" transform="translate(0 0) rotate(0) scale(0.86)" />
+</g>
+<g id="program-island-5" transform="translate(113 158) rotate(-13)">
+<path d="M-18.43 0C-20.330000000000002 -14.399999999999999 -7.6000000000000005 -22.400000000000002 4.18 -19.0C19.95 -18.0 20.900000000000002 -3.2 16.72 7.6C10.450000000000001 21.200000000000003 -3.8000000000000003 23.2 -13.68 13.799999999999999Q-19 7.4 -18.43 0Z" class="paper" />
+<path d="M17.48 0.00L16.43 0.00" class="fine" />
+<path d="M14.32 10.67L13.46 10.03" class="fine" />
+<path d="M5.98 17.48L5.62 16.43" class="fine" />
+<path d="M-4.52 17.97L-4.25 16.89" class="fine" />
+<path d="M-13.39 11.96L-12.59 11.24" class="fine" />
+<path d="M-17.41 1.62L-16.37 1.52" class="fine" />
+<path d="M-15.14 -9.30L-14.23 -8.74" class="fine" />
+<path d="M-7.39 -16.86L-6.94 -15.85" class="fine" />
+<path d="M3.04 -18.32L2.85 -17.22" class="fine" />
+<path d="M12.36 -13.15L11.62 -12.36" class="fine" />
+<path d="M17.21 -3.23L16.18 -3.04" class="fine" />
+<use href="#island-study" transform="translate(0 0) rotate(0) scale(0.86)" />
+</g>
+<g id="program-island-6" transform="translate(153 183) rotate(29)">
+<path d="M-23.28 0C-25.68 -20.88 -9.600000000000001 -32.480000000000004 5.28 -27.549999999999997C25.200000000000003 -26.1 26.400000000000002 -4.64 21.12 11.02C13.200000000000001 30.740000000000002 -4.800000000000001 33.64 -17.28 20.009999999999998Q-24 10.73 -23.28 0Z" class="paper" />
+<path d="M22.08 0.00L20.76 0.00" class="fine" />
+<path d="M18.09 15.47L17.00 14.54" class="fine" />
+<path d="M7.55 25.34L7.10 23.82" class="fine" />
+<path d="M-5.71 26.05L-5.37 24.49" class="fine" />
+<path d="M-16.91 17.34L-15.90 16.30" class="fine" />
+<path d="M-22.00 2.35L-20.68 2.21" class="fine" />
+<path d="M-19.12 -13.49L-17.97 -12.68" class="fine" />
+<path d="M-9.33 -24.44L-8.77 -22.98" class="fine" />
+<path d="M3.83 -26.56L3.60 -24.97" class="fine" />
+<path d="M15.61 -19.07L14.68 -17.93" class="fine" />
+<path d="M21.74 -4.68L20.44 -4.40" class="fine" />
+<use href="#island-garden" transform="translate(0 0) rotate(0) scale(1.1)" />
+</g>
+</g>
+</svg>

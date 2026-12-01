@@ -1,0 +1,764 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1770" viewBox="0 0 1440 1770"><rect width="1440" height="1770" fill="#fff"/><text x="42" y="53" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="26" font-weight="400">ATLAS / 场景视觉确认</text><text x="42" y="84" fill="#929a8b" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="15" font-weight="400">元素单独放大展示；这里的大小不代表最终放回河畔的比例。</text><line x1="42" y1="126" x2="695" y2="126" stroke="#e3e7de" stroke-width="1"/><text x="42" y="160" fill="#9ca590" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">01</text><text x="80" y="160" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="21" font-weight="400">田地与气球</text><text x="692" y="160" fill="#8d9782" stroke="none" text-anchor="end" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="13" font-weight="400">保持原状</text><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="620" height="259" viewBox="423 79 240 132" role="img" aria-labelledby="proof0-asset-title" x="57" y="180"><title id="proof0-asset-title">01-north-field-balloon</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#proof0-crop-rows); }
+  .mesh { stroke:none; fill:url(#proof0-field-grid); }
+</style>
+<pattern id="proof0-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="proof0-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="proof0-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="proof0-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="proof0-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="proof0-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="proof0-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="proof0-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="proof0-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="proof0-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="proof0-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="proof0-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="proof0-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="proof0-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="proof0-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="proof0-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="proof0-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="proof0-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="proof0-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="proof0-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="proof0-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="proof0-field-textures" inkscape:groupmode="layer" inkscape:label="04 · 田地、网格与地形底纹 / field textures"><title>04 · 田地、网格与地形底纹 / field textures</title>
+<path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" class="field" />
+<path d="M434 102Q451 91 469 96Q484 90 504 96Q520 92 539 96Q557 89 580 98" class="fine" />
+<g clip-path="url(#proof0-north-field-clip)" stroke="#b3b8ac" stroke-width=".28">
+<g transform="translate(469 122) rotate(40)">
+<rect x="-5.0" y="-17.5" width="10" height="35" class="" stroke="none" style="fill:url(#proof0-crosshatch)" />
+</g>
+<g transform="translate(500 102) rotate(31)">
+<rect x="-6.0" y="-12.0" width="12" height="24" class="" stroke="none" style="fill:url(#proof0-crosshatch)" />
+</g>
+<g transform="translate(510 158) rotate(42)">
+<rect x="-7.5" y="-10.0" width="15" height="20" class="" stroke="none" style="fill:url(#proof0-crosshatch)" />
+</g>
+<g transform="translate(562 99) rotate(19)">
+<rect x="-5.5" y="-12.0" width="11" height="24" class="" stroke="none" style="fill:url(#proof0-crosshatch)" />
+</g>
+<g transform="translate(580 153) rotate(59)">
+<rect x="-5.0" y="-16.0" width="10" height="32" class="" stroke="none" style="fill:url(#proof0-crosshatch)" />
+</g>
+<g transform="translate(487 148) rotate(57)">
+<rect x="-4.5" y="-13.5" width="9" height="27" class="" stroke="none" style="fill:url(#proof0-crosshatch)" />
+</g>
+<g transform="translate(558 158) rotate(62)">
+<rect x="-5.5" y="-10.5" width="11" height="21" class="" stroke="none" style="fill:url(#proof0-crosshatch)" />
+</g>
+</g>
+<path d="M716 478L812 479L861 526L926 568L873 668L739 672L677 668L672 606L651 552Z" class="field" />
+<path d="M739 524L809 524L870 579L872 668L739 672Z" class="mesh" />
+<path d="M813 479L829 525L924 569L895 624L865 579L814 546Z" fill="url(#proof0-crosshatch)" stroke="none" opacity=".62" />
+<path d="M651 553Q648 587 666 617L676 668L739 672M739 524L739 672M873 668L926 568" class="faint" />
+<use href="#proof0-tractor" transform="translate(774 634) rotate(0) scale(0.9)" />
+<use href="#proof0-tractor" transform="translate(507 142) rotate(0) scale(0.9)" />
+<path d="M537.00 130.00L537.00 145.00" class="fine" />
+<path d="M537 130l5 1l-5 2" class="strong" />
+<use href="#proof0-person" transform="translate(522 143) rotate(0) scale(0.72)" />
+</g>
+<g id="proof0-hot-air-balloon" inkscape:groupmode="layer" inkscape:label="06 · 热气球 / hot-air balloon"><title>06 · 热气球 / hot-air balloon</title>
+<path d="M617 112C595 112 591 125 598 144C602 156 610 164 614 169H627C633 158 643 147 644 131C646 118 634 112 617 112Z" class="paper" />
+<path d="M616 112C604 115 603 128 607 143L616 169M618 112C612 124 613 152 619 169M621 112C628 124 629 151 622 169M624 113C640 123 638 143 625 169M620 112V169M599 121Q622 109 642 122" class="fine" />
+<ellipse cx="621" cy="112" rx="8.5" ry="2.1" class="" />
+<path d="M615 169L617 177H625L628 169M616 174H626V180H616ZM619 169V175M624 169V175" />
+<path d="M617 177H625" class="strong" />
+</g>
+</svg><text x="42" y="473" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">田地、农机、热气球均保留。</text><line x1="742" y1="126" x2="1395" y2="126" stroke="#e3e7de" stroke-width="1"/><text x="742" y="160" fill="#9ca590" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">02</text><text x="780" y="160" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="21" font-weight="400">CreateJunior</text><text x="1392" y="160" fill="#8d9782" stroke="none" text-anchor="end" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="13" font-weight="400">待确认画风</text><svg xmlns="http://www.w3.org/2000/svg" width="620" height="259" viewBox="29 52 274 150" role="img" aria-labelledby="proof1-asset-title" x="757" y="180"><title id="proof1-asset-title">CreateJunior · 树林与半轴测椅子</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#proof1-crop-rows); }
+  .mesh { stroke:none; fill:url(#proof1-field-grid); }
+</style>
+<pattern id="proof1-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="proof1-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="proof1-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="proof1-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="proof1-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="proof1-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="proof1-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="proof1-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="proof1-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="proof1-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="proof1-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="proof1-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="proof1-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="proof1-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="proof1-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="proof1-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="proof1-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="proof1-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="proof1-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="proof1-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="proof1-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="proof1-junior-chair" style="stroke:#62695f;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round;fill:none">
+
+<path d="M1-22L7-19L9 25Q6 28 3 25Z" fill="#dedfd5" />
+<path d="M29-6L35-3L34 42Q31 45 28 42Z" fill="#d2d5cb" />
+
+<path d="M-28-1L-21 2L-20 35Q-23 39-27 35Z" fill="#f1f0e5" />
+<path d="M0 14L8 16L8 49Q4 54 0 50Z" fill="#e0e2d6" />
+
+<path d="M0-18L-2-53Q-2-60 4-58L35-41Q39-38 38-32L36 1L30-2L31-34L5-48L7-15Z" fill="#e7e8dd" />
+<path d="M1-52Q0-57 6-54L31-40Q35-37 34-32L33-18Q32-13 27-16L6-28Q2-30 2-35Z" fill="#f7f7ed" />
+<path d="M6-49L29-36M7-32L28-20" stroke="#c6cbbe" stroke-width=".45" />
+
+<path d="M-28 0Q-32-3-27-6L-1-20Q2-22 6-20L35-4Q40-1 35 3L8 19Q4 21 0 18Z" fill="#f8f7ed" />
+<path d="M-29-1L0 15Q4 18 8 16L37 0L36 6L8 23Q4 25 0 22L-29 6Z" fill="#dfe2d5" />
+<path d="M-23-4L1-17Q3-18 6-16L29-3M-20 2L1 14" stroke="#c6ccbe" stroke-width=".45" />
+</g><g id="proof1-createjunior-grove">
+<use href="#proof1-canopy" transform="translate(76 139) scale(1.4)" />
+<use href="#proof1-canopy" transform="translate(125 141) scale(1.4)" />
+<use href="#proof1-canopy" transform="translate(171 143) scale(1.18)" />
+<use href="#proof1-junior-chair" transform="translate(235 133) scale(1.02)" />
+</g></svg><text x="742" y="473" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">保留树林；水塔换成圆润的半轴测椅子。</text><line x1="42" y1="526" x2="695" y2="526" stroke="#e3e7de" stroke-width="1"/><text x="42" y="560" fill="#9ca590" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">03</text><text x="80" y="560" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="21" font-weight="400">Spatial Canvas</text><text x="692" y="560" fill="#8d9782" stroke="none" text-anchor="end" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="13" font-weight="400">整体路径场 · 推荐</text><svg xmlns="http://www.w3.org/2000/svg" width="620" height="259" viewBox="32 29 279 166" role="img" aria-labelledby="proof2-asset-title" x="57" y="580"><title id="proof2-asset-title">Spatial Canvas · 整体路径场</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#proof2-crop-rows); }
+  .mesh { stroke:none; fill:url(#proof2-field-grid); }
+</style>
+<pattern id="proof2-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="proof2-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="proof2-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="proof2-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="proof2-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="proof2-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="proof2-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="proof2-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="proof2-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="proof2-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="proof2-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="proof2-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="proof2-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="proof2-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="proof2-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="proof2-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="proof2-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="proof2-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="proof2-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="proof2-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="proof2-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="proof2-spatial-canvas-courtyard" transform="translate(171 113) rotate(16)" style="stroke:#757c70;stroke-width:.7;fill:none">
+<path d="M-119 0V9C-119 38-96 50-69 50H69C96 50 119 38 119 9V0" fill="#e9ece2" />
+<rect x="-119" y="-43" width="238" height="86" rx="43" fill="#fff" />
+<rect x="-113" y="-37" width="226" height="74" rx="37" fill="none" stroke="#bfc7b6" stroke-width=".5" />
+
+<path d="M-91 7H-55Q-49 7-49 1V-9Q-49-18-39-18H-1Q10-18 10-8V10Q10 17 20 17H82" class="proposal-line" stroke-width="1.2" />
+<path d="M-29-18V13Q-29 26-16 26H19Q29 26 29 13V-16Q29-27 40-27H64Q75-27 75-17V17" class="proposal-line" />
+
+<g transform="translate(-91 7)" style="stroke:#757c70;stroke-width:.65;fill:none"><rect x="-10" y="-12" width="20" height="24" rx="2" fill="#fff" /><path d="M-10-6H10M-6-9h1M-3-9h1M0-9h1M-5-1h10M-5 3h7M-5 7h9" /></g>
+<g transform="translate(-29 -18)" style="stroke:#757c70;stroke-width:.65;fill:none"><rect x="-13" y="-12" width="26" height="23" rx="2" fill="#f3f5ee" /><path d="M-13-6H13M-8-9h1M-5-9h1M-2-9h1M-8-1H7M-8 3H3M-8 7H6" /></g>
+<g transform="translate(-16 26)" style="stroke:#b9c0b1;stroke-width:.55;fill:none"><rect x="-10" y="-11" width="20" height="21" rx="2" fill="#fff" stroke-dasharray="1.7 1.7" /><path d="M-10-5H10M-5-1H5M-5 3H2" /></g>
+<g transform="translate(51 -27)" style="stroke:#757c70;stroke-width:.65;fill:none"><rect x="-11" y="-11" width="22" height="22" rx="2" fill="#fff" /><path d="M-11-5H11M-6-8h1M-3-8h1M0-8h1M-6 0H6M-6 4H3" /></g>
+<g transform="translate(82 17)" style="stroke:#656e5d;stroke-width:.8;fill:none"><rect x="-12" y="-13" width="24" height="25" rx="2" fill="#fff" /><path d="M-12-6H12M-7-9h1M-4-9h1M-1-9h1M-7-1H6M-7 3H3M-7 7H7" /></g>
+
+<path d="M-7-31H6V-20H-7ZM-4-28H3M-4-25H1M-7-22L-14-18" fill="#f1efdf" stroke="#999e88" stroke-width=".5" />
+<circle cx="10" cy="0" r="1.5" fill="#67735b" stroke="none" />
+<path d="M-109 17Q-100 35-79 36M-62 47V52M-15 47V52M32 47V52M78 47V52" class="proposal-faint" />
+</g></svg><text x="42" y="873" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">一个完整底盘，容纳来路、分支、关闭页与笔记。</text><line x1="742" y1="526" x2="1395" y2="526" stroke="#e3e7de" stroke-width="1"/><text x="742" y="560" fill="#9ca590" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">04</text><text x="780" y="560" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="21" font-weight="400">AI CAD</text><text x="1392" y="560" fill="#8d9782" stroke="none" text-anchor="end" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="13" font-weight="400">保持原状</text><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="620" height="259" viewBox="322 383 391 215" role="img" aria-labelledby="proof3-asset-title" x="757" y="580"><title id="proof3-asset-title">04-aicad-unchanged</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#proof3-crop-rows); }
+  .mesh { stroke:none; fill:url(#proof3-field-grid); }
+</style>
+<pattern id="proof3-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="proof3-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="proof3-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="proof3-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="proof3-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="proof3-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="proof3-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="proof3-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="proof3-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="proof3-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="proof3-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="proof3-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="proof3-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="proof3-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="proof3-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="proof3-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="proof3-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="proof3-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="proof3-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="proof3-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="proof3-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="proof3-west-court" inkscape:groupmode="layer" inkscape:label="08 · 西侧网格场地 / west court"><title>08 · 西侧网格场地 / west court</title>
+<rect x="335" y="478" width="73" height="61" class="paper" />
+<rect x="340" y="482" width="64" height="51" class="" />
+<rect x="344" y="485" width="56" height="43" class="" />
+<path d="M348.00 485.00L348.00 528.00" class="fine" />
+<path d="M352.00 485.00L352.00 528.00" class="fine" />
+<path d="M356.00 485.00L356.00 528.00" class="fine" />
+<path d="M360.00 485.00L360.00 528.00" class="fine" />
+<path d="M364.00 485.00L364.00 528.00" class="fine" />
+<path d="M368.00 485.00L368.00 528.00" class="fine" />
+<path d="M372.00 485.00L372.00 528.00" class="fine" />
+<path d="M376.00 485.00L376.00 528.00" class="fine" />
+<path d="M380.00 485.00L380.00 528.00" class="fine" />
+<path d="M384.00 485.00L384.00 528.00" class="fine" />
+<path d="M388.00 485.00L388.00 528.00" class="fine" />
+<path d="M392.00 485.00L392.00 528.00" class="fine" />
+<path d="M396.00 485.00L396.00 528.00" class="fine" />
+<path d="M344.00 489.00L400.00 489.00" class="fine" />
+<path d="M344.00 493.00L400.00 493.00" class="fine" />
+<path d="M344.00 497.00L400.00 497.00" class="fine" />
+<path d="M344.00 501.00L400.00 501.00" class="fine" />
+<path d="M344.00 505.00L400.00 505.00" class="fine" />
+<path d="M344.00 509.00L400.00 509.00" class="fine" />
+<path d="M344.00 513.00L400.00 513.00" class="fine" />
+<path d="M344.00 517.00L400.00 517.00" class="fine" />
+<path d="M344.00 521.00L400.00 521.00" class="fine" />
+<path d="M344.00 525.00L400.00 525.00" class="fine" />
+<rect x="345" y="486" width="26" height="15" class="paper" />
+<path d="M345.00 502.00L372.00 502.00" class="strong" />
+<path d="M333 542H411M331 476V542" class="faint" />
+<g transform="translate(454 456) rotate(18)">
+<rect x="-17" y="-34" width="36" height="69" class="paper" />
+<rect x="-13" y="-29" width="28" height="11" class="" />
+<rect x="-13" y="-14" width="28" height="42" class="fine" />
+<rect x="-11" y="-10" width="4" height="4" class="" />
+<path d="M-12.00 -11.00L-6.00 -11.00" class="strong" />
+<path d="M-6.00 -10.00L-6.00 -5.00" class="fine" />
+<rect x="-11" y="1" width="4" height="4" class="" />
+<path d="M-12.00 0.00L-6.00 0.00" class="strong" />
+<path d="M-6.00 1.00L-6.00 6.00" class="fine" />
+<rect x="-11" y="12" width="4" height="4" class="" />
+<path d="M-12.00 11.00L-6.00 11.00" class="strong" />
+<path d="M-6.00 12.00L-6.00 17.00" class="fine" />
+<rect x="-11" y="23" width="4" height="4" class="" />
+<path d="M-12.00 22.00L-6.00 22.00" class="strong" />
+<path d="M-6.00 23.00L-6.00 28.00" class="fine" />
+<rect x="-2" y="-10" width="4" height="4" class="" />
+<path d="M-3.00 -11.00L3.00 -11.00" class="strong" />
+<path d="M3.00 -10.00L3.00 -5.00" class="fine" />
+<rect x="-2" y="1" width="4" height="4" class="" />
+<path d="M-3.00 0.00L3.00 0.00" class="strong" />
+<path d="M3.00 1.00L3.00 6.00" class="fine" />
+<rect x="-2" y="12" width="4" height="4" class="" />
+<path d="M-3.00 11.00L3.00 11.00" class="strong" />
+<path d="M3.00 12.00L3.00 17.00" class="fine" />
+<rect x="-2" y="23" width="4" height="4" class="" />
+<path d="M-3.00 22.00L3.00 22.00" class="strong" />
+<path d="M3.00 23.00L3.00 28.00" class="fine" />
+<rect x="7" y="-10" width="4" height="4" class="" />
+<path d="M6.00 -11.00L12.00 -11.00" class="strong" />
+<path d="M12.00 -10.00L12.00 -5.00" class="fine" />
+<rect x="7" y="1" width="4" height="4" class="" />
+<path d="M6.00 0.00L12.00 0.00" class="strong" />
+<path d="M12.00 1.00L12.00 6.00" class="fine" />
+<rect x="7" y="12" width="4" height="4" class="" />
+<path d="M6.00 11.00L12.00 11.00" class="strong" />
+<path d="M12.00 12.00L12.00 17.00" class="fine" />
+<rect x="7" y="23" width="4" height="4" class="" />
+<path d="M6.00 22.00L12.00 22.00" class="strong" />
+<path d="M12.00 23.00L12.00 28.00" class="fine" />
+</g>
+<use href="#proof3-person" transform="translate(433 499) rotate(0) scale(0.53)" />
+<use href="#proof3-person" transform="translate(439 505) rotate(0) scale(0.53)" />
+<use href="#proof3-person" transform="translate(422 511) rotate(0) scale(0.53)" />
+<use href="#proof3-person" transform="translate(423 521) rotate(0) scale(0.53)" />
+<use href="#proof3-person" transform="translate(429 516) rotate(0) scale(0.53)" />
+</g>
+<g id="proof3-amphitheatre-and-dish" inkscape:groupmode="layer" inkscape:label="09 · 阶梯剧场与碟形装置 / amphitheatre and dish"><title>09 · 阶梯剧场与碟形装置 / amphitheatre and dish</title>
+<path d="M533.0515939836707 459.13955507773665A61 61 0 0 1 594.2551448983917 420.1485929341507L593.6970931084386 428.1291053362293A53 53 0 0 0 540.5202373956483 462.0064986740991Z" class="paper" />
+<path d="M536.14 452.36L543.20 456.12" class="fine" />
+<path d="M543.27 441.79L549.40 446.93" class="fine" />
+<path d="M552.44 432.93L557.37 439.24" class="fine" />
+<path d="M563.26 426.17L566.77 433.36" class="fine" />
+<path d="M575.24 421.81L577.18 429.57" class="fine" />
+<path d="M587.87 420.04L588.15 428.03" class="fine" />
+<use href="#proof3-person" transform="translate(543.886031320628 447.49624061932906) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(563.2401209212043 430.6719872070412) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(586.0238809965848 424.13884913519) rotate(0) scale(0.65)" />
+<path d="M543.3209786751399 463.08160252273495A50 50 0 0 1 593.4878236872063 431.1217974870088L592.9297718972532 439.1023098890874A42 42 0 0 0 550.7896220871176 465.9485461190974Z" class="paper" />
+<path d="M545.85 457.53L552.92 461.28" class="fine" />
+<path d="M551.70 448.86L557.83 454.00" class="fine" />
+<path d="M559.22 441.60L564.14 447.90" class="fine" />
+<path d="M568.08 436.06L571.59 443.25" class="fine" />
+<path d="M577.90 432.49L579.84 440.25" class="fine" />
+<path d="M588.26 431.03L588.53 439.03" class="fine" />
+<use href="#proof3-person" transform="translate(552.7852182587524 453.96187839454626) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(568.404308111849 440.38441072848934) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(586.7912022077702 435.1120536880481) rotate(0) scale(0.65)" />
+<path d="M553.5903633666092 467.02364996773326A39 39 0 0 1 592.7205024760209 442.09500203986687L592.1624506860679 450.0755144419455A31 31 0 0 0 561.0590067785868 469.8905935640957Z" class="paper" />
+<path d="M555.57 462.69L562.63 466.45" class="fine" />
+<path d="M560.12 455.93L566.25 461.07" class="fine" />
+<path d="M565.99 450.27L570.91 456.57" class="fine" />
+<path d="M572.90 445.95L576.41 453.14" class="fine" />
+<path d="M580.57 443.16L582.50 450.92" class="fine" />
+<path d="M588.64 442.02L588.92 450.02" class="fine" />
+<use href="#proof3-person" transform="translate(561.6844051968768 460.42751616976346) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(573.5684953024938 450.09683424993756) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(587.5585234189556 446.08525824090617) rotate(0) scale(0.65)" />
+<path d="M563.8597480580784 470.9656974127316A28 28 0 0 1 591.9531812648355 453.0682065927249L591.3951294748825 461.0487189948035A20 20 0 0 0 571.328391470056 473.832641009094Z" class="paper" />
+<path d="M565.28 467.85L572.34 471.61" class="fine" />
+<path d="M568.55 463.00L574.68 468.14" class="fine" />
+<path d="M572.76 458.94L577.69 465.24" class="fine" />
+<path d="M577.73 455.83L581.23 463.02" class="fine" />
+<path d="M583.23 453.83L585.16 461.59" class="fine" />
+<path d="M589.02 453.02L589.30 461.01" class="fine" />
+<use href="#proof3-person" transform="translate(570.5835921350013 466.89315394498067) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(578.7326824931387 459.8092577713858) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(588.325844630141 457.0584627937642) rotate(0) scale(0.65)" />
+<path d="M576 480L576 473L589 469V476ZM577 474L589 470" />
+<g transform="translate(685 478) rotate(-24)">
+<path d="M-14 13H13L7 28H-19Z" class="paper" />
+<path d="M-5 1L-11 20L2 20L-2 1M-11 20L6 26M-3 8L6 19" />
+<ellipse cx="0" cy="-6" rx="11.5" ry="27" class="paper" />
+<path d="M-10-19Q9-6-8 9M0-32V20M-9-19L6-4L-7 10M-9-19L4-16L6-4L7 5L-7 10" class="fine" />
+<path d="M-11 0L7-8M-8-3L5-7" class="strong" />
+</g>
+<rect x="671" y="392.3" width="6" height="3.5" class="paper" />
+<path d="M672.00 391.50L676.00 391.50" class="strong" />
+<path d="M677.00 393.00L677.00 396.00" class="strong" />
+<rect x="682" y="392.3" width="6" height="3.5" class="paper" />
+<path d="M683.00 391.50L687.00 391.50" class="strong" />
+<path d="M688.00 393.00L688.00 396.00" class="strong" />
+<rect x="671" y="401.3" width="6" height="3.5" class="paper" />
+<path d="M672.00 400.50L676.00 400.50" class="strong" />
+<path d="M677.00 402.00L677.00 405.00" class="strong" />
+<rect x="684" y="402.3" width="6" height="3.5" class="paper" />
+<path d="M685.00 401.50L689.00 401.50" class="strong" />
+<path d="M690.00 403.00L690.00 406.00" class="strong" />
+<rect x="671" y="417.3" width="6" height="3.5" class="paper" />
+<path d="M672.00 416.50L676.00 416.50" class="strong" />
+<path d="M677.00 418.00L677.00 421.00" class="strong" />
+<rect x="682" y="417.3" width="6" height="3.5" class="paper" />
+<path d="M683.00 416.50L687.00 416.50" class="strong" />
+<path d="M688.00 418.00L688.00 421.00" class="strong" />
+<use href="#proof3-person" transform="translate(660 389) rotate(0) scale(0.48)" />
+<use href="#proof3-person" transform="translate(700 398) rotate(0) scale(0.48)" />
+<use href="#proof3-person" transform="translate(705 416) rotate(0) scale(0.48)" />
+<use href="#proof3-person" transform="translate(664 425) rotate(0) scale(0.48)" />
+</g>
+<g id="proof3-central-grove" inkscape:groupmode="layer" inkscape:label="10 · 中央树荫与休憩点 / central grove"><title>10 · 中央树荫与休憩点 / central grove</title>
+<rect x="493" y="474" width="13" height="30" class="strong" style="fill:url(#proof3-dense-hatch)" />
+<rect x="491" y="474" width="2" height="30" class="solid" />
+<path d="M490.00 504.00L507.00 504.00" class="fine" />
+<path d="M494.00 504.00L494.00 512.00" class="fine" />
+<path d="M499.00 504.00L499.00 512.00" class="fine" />
+<path d="M504.00 504.00L504.00 512.00" class="fine" />
+<use href="#proof3-canopy" transform="translate(450 568) rotate(0) scale(1.05)" />
+<use href="#proof3-canopy" transform="translate(482 564) rotate(0) scale(1.12)" />
+<use href="#proof3-canopy" transform="translate(507 572) rotate(0) scale(0.87)" />
+<use href="#proof3-canopy" transform="translate(579 517) rotate(0) scale(0.8)" />
+<use href="#proof3-canopy" transform="translate(606 508) rotate(0) scale(0.9)" />
+<use href="#proof3-canopy" transform="translate(607 526) rotate(0) scale(0.7)" />
+<use href="#proof3-bench" transform="translate(562 537) rotate(0) scale(0.8)" />
+<use href="#proof3-bench" transform="translate(583 536) rotate(0) scale(1)" />
+<use href="#proof3-bench" transform="translate(607 541) rotate(0) scale(0.8)" />
+<use href="#proof3-bench" transform="translate(619 545) rotate(-35) scale(0.75)" />
+<use href="#proof3-bench" transform="translate(488 523) rotate(0) scale(0.7)" />
+<use href="#proof3-person" transform="translate(545 541) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(556 552) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(581 547) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(602 542) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(616 542) rotate(0) scale(0.65)" />
+<use href="#proof3-person" transform="translate(481 531) rotate(0) scale(0.65)" />
+<use href="#proof3-table" transform="translate(566 527) rotate(0) scale(0.65)" />
+<use href="#proof3-table" transform="translate(586 527) rotate(0) scale(0.65)" />
+<use href="#proof3-table" transform="translate(603 531) rotate(0) scale(0.65)" />
+</g>
+</svg><text x="742" y="873" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">网格、倾斜地块、阶梯、装置、树荫座椅全部保留。</text><line x1="42" y1="926" x2="695" y2="926" stroke="#e3e7de" stroke-width="1"/><text x="42" y="960" fill="#9ca590" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">05</text><text x="80" y="960" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="21" font-weight="400">SiteScout</text><text x="692" y="960" fill="#8d9782" stroke="none" text-anchor="end" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="13" font-weight="400">待确认点色</text><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="620" height="259" viewBox="799 347 281 159" role="img" aria-labelledby="proof4-asset-title" x="57" y="980"><title id="proof4-asset-title">SiteScout · 原街区与三间彩色小屋</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#proof4-crop-rows); }
+  .mesh { stroke:none; fill:url(#proof4-field-grid); }
+</style>
+<pattern id="proof4-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="proof4-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="proof4-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="proof4-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="proof4-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="proof4-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="proof4-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="proof4-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="proof4-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="proof4-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="proof4-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="proof4-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="proof4-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="proof4-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="proof4-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="proof4-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="proof4-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="proof4-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="proof4-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="proof4-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="proof4-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="proof4-east-building-and-garden" inkscape:groupmode="layer" inkscape:label="11 · 东侧建筑、树带与花园 / east garden"><title>11 · 东侧建筑、树带与花园 / east garden</title>
+<rect x="966" y="379" width="77" height="58" class="paper" />
+<rect x="969" y="382" width="17" height="22" class="" />
+<path d="M977.50 382.00L977.50 404.00" class="fine" />
+<path d="M969.00 389.00L986.00 389.00" class="strong" />
+<path d="M969.00 396.00L986.00 396.00" class="fine" />
+<path d="M971.00 384.00L971.00 387.00" class="fine" />
+<path d="M981.00 397.00L981.00 402.00" class="strong" />
+<rect x="969" y="415" width="17" height="22" class="" />
+<path d="M977.50 415.00L977.50 437.00" class="fine" />
+<path d="M969.00 422.00L986.00 422.00" class="strong" />
+<path d="M969.00 429.00L986.00 429.00" class="fine" />
+<path d="M971.00 417.00L971.00 420.00" class="fine" />
+<path d="M981.00 430.00L981.00 435.00" class="strong" />
+<rect x="996" y="382" width="17" height="22" class="" />
+<path d="M1004.50 382.00L1004.50 404.00" class="fine" />
+<path d="M996.00 389.00L1013.00 389.00" class="strong" />
+<path d="M996.00 396.00L1013.00 396.00" class="fine" />
+<path d="M998.00 384.00L998.00 387.00" class="fine" />
+<path d="M1008.00 397.00L1008.00 402.00" class="strong" />
+<rect x="996" y="415" width="17" height="22" class="" />
+<path d="M1004.50 415.00L1004.50 437.00" class="fine" />
+<path d="M996.00 422.00L1013.00 422.00" class="strong" />
+<path d="M996.00 429.00L1013.00 429.00" class="fine" />
+<path d="M998.00 417.00L998.00 420.00" class="fine" />
+<path d="M1008.00 430.00L1008.00 435.00" class="strong" />
+<rect x="1023" y="382" width="17" height="22" class="" />
+<path d="M1031.50 382.00L1031.50 404.00" class="fine" />
+<path d="M1023.00 389.00L1040.00 389.00" class="strong" />
+<path d="M1023.00 396.00L1040.00 396.00" class="fine" />
+<path d="M1025.00 384.00L1025.00 387.00" class="fine" />
+<path d="M1035.00 397.00L1035.00 402.00" class="strong" />
+<rect x="1023" y="415" width="17" height="22" class="" />
+<path d="M1031.50 415.00L1031.50 437.00" class="fine" />
+<path d="M1023.00 422.00L1040.00 422.00" class="strong" />
+<path d="M1023.00 429.00L1040.00 429.00" class="fine" />
+<path d="M1025.00 417.00L1025.00 420.00" class="fine" />
+<path d="M1035.00 430.00L1035.00 435.00" class="strong" />
+<use href="#proof4-canopy" transform="translate(975 366) rotate(0) scale(0.94)" />
+<use href="#proof4-canopy" transform="translate(1008 366) rotate(0) scale(1.28)" />
+<use href="#proof4-canopy" transform="translate(1031 369) rotate(0) scale(0.57)" />
+<use href="#proof4-canopy" transform="translate(880 398) rotate(0) scale(1.02)" />
+<use href="#proof4-canopy" transform="translate(913 399) rotate(0) scale(1.05)" />
+<use href="#proof4-canopy" transform="translate(936 401) rotate(0) scale(0.85)" />
+<use href="#proof4-canopy" transform="translate(885 424) rotate(0) scale(0.8)" />
+<use href="#proof4-canopy" transform="translate(923 425) rotate(0) scale(1.13)" />
+<use href="#proof4-canopy" transform="translate(946 429) rotate(0) scale(0.72)" />
+<use href="#proof4-canopy" transform="translate(957 445) rotate(0) scale(0.92)" />
+<use href="#proof4-canopy" transform="translate(985 442) rotate(0) scale(1.16)" />
+<use href="#proof4-canopy" transform="translate(1025 446) rotate(0) scale(1.1)" />
+<use href="#proof4-canopy" transform="translate(1036 432) rotate(0) scale(0.7)" />
+<g transform="translate(850 410)">
+<path d="M-26-3V5C-24 27 24 28 26 5V-3" class="paper" />
+<ellipse cx="0" cy="0" rx="26" ry="18" class="paper" />
+<ellipse cx="0" cy="0" rx="22" ry="14" class="" />
+<path d="M6.00 0.00L22.00 0.00" class="fine" />
+<path d="M5.20 2.00L19.05 7.00" class="fine" />
+<path d="M3.00 3.46L11.00 12.12" class="fine" />
+<path d="M0.00 4.00L0.00 14.00" class="fine" />
+<path d="M-3.00 3.46L-11.00 12.12" class="fine" />
+<path d="M-5.20 2.00L-19.05 7.00" class="fine" />
+<path d="M-6.00 0.00L-22.00 0.00" class="fine" />
+<path d="M-5.20 -2.00L-19.05 -7.00" class="fine" />
+<path d="M-3.00 -3.46L-11.00 -12.12" class="fine" />
+<path d="M-0.00 -4.00L-0.00 -14.00" class="fine" />
+<path d="M3.00 -3.46L11.00 -12.12" class="fine" />
+<path d="M5.20 -2.00L19.05 -7.00" class="fine" />
+<ellipse cx="0" cy="0" rx="6" ry="4" class="paper" />
+<path d="M-26 5Q0 37 26 5" class="fine" />
+</g>
+<path d="M809 455Q834 449 850 459L877 467L915 475L901 492L873 498L853 488L828 470L809 465Z" class="paper" />
+<path d="M811.00 452.16L811.00 448.51" class="fine" />
+<path d="M813.85 454.23L813.85 451.68" class="fine" />
+<path d="M816.70 452.96L816.70 449.80" class="fine" />
+<path d="M819.55 453.53L819.55 449.66" class="fine" />
+<path d="M822.40 455.98L822.40 454.26" class="fine" />
+<path d="M825.25 456.28L825.25 452.37" class="fine" />
+<path d="M828.10 455.72L828.10 453.47" class="fine" />
+<path d="M830.95 457.84L830.95 454.34" class="fine" />
+<path d="M833.80 457.86L833.80 453.75" class="fine" />
+<path d="M836.65 458.35L836.65 456.28" class="fine" />
+<path d="M839.50 458.29L839.50 455.75" class="fine" />
+<path d="M842.35 461.06L842.35 458.58" class="fine" />
+<path d="M845.20 461.96L845.20 458.65" class="fine" />
+<path d="M848.05 462.76L848.05 459.31" class="fine" />
+<path d="M850.90 461.72L850.90 459.03" class="fine" />
+<path d="M853.75 464.00L853.75 460.29" class="fine" />
+<path d="M856.60 464.27L856.60 461.40" class="fine" />
+<path d="M859.45 464.58L859.45 460.11" class="fine" />
+<path d="M862.30 465.09L862.30 463.10" class="fine" />
+<path d="M865.15 464.10L865.15 461.26" class="fine" />
+<path d="M868.00 467.09L868.00 465.39" class="fine" />
+<path d="M870.85 465.47L870.85 462.47" class="fine" />
+<path d="M873.70 465.99L873.70 462.65" class="fine" />
+<path d="M876.55 468.93L876.55 465.19" class="fine" />
+<path d="M879.40 467.13L879.40 464.26" class="fine" />
+<path d="M882.25 469.94L882.25 467.07" class="fine" />
+<path d="M885.10 469.03L885.10 465.18" class="fine" />
+<path d="M887.95 471.39L887.95 467.14" class="fine" />
+<path d="M890.80 471.91L890.80 467.51" class="fine" />
+<path d="M893.65 470.63L893.65 467.73" class="fine" />
+<path d="M896.50 472.98L896.50 468.92" class="fine" />
+<path d="M899.35 474.17L899.35 471.44" class="fine" />
+<path d="M902.20 472.47L902.20 470.56" class="fine" />
+<path d="M905.05 474.55L905.05 470.32" class="fine" />
+<path d="M907.90 473.83L907.90 471.93" class="fine" />
+<use href="#proof4-shrub" transform="translate(835 463) rotate(0) scale(0.57)" />
+<use href="#proof4-person" transform="translate(846 466) rotate(0) scale(0.7)" />
+<use href="#proof4-person" transform="translate(868 484) rotate(0) scale(0.7)" />
+<use href="#proof4-person" transform="translate(880 482) rotate(0) scale(0.7)" />
+<use href="#proof4-person" transform="translate(858 478) rotate(0) scale(0.7)" />
+<use href="#proof4-canopy" transform="translate(915 479) rotate(0) scale(0.8)" />
+<use href="#proof4-canopy" transform="translate(939 477) rotate(0) scale(0.73)" />
+<rect x="946" y="463" width="41" height="25" class="paper" />
+<rect x="951" y="466" width="21" height="11" class="" />
+<rect x="954" y="468" width="14" height="7" class="" />
+<rect x="977" y="465" width="6" height="8" class="" />
+<rect x="977" y="478" width="5" height="5" class="" />
+<rect x="951" y="481" width="13" height="3" class="" />
+<path d="M954 468L957 471L955 474M964 468L967 471L965 475" class="fine" />
+<use href="#proof4-person" transform="translate(992 463) rotate(0) scale(0.72)" />
+<use href="#proof4-person" transform="translate(997 467) rotate(0) scale(0.72)" />
+<use href="#proof4-person" transform="translate(1002 472) rotate(0) scale(0.72)" />
+<use href="#proof4-person" transform="translate(1006 464) rotate(0) scale(0.72)" />
+<use href="#proof4-person" transform="translate(988 470) rotate(0) scale(0.72)" />
+<rect x="876" y="510" width="37" height="5" class="strong" style="fill:url(#proof4-dense-hatch)" />
+<rect x="876" y="521" width="37" height="5" class="strong" style="fill:url(#proof4-dense-hatch)" />
+<path d="M881.00 526.00L881.00 534.00" class="fine" />
+<path d="M891.00 526.00L891.00 534.00" class="fine" />
+<path d="M904.00 526.00L904.00 534.00" class="fine" />
+<rect x="932" y="514" width="24" height="3" class="" style="fill:url(#proof4-crosshatch)" />
+<use href="#proof4-person" transform="translate(879 537) rotate(0) scale(0.56)" />
+<use href="#proof4-person" transform="translate(898 539) rotate(0) scale(0.56)" />
+<use href="#proof4-person" transform="translate(914 536) rotate(0) scale(0.56)" />
+</g>
+<g transform="translate(929 458) scale(0.8)" style="stroke:#818575;stroke-width:.65;fill:none">
+<path d="M-10-1L0-7L11-1V12L1 18L-10 12Z" fill="#f5ead9" />
+<path d="M1 4L11-1V12L1 18Z" fill="#eeeedd" />
+<path d="M-13-3L-2-18L10-12L13 0L1 7Z" fill="#d7a080" />
+<path d="M-13-3L-2-9L1 7M-2-18L-2-9L10-12" stroke="#9f9f88" stroke-width=".45" />
+<path d="M-6 11V5L-2 7V13M5 7L8 5V9L5 11Z" fill="#fdfdf7" />
+</g><g transform="translate(1056 416) scale(0.82)" style="stroke:#818575;stroke-width:.65;fill:none">
+<path d="M-10-1L0-7L11-1V12L1 18L-10 12Z" fill="#e7efe6" />
+<path d="M1 4L11-1V12L1 18Z" fill="#eeeedd" />
+<path d="M-13-3L-2-18L10-12L13 0L1 7Z" fill="#8dada5" />
+<path d="M-13-3L-2-9L1 7M-2-18L-2-9L10-12" stroke="#9f9f88" stroke-width=".45" />
+<path d="M-6 11V5L-2 7V13M5 7L8 5V9L5 11Z" fill="#fdfdf7" />
+</g><g transform="translate(1018 484) scale(0.73)" style="stroke:#818575;stroke-width:.65;fill:none">
+<path d="M-10-1L0-7L11-1V12L1 18L-10 12Z" fill="#f3edd8" />
+<path d="M1 4L11-1V12L1 18Z" fill="#eeeedd" />
+<path d="M-13-3L-2-18L10-12L13 0L1 7Z" fill="#dbc687" />
+<path d="M-13-3L-2-9L1 7M-2-18L-2-9L10-12" stroke="#9f9f88" stroke-width=".45" />
+<path d="M-6 11V5L-2 7V13M5 7L8 5V9L5 11Z" fill="#fdfdf7" />
+</g></svg><text x="42" y="1273" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">保留原街区与花园，仅增加三间低饱和彩色小屋。</text><line x1="742" y1="926" x2="1395" y2="926" stroke="#e3e7de" stroke-width="1"/><text x="742" y="960" fill="#9ca590" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">06</text><text x="780" y="960" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="21" font-weight="400">Spark</text><text x="1392" y="960" fill="#8d9782" stroke="none" text-anchor="end" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="13" font-weight="400">保持原状</text><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="620" height="259" viewBox="641 466 402 216" role="img" aria-labelledby="proof5-asset-title" x="757" y="980"><title id="proof5-asset-title">06-spark-unchanged</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#proof5-crop-rows); }
+  .mesh { stroke:none; fill:url(#proof5-field-grid); }
+</style>
+<pattern id="proof5-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="proof5-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="proof5-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="proof5-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="proof5-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="proof5-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="proof5-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="proof5-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="proof5-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="proof5-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="proof5-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="proof5-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="proof5-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="proof5-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="proof5-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="proof5-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="proof5-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="proof5-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="proof5-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="proof5-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="proof5-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="proof5-field-textures" inkscape:groupmode="layer" inkscape:label="04 · 田地、网格与地形底纹 / field textures"><title>04 · 田地、网格与地形底纹 / field textures</title>
+<path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" class="field" />
+<path d="M434 102Q451 91 469 96Q484 90 504 96Q520 92 539 96Q557 89 580 98" class="fine" />
+<g clip-path="url(#proof5-north-field-clip)" stroke="#b3b8ac" stroke-width=".28">
+<g transform="translate(469 122) rotate(40)">
+<rect x="-5.0" y="-17.5" width="10" height="35" class="" stroke="none" style="fill:url(#proof5-crosshatch)" />
+</g>
+<g transform="translate(500 102) rotate(31)">
+<rect x="-6.0" y="-12.0" width="12" height="24" class="" stroke="none" style="fill:url(#proof5-crosshatch)" />
+</g>
+<g transform="translate(510 158) rotate(42)">
+<rect x="-7.5" y="-10.0" width="15" height="20" class="" stroke="none" style="fill:url(#proof5-crosshatch)" />
+</g>
+<g transform="translate(562 99) rotate(19)">
+<rect x="-5.5" y="-12.0" width="11" height="24" class="" stroke="none" style="fill:url(#proof5-crosshatch)" />
+</g>
+<g transform="translate(580 153) rotate(59)">
+<rect x="-5.0" y="-16.0" width="10" height="32" class="" stroke="none" style="fill:url(#proof5-crosshatch)" />
+</g>
+<g transform="translate(487 148) rotate(57)">
+<rect x="-4.5" y="-13.5" width="9" height="27" class="" stroke="none" style="fill:url(#proof5-crosshatch)" />
+</g>
+<g transform="translate(558 158) rotate(62)">
+<rect x="-5.5" y="-10.5" width="11" height="21" class="" stroke="none" style="fill:url(#proof5-crosshatch)" />
+</g>
+</g>
+<path d="M716 478L812 479L861 526L926 568L873 668L739 672L677 668L672 606L651 552Z" class="field" />
+<path d="M739 524L809 524L870 579L872 668L739 672Z" class="mesh" />
+<path d="M813 479L829 525L924 569L895 624L865 579L814 546Z" fill="url(#proof5-crosshatch)" stroke="none" opacity=".62" />
+<path d="M651 553Q648 587 666 617L676 668L739 672M739 524L739 672M873 668L926 568" class="faint" />
+<use href="#proof5-tractor" transform="translate(774 634) rotate(0) scale(0.9)" />
+<use href="#proof5-tractor" transform="translate(507 142) rotate(0) scale(0.9)" />
+<path d="M537.00 130.00L537.00 145.00" class="fine" />
+<path d="M537 130l5 1l-5 2" class="strong" />
+<use href="#proof5-person" transform="translate(522 143) rotate(0) scale(0.72)" />
+</g>
+<g id="proof5-glasshouse" inkscape:groupmode="layer" inkscape:label="12 · 玻璃温室与种植筒 / glasshouse"><title>12 · 玻璃温室与种植筒 / glasshouse</title>
+<g transform="translate(984 578) rotate(29)">
+<path d="M-30-13H30V25H-30Z" class="paper" />
+<path d="M-30 25H30V29H-30ZM30-13L34-17V24L30 29M-30-13L-26-17H34" class="fine" />
+<path d="M-30 25V-13L-20-28L-10-13V25M-20-28V10M-30-13L-10 25" />
+<path d="M-30.00 -5.00L-10.00 -5.00" class="fine" />
+<path d="M-30.00 5.00L-10.00 5.00" class="fine" />
+<path d="M-30.00 15.00L-10.00 15.00" class="fine" />
+<path d="M-20.00 -25.00L-10.00 -10.00" class="fine" />
+<path d="M-20.00 -15.00L-10.00 0.00" class="fine" />
+<rect x="-23" y="20" width="5" height="5" class="" />
+<path d="M-10 25V-13L0-28L10-13V25M0-28V10M-10-13L10 25" />
+<path d="M-10.00 -5.00L10.00 -5.00" class="fine" />
+<path d="M-10.00 5.00L10.00 5.00" class="fine" />
+<path d="M-10.00 15.00L10.00 15.00" class="fine" />
+<path d="M0.00 -25.00L10.00 -10.00" class="fine" />
+<path d="M0.00 -15.00L10.00 0.00" class="fine" />
+<rect x="-3" y="20" width="5" height="5" class="" />
+<path d="M10 25V-13L20-28L30-13V25M20-28V10M10-13L30 25" />
+<path d="M10.00 -5.00L30.00 -5.00" class="fine" />
+<path d="M10.00 5.00L30.00 5.00" class="fine" />
+<path d="M10.00 15.00L30.00 15.00" class="fine" />
+<path d="M20.00 -25.00L30.00 -10.00" class="fine" />
+<path d="M20.00 -15.00L30.00 0.00" class="fine" />
+<rect x="17" y="20" width="5" height="5" class="" />
+<path d="M-30 5H30M-30 15H30" class="fine" />
+<path d="M-17 44V61Q-14 65 -11 61V44" class="paper" />
+<ellipse cx="-14" cy="44" rx="3" ry="2" class="" />
+<ellipse cx="-14" cy="61" rx="3" ry="2" class="" />
+<path d="M-16 46V58M-12 46V58" class="fine" />
+<path d="M-4 44V61Q-1 65 2 61V44" class="paper" />
+<ellipse cx="-1" cy="44" rx="3" ry="2" class="" />
+<ellipse cx="-1" cy="61" rx="3" ry="2" class="" />
+<path d="M-3 46V58M1 46V58" class="fine" />
+<path d="M9 44V61Q12 65 15 61V44" class="paper" />
+<ellipse cx="12" cy="44" rx="3" ry="2" class="" />
+<ellipse cx="12" cy="61" rx="3" ry="2" class="" />
+<path d="M10 46V58M14 46V58" class="fine" />
+</g>
+<path d="M943 577Q935 614 959 636L996 649L1024 610L1039 578" class="faint" stroke-dasharray="1 2" />
+</g>
+</svg><text x="742" y="1273" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">田地、温室、种植筒保留，作为小想法的试验地。</text><line x1="42" y1="1326" x2="695" y2="1326" stroke="#e3e7de" stroke-width="1"/><text x="42" y="1360" fill="#9ca590" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">07</text><text x="80" y="1360" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="21" font-weight="400">Graybox</text><text x="692" y="1360" fill="#8d9782" stroke="none" text-anchor="end" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="13" font-weight="400">保留飞机</text><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="620" height="259" viewBox="1105 409 85 85" role="img" aria-labelledby="proof6-asset-title" x="57" y="1380"><title id="proof6-asset-title">07-graybox-aircraft</title><defs>
+<style>
+  :root { --ink:#80847e; --fine:#b1b5ad; --dark:#414740; --paper:#fff; }
+  g { stroke:#80847e; stroke-width:.48; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .fine { stroke:#b1b5ad; stroke-width:.28; fill:none; }
+  .faint { stroke:#d1d4cc; stroke-width:.25; fill:none; }
+  .strong { stroke:#414740; stroke-width:.65; fill:none; }
+  .paper { fill:#fff; }
+  .solid { fill:#414740; stroke:#414740; stroke-width:.25; }
+  .field { stroke:none; fill:url(#proof6-crop-rows); }
+  .mesh { stroke:none; fill:url(#proof6-field-grid); }
+</style>
+<pattern id="proof6-crop-rows" width="5.6" height="5.8" patternUnits="userSpaceOnUse"><path d="M.8 1.1v2.2M2.5 1.1v2.2M4.2 1.1v2.2" fill="none" stroke="#b7bbb2" stroke-width=".26" /></pattern>
+<pattern id="proof6-field-grid" width="6.8" height="6.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)"><path d="M0 0H6.8M0 0V6.8M3.4 1.2v4.3" fill="none" stroke="#c1c5bb" stroke-width=".26" /></pattern>
+<pattern id="proof6-crosshatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V4M0 0H4" fill="none" stroke="#a8ada2" stroke-width=".27" /></pattern>
+<pattern id="proof6-dense-hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><rect width="2.6" height="2.6" fill="#687061" stroke="none" /><path d="M0 0H2.6M0 0V2.6" stroke="#d9ddd3" stroke-width=".25" /></pattern>
+<clipPath id="proof6-north-field-clip"><path d="M434 102Q448 88 472 95Q490 90 516 97Q544 88 580 98L610 151L595 183L538 199L477 181L438 157Z" /></clipPath>
+<g id="proof6-person"><circle cx="0" cy="-3.5" r=".65" class="solid" /><path d="M-.5-2.5L-.8 0H.9L.5-2.5ZM-.35 0l-.5 1.8M.35 0l.5 1.8" class="solid" /></g>
+<g id="proof6-walker"><circle cx="0" cy="-3.3" r=".6" class="solid" /><path d="M0-2.5L-.3-.6M-.3-.7L-1.3 1M-.3-.7L1.1.9M0-2l-1.4.8M0-2l1.3 1.2" class="strong" /></g>
+<g id="proof6-bench"><path d="M-4-2H4V0H-4ZM-3 0V2M3 0V2M-3-2V-3M3-2V-3" class="strong" /><path d="M-4-1H4" /></g>
+<g id="proof6-canopy"><path d="M-17 0C-22 0-21-5-17-5C-18-9-12-11-9-8C-7-13-1-13 2-9C7-12 10-9 11-7C17-9 21-5 17-2C23 2 18 5 13 4L-14 4C-20 6-23 2-17 0Z" class="paper" /><path d="M-15 4v10M-8 4v13M-1 4v11M6 4v15M13 4v10M-13 5v6M8 4v8" /><path d="M-12-2q3-3 6 0M4-3q3-4 7-1" class="fine" /></g>
+<g id="proof6-tree"><path d="M0-7V3M-2 3H2" /><path d="M-4-6L0-16L4-6ZM-3-11L0-19L3-11Z" class="paper" /><path d="M0-17V-7M-3-7L0-10L3-7" class="fine" /></g>
+<g id="proof6-shrub"><path d="M-3 0q-3-3 0-4q0-4 3-2q4-2 3 2q4 3 0 4Z" class="paper" /></g>
+<g id="proof6-chair"><path d="M-2-3H2V0H-2ZM-2 0V3M2 0V3M-2-3V-6H2V-3M-2-4H2" /></g>
+<g id="proof6-table"><ellipse cx="0" cy="0" rx="3.5" ry="1.6" class="paper" /><path d="M-2.5 1v4M2.5 1v4M0 1v4" /></g>
+<g id="proof6-tractor"><circle cx="-4" cy="0" r="2.3" /><circle cx="4" cy=".5" r="1.6" /><path d="M-6-2V-5H0V-2H6V0H-2M-2-5V-7H-6V-5M4-2V-5M-9 1h-4M-10 2h-6" /><path d="M-4-1V-5M-6-4H0" class="fine" /></g>
+<g id="proof6-plane"><path d="M0-23Q2-28 4-24L4-8L18 3L18 6L4 1L3 15L8 20L8 23L1 20L-6 23L-6 20L-2 15L-2 1L-17 6L-17 3L-2-8L-2-22Z" class="paper" /><path d="M1-22V15M-2-8H4M-2 1H4M-5 20H6" class="fine" /></g>
+<g id="proof6-little-plane"><path d="M0-8L1-2L7 1V2L1 0L.7 5L3 7V8L0 6L-3 8V7L-.7 5L-1 0L-7 2V1L-1-2Z" class="solid" /></g>
+<g id="proof6-small-house"><path d="M-4 0V-7L0-10L4-7V0ZM-4-7H4M-1 0V-4H1V0M-3-6h2v1h-2M1-6h2v1H1" class="paper" /></g>
+<g id="proof6-island-garden"><ellipse cx="0" cy="0" rx="4" ry="3.2" /><path d="M-2-1q1-2 3 0v2h-3Z" /><rect x="-12" y="-5" width="4" height="9" /><path d="M-12-2h4M-12 1h4M-10-5v9" class="fine" /><path d="M4-10h4v4H4ZM8-6h4v5H8ZM5-5v5h3M-2-10v3M-2 8v3M1 8v3M4 7v3" /></g>
+<g id="proof6-island-meeting"><path d="M-9-4H6V1H-9ZM-7-4V-7M-2-4V-7M3-4V-7M-7 1V4M-2 1V4M3 1V4M-8-2H4" /><path d="M-9 7H7V11H-9ZM-6 7V4M0 7V4M5 7V4" /></g>
+<g id="proof6-island-desk"><path d="M-8-7H8V-4H-8ZM-6-4V8H-3V-1H4V8H7V-4M-3-1H4M-1-7V-10H3V-7" /></g>
+<g id="proof6-island-study"><path d="M-10-8h3v8h-3ZM-3-6h9v5h-9ZM-3-4h9M-6 4h12v5H-6ZM-6 6H6M-1 4v5" /></g>
+</defs>
+
+<style>
+.proposal-line{fill:none;stroke:#72796e;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
+.proposal-faint{fill:none;stroke:#bfc5b8;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round}
+.proof-label{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#626b5c;stroke:none;font-size:10px}
+</style><g id="proof6-east-aircraft" inkscape:groupmode="layer" inkscape:label="13 · 东端飞机 / eastern aircraft"><title>13 · 东端飞机 / eastern aircraft</title>
+<use href="#proof6-plane" transform="translate(1145 451) rotate(43) scale(1.22)" />
+</g>
+</svg><text x="42" y="1673" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">用乘飞机离场作为进入 Graybox 的方式。</text><line x1="742" y1="1326" x2="1395" y2="1326" stroke="#e3e7de"/><text x="742" y="1360" fill="#9ca590" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">08</text><text x="780" y="1360" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="21" font-weight="400">左侧三个小图</text><text x="742" y="1406" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">上方功能岛 → 保留，作为五个项目的总览目录</text><text x="742" y="1458" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">中部飞行图 → 建议移除，留给作者 / About</text><text x="742" y="1510" fill="#535f4d" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="16" font-weight="400">下方折返线 → 保留，作为 CV / 经历路径</text><text x="742" y="1586" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">它们承担辅助导航；与沿河的作品入口保持分工。</text><text x="742" y="1673" fill="#7d8873" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">三组原图与取舍说明另有独立确认稿。</text><text x="42" y="1741" fill="#949c8e" stroke="none" font-family="PingFang SC,Helvetica Neue,sans-serif" font-size="14" font-weight="400">确认后，再将这些元素放回蜿蜒的河畔。当前河畔底稿与首页保持现状。</text></svg>

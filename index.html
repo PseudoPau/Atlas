@@ -22,6 +22,8 @@
   .hud.top span{display:block;margin-top:3px;font-size:10px;letter-spacing:.12em;color:var(--muted)}
   .hud.nav{right:26px;top:16px;pointer-events:auto;font-size:11px;letter-spacing:.08em}
   .hud.nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;margin-left:16px}
+  .hud.nav button{font-size:11px;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 10px;background:#ffffffe6}
+  .hud.nav button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
   .hud.nav a:hover{color:var(--accent);border-color:var(--accent)}
   .hud.bottom{left:26px;bottom:14px;font-size:10px;letter-spacing:.06em;color:var(--muted)}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:#353b3bef;color:#fff;
@@ -38,7 +40,7 @@
 <body>
 <div id="map" aria-label="Atlas 场地地图：沿河布置的作品、信息入口与可玩物件"></div>
 <div class="hud top"><b>ATLAS</b><span>作品之间</span></div>
-<div class="hud nav"><a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a></div>
+<div class="hud nav"><button id="followToggle" type="button" aria-pressed="false">跟随方块</button><a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a></div>
 <div class="hud bottom">方向键/WASD 走动（河上会随水漂）· 空格跳 · F 翻滚 · 点作品方块会跳过去 · 点草地种花 · 点车站发车</div>
 <div id="toast" role="status"></div>
 <div id="reader" hidden>
@@ -160,6 +162,21 @@ function initWater(svg){
     toast('飞到左上，开始新一圈');
   }
   window.__atlasCube={get:()=>({...pos}),set:(x,y)=>{pos.x=x;pos.y=y;}};
+  const FULL={x:0,y:0,w:1500,h:1120};
+  let view={...FULL},follow=false;
+  const followBtn=document.getElementById('followToggle');
+  if(followBtn)followBtn.onclick=()=>{follow=!follow;followBtn.setAttribute('aria-pressed',String(follow));followBtn.textContent=follow?'回到全图':'跟随方块';};
+  function updateView(dt){
+    const w=follow?760:FULL.w, h=follow?760*1120/1500:1120;
+    const tx=follow?Math.min(1500-w,Math.max(0,pos.x-w/2)):0;
+    const ty=follow?Math.min(1120-h,Math.max(0,pos.y-h/2)):0;
+    const k=Math.min(1,dt*4);
+    view.x+=((follow?tx:0)-view.x)*k;
+    view.y+=((follow?ty:0)-view.y)*k;
+    view.w+=(w-view.w)*k;
+    view.h+=(h-view.h)*k;
+    svg.setAttribute('viewBox',`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`);
+  }
   const ease=t=>t*t*(3-2*t);
   cubeApi={
     walkTo(target,onDone){
@@ -179,6 +196,7 @@ function initWater(svg){
       body.setAttribute('transform',`translate(0 ${(-lift).toFixed(1)}) scale(1 ${(1-Math.sin(k*Math.PI*walk.hops)*.12).toFixed(2)})`);
       cube.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${(k*12).toFixed(1)})`);
       if(k>=1){const done=walk.onDone;walk=null;vel={x:0,y:0};if(done)done();}
+      updateView(dt);
       requestAnimationFrame(step);return;
     }
     let ax=0,ay=0;
@@ -213,6 +231,7 @@ function initWater(svg){
     const k2=Math.max(.35,1-jump/26);
     shadow.setAttribute('rx',(11*k2).toFixed(1));shadow.setAttribute('ry',(4*k2).toFixed(1));
     shadow.setAttribute('opacity',(0.12*k2+0.02).toFixed(2));
+    updateView(dt);
     requestAnimationFrame(step);
   }
   requestAnimationFrame(step);

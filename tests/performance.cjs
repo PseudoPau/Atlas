@@ -23,28 +23,7 @@ fs.mkdirSync(OUTPUT,{recursive:true});
 
 // Control frame timestamps, timers and randomness, so comparison does not confuse
 // a higher frame rate with a change in the movement equations or visual output.
-function deterministicClock(){
-  let now=1000,next=0,seed=1234567;
-  const frames=new Map(),timers=new Map();
-  performance.now=()=>now;
-  Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  window.requestAnimationFrame=fn=>{const id=++next;frames.set(id,fn);return id;};
-  window.cancelAnimationFrame=id=>frames.delete(id);
-  window.setTimeout=(fn,ms=0,...args)=>{const id=++next;timers.set(id,{at:now+Number(ms),fn,args});return id;};
-  window.clearTimeout=id=>timers.delete(id);
-  window.__advance=(count,dt)=>{
-    for(let i=0;i<count;i++){
-      now+=dt;
-      for(const [id,t] of [...timers])if(t.at<=now){timers.delete(id);t.fn(...t.args);}
-      const pending=[...frames.values()];frames.clear();for(const fn of pending)fn(now);
-    }
-  };
-  window.__nativeCalls={points:0,lengths:0};
-  for(const [name,key] of [['getPointAtLength','points'],['getTotalLength','lengths']]){
-    const original=SVGGeometryElement.prototype[name];
-    SVGGeometryElement.prototype[name]=function(...args){window.__nativeCalls[key]++;return original.apply(this,args);};
-  }
-}
+const {deterministicClock}=require('./helpers/clock.cjs');
 
 async function main(){
   const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
@@ -69,10 +48,11 @@ async function main(){
     return page.evaluate(()=>({
       svg:document.querySelector('#map svg').outerHTML,
       cube:window.__atlasCube.get(),reader:document.getElementById('reader').hidden,
+      state:window.__atlasCube.getState(),
       content:document.getElementById('readerBody').innerHTML,hash:location.hash,
       toast:document.getElementById('toast').outerHTML,
       tip:document.getElementById('tip').outerHTML,
-      controls:['followToggle','speedValue','editToggle'].map(id=>document.getElementById(id).outerHTML),
+      controls:['riverToggle','plantToggle','cubeStatus','followToggle','speedValue','editToggle'].map(id=>document.getElementById(id).outerHTML),
       export:document.getElementById('edOut')?.value||'',
       readout:document.getElementById('edReadout')?.outerHTML||''
     }));
@@ -121,12 +101,12 @@ async function main(){
       return {seconds,fps:1000*(z.frames-a.frames)/(z.time-a.time),scriptMsPerSecond:1000*(n.ScriptDuration-m.ScriptDuration)/seconds,taskMsPerSecond:1000*(n.TaskDuration-m.TaskDuration)/seconds};
     }
     try{
+      await page.locator('#riverToggle').click();
       const home=await sample();await page.locator('#scene-07').click();
       await page.waitForFunction(()=>!document.getElementById('reader').hidden);
-      // Compare the same active background workload in both reader runs, rather
-      // than a stationary land position whose nearest-point query is a no-op.
-      await page.evaluate(()=>{const r=document.querySelector('#river-route path'),p=r.getPointAtLength(0);window.__atlasCube.set(p.x,p.y);});
+      const stopped=await page.evaluate(()=>window.__atlasCube.get());
       const reader=await sample();
+      assert.deepEqual(await page.evaluate(()=>window.__atlasCube.get()),stopped,'Reading pauses the cube');
       return {variant:original?'before':'after',home,reader};
     }finally{await page.close();}
   }
@@ -139,6 +119,7 @@ async function main(){
 
     await comparePair({},async({a,z,both,check})=>{
       await both(p=>advance(p));await check('initial-map',true);
+      await both(p=>click(p,'#riverToggle'));
       for(const fps of [30,60,120]){
         await both(p=>advance(p,4,1000/fps));await check('river-'+fps+'hz');
       }
@@ -159,12 +140,16 @@ async function main(){
       // Lazy screenshots are allowed to finish decoding before their comparison.
       await both(p=>p.locator('img[src*="spatial-home"]').evaluate(img=>img.decode()));await check('project-image-toggle',true);
       await both(p=>click(p,'#readerBack'));await check('return-to-map');
+      await both(p=>click(p,'#plantToggle'));
       await both(p=>p.locator('#map svg').dispatchEvent('click',{clientX:900,clientY:400}));await check('plant-flower',true);
+      await both(p=>click(p,'#plantToggle'));
       await both(p=>click(p,'#scene-16'));await both(p=>advance(p,4,60));await check('pond-ripples');
       await both(p=>click(p,'#scene-04'));await both(p=>advance(p,3,60));await check('train-station-a',true);
+      await both(p=>advance(p,1,4000));
       await both(p=>click(p,'#scene-19'));await both(p=>advance(p,3,60));await check('train-station-c');
       await both(p=>p.evaluate(()=>{const r=document.querySelector('#river-route path'),q=r.getPointAtLength(r.getTotalLength()*.99);window.__atlasCube.set(q.x,q.y);}));
-      await both(p=>advance(p));await check('river-wrap');
+      await both(p=>click(p,'#riverToggle'));await both(p=>advance(p,30,60));await check('river-end-waits');
+      assert.equal(await z.evaluate(()=>window.__atlasCube.getState().mode),'ended');
       const calls=await z.evaluate(()=>({...window.__nativeCalls}));
       const originalCalls=await a.evaluate(()=>({...window.__nativeCalls}));
       assert(calls.points<1600,`Geometry calls must be bounded after warmup: ${JSON.stringify(calls)}`);
@@ -201,8 +186,8 @@ async function main(){
       assert(exported.fills.length>0,'Fill export preserved');
       assert(exported.scenes.length>0,'Scene transform export preserved');
       await both(p=>advance(p,2,60)); // Finish the editor's existing click cooldown.
-      await both(p=>click(p,'#scene-04'));await both(p=>advance(p,2));await check('train-after-river-edit');
-      assert.equal(await z.locator('[data-train]').count(),1,'A train actually runs on the edited river');
+      await both(p=>click(p,'#scene-04'));await both(p=>advance(p,2));await check('editor-does-not-launch-train');
+      assert.equal(await z.locator('[data-train]').count(),0,'Editor gestures never launch visitor interactions');
     });
     console.log('Compared editor river/scene edits, drawing, export and train invalidation');
 
@@ -247,7 +232,7 @@ async function main(){
     }finally{await live.close();}
     const before=result.performance[0],after=result.performance[1];
     assert(after.home.scriptMsPerSecond<before.home.scriptMsPerSecond*.4,'Home script CPU must drop by at least 60%');
-    assert(after.reader.scriptMsPerSecond<before.reader.scriptMsPerSecond*.4,'Reader script CPU must drop by at least 60%');
+    assert(after.reader.scriptMsPerSecond<50,'Paused reading uses less than 5% of one CPU core for scripts');
     assert(after.home.fps>before.home.fps*2,'Home animation frame rate must improve');
     assert.deepEqual(errors,[],'No browser runtime errors');
     result.checks.push('Exact SVG/DOM snapshots, screenshot comparisons and native geometry limits passed');

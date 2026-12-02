@@ -12,7 +12,15 @@
   body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-size:13px;color:var(--ink)}
   #map{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden}
   #map svg{display:block;height:100%;width:auto;max-width:100%}
-  #field-cube{pointer-events:none}
+  #field-cube{cursor:pointer;outline:none}
+  #field-cube:focus-visible #cubeBody{filter:drop-shadow(0 0 3px #a96944)}
+  #map.planting{cursor:crosshair}
+  .hud.play-controls{left:26px;bottom:45px;z-index:6;display:flex;align-items:center;gap:8px;pointer-events:auto;max-width:calc(100vw - 52px);flex-wrap:wrap}
+  .play-controls button{background:#fffffff2;border:1px solid var(--line);padding:8px 12px;min-height:36px;font-size:11px}
+  .play-controls button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  #cubeStatus{font-size:10px;color:var(--muted);margin-left:4px}
+  #map .scene[aria-disabled="true"]{cursor:wait;opacity:.55}
+  @media(max-width:760px){.hud.play-controls{left:14px;bottom:54px;max-width:calc(100vw - 28px)}.play-controls button{min-height:44px}.hud.bottom{right:14px;line-height:1.6}}
   #map .scene{cursor:pointer;outline:none}
   #map .scene:hover,#map .scene:focus-visible{filter:drop-shadow(0 0 2.5px rgba(169,105,68,.7))}
   #map .scene[data-role="play"]:hover,#map .scene[data-role="transit"]:hover{filter:drop-shadow(0 0 3px rgba(169,105,68,.85))}
@@ -71,7 +79,7 @@
 </style>
 </head>
 <body>
-<div id="map" aria-label="Atlas 场地地图：沿河布置的作品、信息入口与可玩物件"></div>
+<div id="map" tabindex="0" aria-label="Atlas 场地地图：沿河布置的作品、信息入口与可玩物件"></div>
 <div class="hud top"><b>ATLAS</b><span>作品之间</span></div>
 <div class="hud nav">
   <button id="editToggle" type="button" aria-pressed="false" title="编辑排布（作者用）">编辑排布</button>
@@ -84,10 +92,15 @@
   </div>
   <a href="https://github.com/PseudoPau" target="_blank" rel="noopener">GitHub ↗</a>
 </div>
-<div class="hud bottom">方向键/WASD 走动（河上会随水漂）· 空格跳 · F 翻滚 · 点作品方块会跳过去 · 点草地种花 · 点车站发车</div>
+<div class="hud play-controls" id="playControls" aria-label="场地操作">
+  <button id="riverToggle" type="button" aria-pressed="false">沿河出发</button>
+  <button id="plantToggle" type="button" aria-pressed="false">种花</button>
+  <span id="cubeStatus" role="status">点方块，沿河看看</span>
+</div>
+<div class="hud bottom">方向键/WASD 走 · 空格跳 · F 翻滚 · E 查看附近作品 · Esc 停下 · 点作品阅读</div>
 <div id="tip" role="status" hidden></div>
 <div id="toast" role="status"></div>
-<div id="reader" hidden>
+<div id="reader" role="dialog" aria-modal="true" aria-label="作品与信息" tabindex="-1" hidden>
   <div class="project-bar"><button id="readerBack" type="button">← 回到地图</button><span class="brand">ATLAS</span></div>
   <div id="readerBody" class="project-content"></div>
 </div>
@@ -106,46 +119,62 @@ const NOTES={
 };
 const map=document.getElementById('map'),toastEl=document.getElementById('toast'),tipEl=document.getElementById('tip');
 const reader=document.getElementById('reader'),readerBody=document.getElementById('readerBody');
-let projects=[],cleanup=null;
-let toastTimer=null;
+const editing=new URLSearchParams(location.search).has('edit');
+let projects=[],projectsReady=false,projectsError=false,cleanup=null,originFocus=null,planting=false;
+let toastTimer=null,lastTooltip='';
 function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),1900);}
 
-fetch('./content/projects.json').then(r=>r.json()).then(d=>{projects=d.projects.filter(p=>p.visibility==='published');}).catch(()=>{});
+fetch('./content/projects.json').then(r=>{if(!r.ok)throw Error('projects');return r.json();}).then(d=>{
+  projects=d.projects.filter(p=>p.visibility==='published');projectsReady=true;
+  if(location.hash.startsWith('#project/'))routeNow();
+}).catch(()=>{projectsError=true;if(location.hash.startsWith('#project/'))routeNow();});
 
-function hopTo(el,done){
-  const svg=map.querySelector('svg');
-  if(!svg||!cubeApi){done();return;}
-  const r=el.getBoundingClientRect(),m=svg.getScreenCTM();
-  if(!m){done();return;}
-  const pt=svg.createSVGPoint();pt.x=r.x+r.width/2;pt.y=r.y+r.height/2;
-  const p=pt.matrixTransform(m.inverse());
-  cubeApi.walkTo({x:p.x,y:p.y},done);
+function setPlanting(on){
+  planting=!!on&&!editing&&reader.hidden;
+  map.classList.toggle('planting',planting);
+  document.getElementById('plantToggle').setAttribute('aria-pressed',String(planting));
+  document.getElementById('plantToggle').textContent=planting?'结束种花':'种花';
+  if(planting){cubeApi?.pause();toast('点击空白草地种花 · Esc 结束');}
+}
+document.getElementById('plantToggle').onclick=()=>setPlanting(!planting);
+function lockMap(on){
+  map.inert=on;document.querySelector('.hud.nav').inert=on;
+  document.getElementById('playControls').inert=on;
 }
 function openReader(hash,render){
+  if(editing)return;
+  const opening=reader.hidden;
+  if(opening)originFocus=document.activeElement;
+  cubeApi?.pause();setPlanting(false);tipEl.hidden=true;
+  document.getElementById('settingsPanel').hidden=true;
+  document.getElementById('settingsToggle').setAttribute('aria-expanded','false');
   if(cleanup){cleanup();cleanup=null;}
   if(render!==undefined)readerBody.innerHTML=render;
   cleanup=bindProjectView(readerBody);
   reader.hidden=false;reader.scrollTop=0;
+  lockMap(true);
   if(location.hash!==hash)history.pushState(null,'',hash);
+  if(opening)document.getElementById('readerBack').focus({preventScroll:true});
 }
-function closeReader(){
-  if(routeBefore())history.back();else{reader.hidden=true;location.hash='';}
+function hideReader(){
+  const wasOpen=!reader.hidden;
   if(cleanup){cleanup();cleanup=null;}
-  reader.hidden=true;
+  reader.hidden=true;lockMap(false);cubeApi?.pause();
+  if(wasOpen&&originFocus?.isConnected)originFocus.focus({preventScroll:true});
 }
-function routeBefore(){return location.hash.startsWith('#project/')||['#cv','#spark','#about'].includes(location.hash);}
 
 function go(el){
+  if(editing||!reader.hidden)return;
   const role=el.dataset.role,name=el.dataset.name||'';
   if(role==='project'){
     const id=PROJECTS[name];
     if(!id){toast(name+' · 案例待整理上线');return;}
-    const p=projects.find(x=>x.id===id);
-    hopTo(el,()=>openReader('#project/'+id,p?renderProject(p):'<p class="project-lede">正在打开 '+name+'…</p>'));
+    location.hash='project/'+id;
+    routeNow();
     return;
   }
   if(role==='info'){
-    if(INFO[name]){hopTo(el,()=>openReader('#'+INFO[name],renderInfo(INFO[name])));return;}
+    if(INFO[name]){openReader('#'+INFO[name],renderInfo(INFO[name]));return;}
     if(name==='GitHub'){window.open('https://github.com/PseudoPau','_blank','noopener');return;}
     toast(name+' · 待接入');return;
   }
@@ -184,183 +213,194 @@ function initWater(svg){
   route=svg.querySelector('#river-route path');
   if(!route)return;
   routeGeometry=createPathCache(route);
-  function write(el,name,value){
-    if(el.getAttribute(name)!==value)el.setAttribute(name,value);
-  }
+  const editor=new URLSearchParams(location.search).has('edit');
+  const readerEl=document.getElementById('reader');
+  const action=document.getElementById('riverToggle'),status=document.getElementById('cubeStatus');
+  const blocked=()=>editor||!!(readerEl&&!readerEl.hidden)||document.hidden;
+  function write(el,name,value){if(el.getAttribute(name)!==value)el.setAttribute(name,value);}
   cube=document.createElementNS(NS,'g');
-  cube.setAttribute('id','field-cube');cube.setAttribute('pointer-events','none');
-  cube.innerHTML=`
-    <ellipse id="cubeShadow" cx="0" cy="13" rx="11" ry="4" fill="#353b3b" opacity=".12"/>
-    <g id="cubeBody">
-      <polygon points="0,-10 11,-4 0,2 -11,-4" fill="#d99a70" stroke="#353b3b" stroke-width="1"/>
-      <polygon points="-11,-4 0,2 0,13 -11,7" fill="#b8734f" stroke="#353b3b" stroke-width="1"/>
-      <polygon points="11,-4 0,2 0,13 11,7" fill="#cf8a60" stroke="#353b3b" stroke-width="1"/>
-    </g>`;
+  cube.setAttribute('id','field-cube');cube.setAttribute('role','button');cube.setAttribute('tabindex',editor?'-1':'0');
+  cube.innerHTML='<rect x="-22" y="-24" width="44" height="48" fill="transparent" pointer-events="all"/>'
+    +'<ellipse id="cubeShadow" cx="0" cy="13" rx="11" ry="4" fill="#353b3b" opacity=".12"/>'
+    +'<g id="cubeBody" pointer-events="none">'
+    +'<polygon points="0,-10 11,-4 0,2 -11,-4" fill="#d99a70" stroke="#353b3b" stroke-width="1"/>'
+    +'<polygon points="-11,-4 0,2 0,13 -11,7" fill="#b8734f" stroke="#353b3b" stroke-width="1"/>'
+    +'<polygon points="11,-4 0,2 0,13 11,7" fill="#cf8a60" stroke="#353b3b" stroke-width="1"/></g>';
   const trailPath=document.createElementNS(NS,'path');
-  trailPath.setAttribute('id','cubeTrail');
-  trailPath.setAttribute('fill','none');trailPath.setAttribute('stroke','#c6bfab');
-  trailPath.setAttribute('stroke-width','11');trailPath.setAttribute('stroke-linecap','round');
-  trailPath.setAttribute('stroke-linejoin','round');trailPath.setAttribute('pointer-events','none');
-  svg.appendChild(trailPath);
-  svg.appendChild(cube);
-  const trail=[];
-  function updateTrail(sp){
+  for(const [key,value] of Object.entries({id:'cubeTrail',fill:'none',stroke:'#c6bfab','stroke-width':'11','stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'}))trailPath.setAttribute(key,value);
+  svg.appendChild(trailPath);svg.appendChild(cube);
+  const body=cube.querySelector('#cubeBody'),shadow=cube.querySelector('#cubeShadow');
+  const pt0=routeGeometry.pointAt(0);
+  let pos={x:pt0.x,y:pt0.y},vel={x:0,y:0},jump=0,jumpV=0,roll=0;
+  let mode='idle',drift=null,walk=null,lastNear=null,hasActed=false,dirty=true,viewDirty=false,lastHint=0;
+  const keys=new Set(),trail=[],bounds=new WeakMap();
+  const WALK_ACC=5.5,GRAVITY=900,JUMP_V=155;
+  const FULL={x:0,y:0,w:1500,h:1120};
+  let view={...FULL},follow=false;
+  function routeNear(x,y){
+    const shape=route.getAttribute('d');
+    if(lastNear&&lastNear.x===x&&lastNear.y===y&&lastNear.shape===shape)return lastNear.result;
+    const len=routeGeometry.length;
+    let best=0,bd=Infinity;
+    for(let i=0;i<=360;i++){const t=i/360,q=routeGeometry.pointAt(len*t),d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;best=t;}}
+    const result={d:Math.sqrt(bd),p:routeGeometry.pointAt(len*best),t:best};
+    lastNear={x,y,shape,result};return result;
+  }
+  function nearby(){
+    let nearest=null,distance=22;
+    for(const el of svg.querySelectorAll('.scene[data-role="project"],.scene[data-role="info"]')){
+      const name=el.dataset.name;
+      if(!(PROJECTS[name]||INFO[name]))continue;
+      const transform=el.getAttribute('transform');
+      let box=bounds.get(el);
+      if(!box||box.transform!==transform){
+        const b=el.getBBox(),m=svg.getScreenCTM().inverse().multiply(el.getScreenCTM());
+        const a=new DOMPoint(b.x,b.y).matrixTransform(m),z=new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(m);
+        box={transform,x1:Math.min(a.x,z.x),x2:Math.max(a.x,z.x),y1:Math.min(a.y,z.y),y2:Math.max(a.y,z.y)};bounds.set(el,box);
+      }
+      const d=Math.hypot(Math.max(box.x1-pos.x,pos.x-box.x2,0),Math.max(box.y1-pos.y,pos.y-box.y2,0));
+      if(d<distance){distance=d;nearest=el;}
+    }
+    return nearest;
+  }
+  function ui(){
+    const moving=mode==='river'||mode==='manual'||mode==='approach';
+    const offRiver=hasActed&&mode==='idle'&&routeNear(pos.x,pos.y).d>24;
+    const label=mode==='river'?'暂停沿河':mode==='manual'||mode==='approach'?'停下':mode==='ended'?'再走一圈':offRiver?'回到河边':drift?'继续沿河':'沿河出发';
+    write(cube,'aria-label',label);write(cube,'aria-pressed',String(moving));
+    if(action){action.textContent=label;action.disabled=blocked();action.setAttribute('aria-pressed',String(moving));}
+    const near=hasActed&&mode==='idle'&&!editor?nearby():null;
+    const hint=editor?'编辑中 · 方块已停下':mode==='ended'?'已到河尾 · 等你再出发':mode==='river'?'沿河移动 · 点方块或 Esc 停下':mode==='manual'?'松开方向键后停下':mode==='approach'?'回到河边后停下':near?'附近：'+near.dataset.name+' · E 查看':hasActed?'已停下':'点方块，沿河看看';
+    if(status)status.textContent=hint;
+  }
+  function pause(){
+    keys.clear();vel={x:0,y:0};walk=null;jump=jumpV=roll=0;
+    if(mode!=='ended')mode='idle';
+    dirty=true;viewDirty=false;ui();
+  }
+  function startRiver(){
+    if(blocked()||mode==='river')return;
+    if(typeof setPlanting==='function')setPlanting(false);
+    hasActed=true;keys.clear();vel={x:0,y:0};jump=jumpV=roll=0;
+    if(mode==='ended'){
+      const p=routeGeometry.pointAt(0);pos={x:p.x,y:p.y};drift=null;trail.length=0;
+    }
+    const near=routeNear(pos.x,pos.y);
+    if(near.d>24){
+      drift=null;mode='approach';
+      walk={from:{...pos},to:{x:near.p.x,y:near.p.y},t:0,dur:Math.max(.7,Math.min(1.5,near.d/520))};
+    }else{
+      const shape=route.getAttribute('d'),len=routeGeometry.length;
+      if(!drift||drift.shape!==shape)drift={at:near.t*len,length:len,shape};
+      mode='river';walk=null;
+    }
+    dirty=true;ui();
+  }
+  function toggle(){if(mode==='river'||mode==='manual'||mode==='approach')pause();else startRiver();}
+  cubeApi={pause,startRiver,toggleRiver:toggle,canPlantAt:p=>routeNear(p.x,p.y).d>12,show(v){cube.style.opacity=v?'1':'0';},getState:()=>({mode,position:{...pos},keys:[...keys],follow})};
+  window.__atlasCube={get:()=>({...pos}),set:(x,y)=>{pause();pos={x,y};drift=null;hasActed=true;dirty=true;ui();},getState:()=>cubeApi.getState()};
+  cube.addEventListener('click',e=>{e.stopPropagation();if(!blocked())toggle();});
+  cube.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat&&!blocked())toggle();}});
+  if(action)action.onclick=toggle;
+  const followBtn=document.getElementById('followToggle');
+  if(followBtn)followBtn.onclick=()=>{
+    if(blocked())return;
+    follow=!follow;viewDirty=dirty=true;
+    followBtn.setAttribute('aria-pressed',String(follow));followBtn.textContent=follow?'开':'关';
+  };
+  addEventListener('keydown',e=>{
+    if(blocked()||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+    const k=e.key.toLowerCase(),direction={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];
+    const control=e.target?.closest?.('button,a');
+    if(control&&!(control.closest('#playControls')&&(direction||k==='e'||k==='f')))return;
+    if(direction){
+      e.preventDefault();if(typeof setPlanting==='function')setPlanting(false);
+      hasActed=true;drift=null;walk=null;mode='manual';keys.add(direction);dirty=true;ui();
+    }else if((e.key===' '||k==='f')&&!e.repeat){
+      e.preventDefault();hasActed=true;dirty=true;
+      if(e.key===' '&&jump<=.01)jumpV=JUMP_V;
+      if(k==='f'&&roll<=0)roll=.001;
+      ui();
+    }else if(k==='e'&&!e.repeat){
+      const el=nearby();if(el){e.preventDefault();go(el);}
+    }
+  });
+  addEventListener('keyup',e=>{
+    const direction={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[e.key.toLowerCase()];
+    if(direction)keys.delete(direction);
+  });
+  addEventListener('blur',pause);
+  addEventListener('focus',ui);
+  document.addEventListener('visibilitychange',()=>{pause();lastT=0;});
+  function updateTrail(speed){
     const now=performance.now();
-    const nr=routeNear(pos.x,pos.y);
-    if(sp>14&&nr.d>14){
-      const last=trail[trail.length-1];
+    if(speed>14&&routeNear(pos.x,pos.y).d>14){
+      const last=trail.at(-1);
       if(!last||Math.hypot(pos.x-last.x,pos.y-last.y)>4)trail.push({x:pos.x,y:pos.y,t:now});
     }
     while(trail.length&&now-trail[0].t>3200)trail.shift();
     const pts=trail.filter(p=>now-p.t>120);
     if(pts.length>1){
-      let d='M'+pts[0].x.toFixed(1)+' '+pts[0].y.toFixed(1);
-      for(let i=1;i<pts.length;i++)d+=' L'+pts[i].x.toFixed(1)+' '+pts[i].y.toFixed(1);
-      write(trailPath,'d',d);
-      write(trailPath,'opacity',String(Math.min(.4,pts.length/14).toFixed(2)));
+      write(trailPath,'d','M'+pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' L'));
+      write(trailPath,'opacity',Math.min(.4,pts.length/14).toFixed(2));
     }else write(trailPath,'d','');
   }
-  const body=cube.querySelector('#cubeBody'),shadow=cube.querySelector('#cubeShadow');
-  const pt0=routeGeometry.pointAt(0);
-  let pos={x:pt0.x,y:pt0.y},vel={x:0,y:0},jump=0,jumpV=0,roll=0;
-  const keys=new Set();
-  const WALK_ACC=5.5, GRAVITY=900, JUMP_V=155;
-  let lastNear=null,drift=null;
-  function routeNear(x,y){
-    const shape=route.getAttribute('d');
-    if(lastNear&&lastNear.x===x&&lastNear.y===y&&lastNear.shape===shape)return lastNear.result;
-    const len=routeGeometry.length;
-    let best=null,bd=1e9;
-    for(let i=0;i<=360;i++){const t=i/360,q=routeGeometry.pointAt(len*t);const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;best=t;}}
-    const p=routeGeometry.pointAt(len*best);
-    const result={d:Math.sqrt(bd),p,t:best};
-    lastNear={x,y,shape,result};
-    return result;
-  }
-  addEventListener('keydown',e=>{
-    const k=e.key.toLowerCase();
-    if(['arrowup','w'].includes(k)){keys.add('up');e.preventDefault();}
-    else if(['arrowdown','s'].includes(k)){keys.add('down');e.preventDefault();}
-    else if(['arrowleft','a'].includes(k)){keys.add('left');e.preventDefault();}
-    else if(['arrowright','d'].includes(k)){keys.add('right');e.preventDefault();}
-    else if(e.key===' '){if(jump<=.01)jumpV=JUMP_V;e.preventDefault();}
-    else if(k==='f'){if(roll<=0)roll=.001;e.preventDefault();}
-  });
-  addEventListener('keyup',e=>{
-    const k=e.key.toLowerCase();
-    if(['arrowup','w'].includes(k))keys.delete('up');
-    if(['arrowdown','s'].includes(k))keys.delete('down');
-    if(['arrowleft','a'].includes(k))keys.delete('left');
-    if(['arrowright','d'].includes(k))keys.delete('right');
-  });
-  let walk=null,wrapCool=0;
-  const ghEl=[...svg.querySelectorAll('#map .scene')].find(e=>e.dataset.name==='GitHub');
-  let planePt=null;
-  if(ghEl){
-    try{
-      const bb=ghEl.getBBox(),m=ghEl.getCTM();
-      const q=svg.createSVGPoint();q.x=bb.x+bb.width/2;q.y=bb.y+bb.height/2;
-      planePt=q.matrixTransform(m);
-    }catch{}
-  }
-  function wrapToStart(){
-    const startPt=routeGeometry.pointAt(0);
-    drift=null;
-    pos={x:startPt.x,y:startPt.y};vel={x:0,y:0};jump=0;jumpV=140;wrapCool=1.6;trail.length=0;
-    toast('飞到左上，开始新一圈');
-  }
-  window.__atlasCube={get:()=>({...pos}),set:(x,y)=>{pos.x=x;pos.y=y;drift=null;}};
-  const FULL={x:0,y:0,w:1500,h:1120};
-  let view={...FULL},follow=false;
-  const followBtn=document.getElementById('followToggle');
-  if(followBtn)followBtn.onclick=()=>{follow=!follow;followBtn.setAttribute('aria-pressed',String(follow));followBtn.textContent=follow?'开':'关';};
   function updateView(dt){
-    const w=follow?760:FULL.w, h=follow?760*1120/1500:1120;
-    const tx=follow?Math.min(1500-w,Math.max(0,pos.x-w/2)):0;
-    const ty=follow?Math.min(1120-h,Math.max(0,pos.y-h/2)):0;
+    const w=follow?760:FULL.w,h=follow?760*1120/1500:FULL.h;
+    const target={x:follow?Math.min(FULL.w-w,Math.max(0,pos.x-w/2)):0,y:follow?Math.min(FULL.h-h,Math.max(0,pos.y-h/2)):0,w,h};
     const k=Math.min(1,dt*4);
-    view.x+=((follow?tx:0)-view.x)*k;
-    view.y+=((follow?ty:0)-view.y)*k;
-    view.w+=(w-view.w)*k;
-    view.h+=(h-view.h)*k;
+    for(const key of ['x','y','w','h'])view[key]+=(target[key]-view[key])*k;
+    viewDirty=Object.keys(target).some(key=>Math.abs(target[key]-view[key])>.05);
+    if(!viewDirty)view=target;
     write(svg,'viewBox',`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`);
   }
-  const ease=t=>t*t*(3-2*t);
-  cubeApi={
-    walkTo(target,onDone){
-      drift=null;
-      walk={from:{x:pos.x,y:pos.y},to:target,t:0,dur:Math.max(.7,Math.min(1.5,Math.hypot(target.x-pos.x,target.y-pos.y)/520)),hops:Math.max(2,Math.round(Math.hypot(target.x-pos.x,target.y-pos.y)/70)),onDone};
-    },
-    show(v){cube.style.opacity=v?'1':'0';}
-  };
   function step(ts){
-    if(!lastT)lastT=ts;
-    const dt=Math.min(.06,(ts-lastT)/1000);lastT=ts;
-    const prevX=pos.x,prevY=pos.y;
-    if(walk){
-      walk.t+=dt/walk.dur;
-      const k=Math.min(1,walk.t),e=ease(k);
-      pos.x=walk.from.x+(walk.to.x-walk.from.x)*e;
-      pos.y=walk.from.y+(walk.to.y-walk.from.y)*e;
-      const lift=Math.abs(Math.sin(k*Math.PI*walk.hops))*(14*(1-k*.35));
-      write(body,'transform',`translate(0 ${(-lift).toFixed(1)}) scale(1 ${(1-Math.sin(k*Math.PI*walk.hops)*.12).toFixed(2)})`);
-      write(cube,'transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${(k*12).toFixed(1)})`);
-      if(k>=1){const done=walk.onDone;walk=null;vel={x:0,y:0};if(done)done();}
-      updateTrail(Math.hypot(pos.x-prevX,pos.y-prevY)/Math.max(dt,.001));
-      updateView(dt);
-      requestAnimationFrame(step);return;
-    }
-    let ax=0,ay=0;
-    if(keys.has('left'))ax-=1;if(keys.has('right'))ax+=1;
-    if(keys.has('up'))ay-=1;if(keys.has('down'))ay+=1;
-    const l=Math.hypot(ax,ay)||1;ax/=l;ay/=l;
-    vel.x+=((ax*walkSpeed)-vel.x)*Math.min(1,dt*WALK_ACC);
-    vel.y+=((ay*walkSpeed)-vel.y)*Math.min(1,dt*WALK_ACC);
-    // Follow the live curve by arc length; integrating its tangent cuts corners.
-    const len=routeGeometry.length,shape=route.getAttribute('d');
-    if(drift&&drift.shape!==shape){
-      drift={at:drift.length?drift.at/drift.length*len:0,length:len,shape};
-      const p=route.getPointAtLength(drift.at);
-      pos={x:p.x,y:p.y};
-    }
-    const near=routeNear(pos.x,pos.y);
-    if(near.d<24&&!ax&&!ay){
-      if(!drift)drift={at:near.t*len,length:len,shape};
-      const q=routeGeometry.pointAt(len*Math.min(.999,near.t+.004));
-      const pn=routeGeometry.pointAt(len*near.t);
-      const dx=q.x-pn.x,dy=q.y-pn.y,dl=Math.hypot(dx,dy)||1;
-      const speed=(vel.x*dx+vel.y*dy)/dl+walkSpeed*.25;
-      vel={x:dx/dl*speed,y:dy/dl*speed};
-      drift.at=Math.min(len,Math.max(0,drift.at+speed*dt));
-      // Continuous positions stay native rather than accumulating cache entries.
-      const p=route.getPointAtLength(drift.at);
-      pos={x:p.x,y:p.y};
-    }else{
-      drift=null;
-      pos.x=Math.min(1488,Math.max(12,pos.x+vel.x*dt));
-      pos.y=Math.min(1108,Math.max(12,pos.y+vel.y*dt));
-    }
-    wrapCool=Math.max(0,wrapCool-dt);
-    if(wrapCool===0){
-      const nr=routeNear(pos.x,pos.y);
-      const atEnd=nr.t>0.972&&nr.d<34;
-      const atPlane=planePt&&Math.hypot(pos.x-planePt.x,pos.y-planePt.y)<36;
-      if(atEnd||atPlane)wrapToStart();
-    }
-    if(jumpV!==0||jump>0){jumpV-=GRAVITY*dt;jump+=jumpV*dt;if(jump<=0){jump=0;jumpV=0;}}
-    if(roll>0){roll+=dt/0.5;if(roll>=1)roll=0;}
-    const tilt=Math.max(-14,Math.min(14,vel.x*.05));
-    const spin=roll>0?roll*360:0;
-    write(cube,'transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${(tilt+spin*0).toFixed(1)})`);
-    write(body,'transform',`translate(0 ${(-jump).toFixed(1)}) rotate(${spin.toFixed(1)} 0 0)`);
-    const k2=Math.max(.35,1-jump/26);
-    write(shadow,'rx',(11*k2).toFixed(1));write(shadow,'ry',(4*k2).toFixed(1));
-    write(shadow,'opacity',(0.12*k2+0.02).toFixed(2));
-    updateTrail(Math.hypot(pos.x-prevX,pos.y-prevY)/Math.max(dt,.001));
-    updateView(dt);
+    const dt=Math.min(.06,lastT?(ts-lastT)/1000:0);lastT=ts;
     requestAnimationFrame(step);
+    if(blocked())return;
+    const moving=mode==='river'||mode==='manual'||mode==='approach';
+    if(!dirty&&!moving&&!jump&&!jumpV&&!roll&&!trail.length&&!viewDirty)return;
+    const previous={...pos};
+    if(mode==='approach'&&walk){
+      walk.t+=dt/walk.dur;const t=Math.min(1,walk.t),k=t*t*(3-2*t);
+      pos={x:walk.from.x+(walk.to.x-walk.from.x)*k,y:walk.from.y+(walk.to.y-walk.from.y)*k};
+      if(t>=1){walk=null;mode='idle';dirty=true;ui();}
+    }else if(mode==='manual'){
+      let ax=(keys.has('right')?1:0)-(keys.has('left')?1:0),ay=(keys.has('down')?1:0)-(keys.has('up')?1:0);
+      const l=Math.hypot(ax,ay)||1;ax/=l;ay/=l;
+      vel.x+=(ax*walkSpeed-vel.x)*Math.min(1,dt*WALK_ACC);
+      vel.y+=(ay*walkSpeed-vel.y)*Math.min(1,dt*WALK_ACC);
+      pos.x=Math.min(1488,Math.max(12,pos.x+vel.x*dt));pos.y=Math.min(1108,Math.max(12,pos.y+vel.y*dt));
+      if(!keys.size&&Math.hypot(vel.x,vel.y)<.3){vel={x:0,y:0};mode='idle';ui();}
+    }else if(mode==='river'){
+      const len=routeGeometry.length,shape=route.getAttribute('d');
+      if(drift.shape!==shape){
+        drift={at:drift.length?drift.at/drift.length*len:0,length:len,shape};
+        const p=route.getPointAtLength(drift.at);pos={x:p.x,y:p.y};
+      }
+      const near=routeNear(pos.x,pos.y);
+      const q=routeGeometry.pointAt(len*Math.min(1,near.t+.004)),pn=routeGeometry.pointAt(len*near.t);
+      const dx=q.x-pn.x,dy=q.y-pn.y,l=Math.hypot(dx,dy)||1;
+      vel.x*=Math.max(0,1-dt*WALK_ACC);vel.y*=Math.max(0,1-dt*WALK_ACC);
+      const speed=(vel.x*dx+vel.y*dy)/l+walkSpeed*.25;
+      vel={x:dx/l*speed,y:dy/l*speed};drift.at=Math.min(len,drift.at+Math.max(0,speed)*dt);
+      const p=route.getPointAtLength(drift.at);pos={x:p.x,y:p.y};
+      if(drift.at>=len){mode='ended';vel={x:0,y:0};ui();}
+    }
+    if(jumpV!==0||jump>0){jumpV-=GRAVITY*dt;jump+=jumpV*dt;if(jump<=0)jump=jumpV=0;}
+    if(roll>0){roll+=dt/.5;if(roll>=1)roll=0;}
+    write(cube,'transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${Math.max(-14,Math.min(14,vel.x*.05)).toFixed(1)})`);
+    write(body,'transform',`translate(0 ${(-jump).toFixed(1)}) rotate(${(roll*360).toFixed(1)} 0 0)`);
+    const k=Math.max(.35,1-jump/26);
+    write(shadow,'rx',(11*k).toFixed(1));write(shadow,'ry',(4*k).toFixed(1));write(shadow,'opacity',(.12*k+.02).toFixed(2));
+    updateTrail(Math.hypot(pos.x-previous.x,pos.y-previous.y)/Math.max(dt,.001));
+    if(viewDirty||moving)updateView(dt);
+    if(mode==='manual'&&ts-lastHint>150){
+      const el=nearby();if(status)status.textContent=el?'附近：'+el.dataset.name+' · E 查看':'松开方向键后停下';lastHint=ts;
+    }
+    dirty=false;
   }
-  requestAnimationFrame(step);
+  ui();requestAnimationFrame(step);
 }
 
 const flowerColors=['#c98a60','#b46a7a','#d1a24e','#8f9ec4','#7f916f'];
@@ -368,6 +408,7 @@ function plantFlower(svg,pt){
   if(plants>240)return;
   plants++;
   const g=document.createElementNS(NS,'g');
+  g.setAttribute('data-flower','');
   const c=flowerColors[Math.floor(Math.random()*flowerColors.length)];
   const r=3+Math.random()*2.4;
   let petals='';
@@ -416,7 +457,7 @@ function playScene(el){
   }
 }
 
-const STATIONS=['Station A','Station C'];
+let runningTrain=null;
 function stationLength(el){
   const c=sceneCenter(el);
   const total=routeGeometry.length;
@@ -432,15 +473,15 @@ function stationRoster(svg){
     .sort((a,b)=>a.len-b.len);
 }
 function dispatchTrain(el){
-  if(!route)return;
+  if(!route||editing||!reader.hidden)return;
+  if(runningTrain){toast('列车行进中，抵达后可再发车');return;}
   const svg=el.ownerSVGElement;
   const roster=stationRoster(svg);
   if(!roster.length)return;
   const idx=Math.max(0,roster.findIndex(s=>s.el===el));
   const total=routeGeometry.length;
   const start=roster[idx].len;
-  const wrap=idx===roster.length-1;
-  const dest=wrap?roster[0]:roster[(idx+1)%roster.length];
+  const dest=roster[(idx+1)%roster.length];
   const train=document.createElementNS(NS,'g');
   train.setAttribute('pointer-events','none');train.setAttribute('data-train','1');
   train.innerHTML=`
@@ -449,9 +490,14 @@ function dispatchTrain(el){
     <rect x="-1" y="-4.4" width="7" height="5" fill="#c9d3cc" stroke="#353b3b" stroke-width=".6"/>
     <circle cx="-9" cy="4.6" r="2.1" fill="#353b3b"/><circle cx="9" cy="4.6" r="2.1" fill="#353b3b"/>`;
   svg.appendChild(train);
+  runningTrain=train;
+  roster.forEach(s=>s.el.setAttribute('aria-disabled','true'));
+  const finish=()=>{train.remove();runningTrain=null;roster.forEach(s=>s.el.setAttribute('aria-disabled','false'));};
   const place=at=>{
-    const p=route.getPointAtLength(at),q=route.getPointAtLength((at+5)%total);
-    const ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+    const direction=dest.len>=start?1:-1;
+    const p=route.getPointAtLength(at),q=route.getPointAtLength(Math.max(0,Math.min(total,at+direction*5)));
+    const heading=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+    const ang=heading>90?heading-180:heading< -90?heading+180:heading;
     train.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${ang*0.4})`);
   };
   function run(from,to,done){
@@ -464,26 +510,14 @@ function dispatchTrain(el){
     };
     requestAnimationFrame(step);
   }
-  if(!wrap){
-    run(start,dest.len,()=>train.remove());
-    toast('发车 · '+roster[idx].name+' → '+dest.name);
-  }else{
-    toast('发车 · '+roster[idx].name+' → 路尽头 → 左上 → '+dest.name);
-    run(start,total,()=>{
-      train.style.opacity='0';
-      setTimeout(()=>{
-        train.style.opacity='1';
-        place(0);
-        run(0,dest.len,()=>train.remove());
-      },520);
-    });
-  }
+  place(start);run(start,dest.len,finish);
+  toast('发车 · '+roster[idx].name+' → '+dest.name);
 }
 
 function wire(svg){
   initWater(svg);
   svg.addEventListener('click',e=>{
-    if(window.__editingDrag)return;
+    if(editing||window.__editingDrag||!reader.hidden)return;
     let scene=null,node=e.target;
     while(node&&node!==svg){if(node.classList&&node.classList.contains('scene')){scene=node;break;}node=node.parentElement;}
     if(scene){
@@ -492,7 +526,11 @@ function wire(svg){
       go(scene);return;
     }
     const p=svgPoint(svg,e);
-    if(p)plantFlower(svg,p);
+    if(planting&&p){
+      if(cubeApi?.canPlantAt(p))plantFlower(svg,p);
+      else toast('请在空白草地种花');
+    }
+    map.focus({preventScroll:true});
   });
   for(const el of svg.querySelectorAll('[id^="scene-"]')){
     if(!/^scene-\d\d$/.test(el.id))continue;
@@ -512,24 +550,35 @@ function wire(svg){
     }catch{}
     el.setAttribute('aria-label',(role==='project'?'作品：':role==='info'?'信息：':role==='transit'?'车站：':'场地：')+(el.dataset.name||''));
     el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();
+      e.stopPropagation();if(e.repeat||editing)return;
       if(role==='transit')dispatchTrain(el);else go(el);}});
-    if(role==='project'||role==='info'){
+    {
       const name=el.dataset.name||'';
       const note=role==='project'?null:NOTES[name];
       const show=e=>{
+        if(editing||!reader.hidden)return;
         const p=role==='project'?projects.find(x=>x.id===PROJECTS[name]):null;
         const summary=p?p.summary:(note||'');
-        if(!summary)return;
-        tipEl.innerHTML='<b>'+name+'</b><span>'+summary+'</span>';
+        const action=role==='project'?(PROJECTS[name]?'点击阅读作品':'案例整理中'):role==='info'?(INFO[name]?'点击阅读':name==='GitHub'?'点击打开 GitHub ↗':'暂未接入'):role==='transit'?(runningTrain?'列车行进中':'点击发一趟车，到站停下'):role==='wip'?'整理中，暂不开放':name==='公共池塘'?'点击泛起一次涟漪':'点击回应一下';
+        const content=JSON.stringify([name,summary,action]);
+        if(content!==lastTooltip){
+          tipEl.textContent='';
+          const title=document.createElement('b'),description=document.createElement('span');
+          title.textContent=name;description.textContent=[summary,action].filter(Boolean).join(' · ');
+          tipEl.append(title,description);lastTooltip=content;
+        }
         tipEl.hidden=false;
         const w=tipEl.offsetWidth,h=tipEl.offsetHeight;
-        let x=e.clientX+16,y=e.clientY+16;
-        if(x+w>innerWidth-12)x=e.clientX-w-16;
-        if(y+h>innerHeight-12)y=e.clientY-h-16;
+        const box=el.getBoundingClientRect(),px=Number.isFinite(e.clientX)?e.clientX:box.x+box.width/2,py=Number.isFinite(e.clientY)?e.clientY:box.y+box.height;
+        let x=px+16,y=py+16;
+        if(x+w>innerWidth-12)x=px-w-16;
+        if(y+h>innerHeight-12)y=py-h-16;
+        x=Math.max(12,x);y=Math.max(12,y);
         tipEl.style.left=x+'px';tipEl.style.top=y+'px';
       };
       el.addEventListener('mouseenter',show);
       el.addEventListener('mousemove',show);
+      el.addEventListener('focus',show);
       el.addEventListener('mouseleave',()=>{tipEl.hidden=true;});
       el.addEventListener('blur',()=>{tipEl.hidden=true;});
     }
@@ -538,23 +587,41 @@ function wire(svg){
 
 // --- routing between the map and the reader -----------------------------------
 function routeNow(){
+  if(editing)return;
   const h=location.hash;
   if(h.startsWith('#project/')){
     const id=h.slice(9);const p=projects.find(x=>x.id===id);
-    openReader(h,p?renderProject(p):'<p class="project-lede">找不到这个作品。</p>');
+    openReader(h,p?renderProject(p):'<p class="project-lede">'+(projectsError?'作品暂时未能加载，请刷新重试。':projectsReady?'找不到这个作品。':'正在加载作品…')+'</p>');
   } else if(['#cv','#spark','#about'].includes(h)){
     openReader(h,renderInfo(h.slice(1)));
   } else if(h==='#return-graybox'){
-    history.replaceState(null,'',location.pathname);
+    history.replaceState(null,'',location.pathname+location.search);hideReader();
     toast('回到了地图');
-  }
+  }else hideReader();
 }
-document.getElementById('readerBack').onclick=()=>{history.replaceState(null,'',location.pathname);reader.hidden=true;if(cleanup){cleanup();cleanup=null;}cubeApi?.show(true);};
+document.getElementById('readerBack').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);hideReader();};
 addEventListener('popstate',routeNow);
 addEventListener('hashchange',routeNow);
+addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  e.preventDefault();tipEl.hidden=true;
+  if(!reader.hidden){document.getElementById('readerBack').click();return;}
+  setPlanting(false);cubeApi?.pause();
+  document.getElementById('settingsPanel').hidden=true;
+  document.getElementById('settingsToggle').setAttribute('aria-expanded','false');
+});
+reader.addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return;
+  const items=[...reader.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.disabled);
+  const first=items[0],last=items.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
+});
 
 function initEditor(svg){
   if(!new URLSearchParams(location.search).has('edit'))return;
+  document.getElementById('playControls').hidden=true;
+  cubeApi?.pause();
   const riverPaths=[...svg.querySelectorAll('#river-route path')];
   if(!riverPaths.length)return;
   const baseD=riverPaths[0].getAttribute('d');

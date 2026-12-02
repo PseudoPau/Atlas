@@ -37,23 +37,33 @@ const river=artwork.match(/<g id="river-route">([\s\S]*?)<\/g>/)[1];
           };
         }
         let distanceToRiver=measure(),maxDistance=0,maxProgress=0;
+        const initial=window.__atlasCube.get();advance(fps*2);
+        const initiallyStill=JSON.stringify(initial)===JSON.stringify(window.__atlasCube.get());
+        document.getElementById('field-cube').dispatchEvent(new MouseEvent('click',{bubbles:true}));
         const seconds=fps===30?40:fps===60?22:14;
         for(let i=0;i<seconds*fps;i++){
           advance(1);
           if(i%6===0){const q=distanceToRiver(window.__atlasCube.get());maxDistance=Math.max(maxDistance,q.distance);maxProgress=Math.max(maxProgress,q.t);}
         }
         const loopWraps=wraps;
+        const firstEnd=window.__atlasCube.get(),ended=window.__atlasCube.getState().mode;
+        advance(fps*2);
+        const waitsAtEnd=JSON.stringify(firstEnd)===JSON.stringify(window.__atlasCube.get());
+        document.getElementById('field-cube').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+        advance(fps/2);
         // Move the visible river far away and give it a different length.
         const edited='M400 900 C600 900 900 450 1400 200';
         document.querySelectorAll('#river-route path').forEach(p=>p.setAttribute('d',edited));
         distanceToRiver=measure();advance(1);
         const afterEdit=distanceToRiver(window.__atlasCube.get()).distance;
         for(let i=0;i<fps;i++){advance(1);maxDistance=Math.max(maxDistance,distanceToRiver(window.__atlasCube.get()).distance);}
-        // Respect the existing 1.6-second loop cooldown before forcing an end.
-        const editedStart=route.getPointAtLength(0);
-        window.__atlasCube.set(editedStart.x,editedStart.y);advance(fps*2);
+        // Ending a journey never resets position until the next explicit click.
         const end=route.getPointAtLength(route.getTotalLength());
-        window.__atlasCube.set(end.x,end.y);advance(1);
+        window.__atlasCube.set(end.x,end.y);
+        document.getElementById('field-cube').dispatchEvent(new MouseEvent('click',{bubbles:true}));advance(1);
+        const editedEnd=window.__atlasCube.get();advance(fps*2);
+        const editedEndWaits=JSON.stringify(editedEnd)===JSON.stringify(window.__atlasCube.get());
+        document.getElementById('field-cube').dispatchEvent(new MouseEvent('click',{bubbles:true}));
         const actualStart=window.__atlasCube.get(),expectedStart=route.getPointAtLength(0);
         const resetDistance=Math.hypot(actualStart.x-expectedStart.x,actualStart.y-expectedStart.y);
         // Keyboard input still leaves the river and walks freely across land.
@@ -61,17 +71,22 @@ const river=artwork.match(/<g id="river-route">([\s\S]*?)<\/g>/)[1];
         window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
         advance(fps/2);
         window.dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowRight'}));
+        advance(fps*2);
         const walking=window.__atlasCube.get();
         const manualOffRiver=distanceToRiver(walking).distance;
         // Re-entry should attach to the edited curve, never the old river.
         const entry=route.getPointAtLength(route.getTotalLength()*.35);
-        window.__atlasCube.set(entry.x,entry.y);advance(2);
-        return {fps,seconds,maxDistance,maxProgress,loopWraps,afterEdit,resetDistance,walking,manualOffRiver,reentryDistance:distanceToRiver(window.__atlasCube.get()).distance};
+        window.__atlasCube.set(entry.x,entry.y);advance(fps);
+        const waterWaits=JSON.stringify({x:entry.x,y:entry.y})===JSON.stringify(window.__atlasCube.get());
+        document.getElementById('field-cube').dispatchEvent(new MouseEvent('click',{bubbles:true}));advance(2);
+        return {fps,seconds,initiallyStill,ended,waitsAtEnd,editedEndWaits,waterWaits,maxDistance,maxProgress,loopWraps,afterEdit,resetDistance,walking,manualOffRiver,reentryDistance:distanceToRiver(window.__atlasCube.get()).distance};
       },{init,cache,fps});
-      assert(result.maxDistance<1,`${fps} Hz: automatic drift must remain on the visible river: ${JSON.stringify(result)}`);
-      assert(result.maxProgress>.95&&result.loopWraps>0,`${fps} Hz: complete the river's bends and loop`);
+      assert(result.initiallyStill,`${fps} Hz: wait for a human before moving`);
+      assert(result.maxDistance<1,`${fps} Hz: requested journey must remain on the visible river: ${JSON.stringify(result)}`);
+      assert(result.maxProgress>.99&&result.loopWraps===0&&result.ended==='ended',`${fps} Hz: reach the end without automatically starting another loop`);
+      assert(result.waitsAtEnd&&result.editedEndWaits&&result.waterWaits,`${fps} Hz: no implicit restart at the end or on water`);
       assert(result.afterEdit<1,`${fps} Hz: follow a moved/resized river immediately`);
-      assert(result.resetDistance<.01,`${fps} Hz: loop back to the current start`);
+      assert(result.resetDistance<.01,`${fps} Hz: explicit restart uses the current start`);
       assert(result.walking.x>1100&&result.manualOffRiver>24,`${fps} Hz: manual walking remains free`);
       assert(result.reentryDistance<1,`${fps} Hz: re-enter the current river`);
       results.push(result);await p.close();

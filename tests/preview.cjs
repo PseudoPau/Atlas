@@ -58,12 +58,16 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     await page.mouse.click(projectBox.x,projectBox.y);
     await page.waitForFunction(()=>!document.getElementById('reader').hidden&&location.hash==='#project/spatial-canvas',{timeout:12000});
     assert((await page.locator('#readerBody').innerText()).length>80,'Map click must open the project reader');
-    // The cube can be driven along the river and jump.
+    // Back on the map: the cube starts when the visitor asks and can jump.
+    await page.locator('#readerBack').click();
+    await page.waitForFunction(()=>document.getElementById('reader').hidden,{timeout:8000});
     const cubeBefore=await page.evaluate(()=>document.getElementById('field-cube').getAttribute('transform'));
-    await page.keyboard.down('ArrowRight');await page.waitForTimeout(400);await page.keyboard.up('ArrowRight');
+    await page.locator('#riverToggle').click();
+    await page.waitForTimeout(700);
     const cubeAfter=await page.evaluate(()=>document.getElementById('field-cube').getAttribute('transform'));
-    assert.notEqual(cubeAfter,cubeBefore,'Arrow keys must move the cube along the river');
-    await page.keyboard.press(' ');await page.waitForTimeout(140);
+    assert.notEqual(cubeAfter,cubeBefore,'The river toggle must start the cube');
+    await page.locator('#map').focus();
+    await page.keyboard.press(' ');await page.waitForTimeout(160);
     const lifted=await page.evaluate(()=>document.getElementById('cubeBody').getAttribute('transform'));
     assert(/translate\(0 -[1-9]/.test(lifted||''),'Space must lift the cube');
     checks.push('Map homepage: 21 scenes, a free-walking cube, projects open in place');

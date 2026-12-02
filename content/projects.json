@@ -89,7 +89,8 @@
       ],
       "artifactNote": "真实扩展界面，使用原项目标注的演示数据。",
       "visibility": "published",
-      "updatedAt": "2026-11-20"
+      "updatedAt": "2026-11-20",
+      "case": "https://pseudopau.github.io/spatial-canvas/"
     },
     {
       "id": "graybox",
@@ -130,7 +131,8 @@
       ],
       "visibility": "published",
       "updatedAt": "2026-11-20",
-      "gate": false
+      "gate": false,
+      "case": "https://pseudopau.github.io/graybox/"
     },
     {
       "id": "aicad",
@@ -265,7 +267,8 @@
       "links": [],
       "artifactNote": "场地和条件的空间示意，不是实际选址报告。",
       "visibility": "published",
-      "updatedAt": "2026-11-20"
+      "updatedAt": "2026-11-20",
+      "case": "https://pseudopau.github.io/Sitescout/"
     },
     {
       "id": "minist",

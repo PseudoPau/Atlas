@@ -254,6 +254,7 @@
     </div>
     <div class="board-cell">
       <button id="controlsChip" class="board-btn" type="button" aria-expanded="false" aria-controls="keyGuide">操作指引</button>
+      <button id="editToggle" class="board-btn" type="button" aria-pressed="false" title="编辑排布（作者用）">编辑排布</button>
       <a class="board-link" href="https://github.com/PseudoPau" target="_blank" rel="noopener noreferrer">前往 GitHub ↗</a>
     </div>
   </footer>
@@ -316,6 +317,18 @@ if(controlsChipEl){
   controlsChipEl.addEventListener('click',e=>{e.stopPropagation();if(keyGuideEl.hidden)showKeyGuide();else dismissKeyGuide();});
 }
 document.getElementById('guideClose')?.addEventListener('click',dismissKeyGuide);
+{
+  const editBtn=document.getElementById('editToggle');
+  if(editBtn){
+    editBtn.setAttribute('aria-pressed',String(editing));
+    editBtn.textContent=editing?'编辑中':'编辑排布';
+    editBtn.onclick=()=>{
+      const url=new URL(location.href);
+      if(url.searchParams.has('edit'))url.searchParams.delete('edit');else url.searchParams.set('edit','1');
+      location.href=url.toString();
+    };
+  }
+}
 function syncFlightCard(nearAir,forceOpen=false){
   if(!flightCardEl)return;
   if(editing||!reader.hidden||stageEl.classList.contains('intro-active')){flightPinned=false;flightCardEl.hidden=true;return;}
@@ -445,6 +458,8 @@ function go(el,pt=null){
     const id=PROJECTS[name];
     if(!id){toast(name+' · 案例待整理上线');return;}
     markSiteVisited(id);soundFx('open');
+    const record=projects.find(x=>x.id===id);
+    if(record&&record.case){toast(name+' · 打开完整案例');window.open(record.case,'_blank','noopener');return;}
     location.hash='project/'+id;
     routeNow();
     return;
@@ -1942,6 +1957,7 @@ function initEditor(svg){
     +'<button class="tool" data-tool="draw" aria-pressed="false">画笔</button>'
     +'<span id="edSwatches"></span>'
     +'<button id="edClearDoodle">清空涂鸦</button>'
+    +'<button id="edExit">退出编辑</button>'
     +'<button id="edExport">导出改动</button><button id="edReset">复位</button>'
     +'<a href="./">退出编辑 ↗</a>';
   document.body.appendChild(bar);
@@ -1963,6 +1979,7 @@ function initEditor(svg){
   });
   const layer=document.createElementNS(NS,'g');layer.id='doodles';svg.appendChild(layer);
   document.getElementById('edClearDoodle').onclick=()=>{layer.innerHTML='';DOODLES.length=0;toast('已清空涂鸦');};
+  document.getElementById('edExit').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('edit');location.href=u.toString();};
   const inv=()=>svg.getScreenCTM().inverse();
   const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(inv());};
   const boxOf=el=>{const m=svg.getScreenCTM().inverse().multiply(el.getScreenCTM());const b=el.getBBox();

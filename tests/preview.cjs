@@ -3,7 +3,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'C:/Program Files/Wi
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const ROOT = process.env.ATLAS_URL || 'http://127.0.0.1:4173/';
+const ROOT = process.env.ATLAS_URL || 'http://127.0.0.1:3000/';
 const BASE = ROOT + 'field.html';
 const GRAYBOX = process.env.GRAYBOX_URL || 'http://127.0.0.1:4320/';
 const OUTPUT = path.resolve(__dirname, '../test-output');
@@ -44,33 +44,34 @@ fs.mkdirSync(OUTPUT, {recursive:true});
   const speed = s => Math.hypot(s.cube.vx,s.cube.vz);
   const distance = (a,b)=>Math.hypot(a.cube.x-b.cube.x,a.cube.z-b.cube.z);
   try {
-    // The map homepage: 23 scenes, the drifting cube, projects open in place.
+    // The map homepage: 21 scenes, intro balloon, camera follow, case links, cube.
     await page.goto(ROOT);
     await page.waitForSelector('#map svg',{timeout:15000});
-    await page.waitForFunction(()=>document.querySelectorAll('#map [id^="scene-"]').length>20,{timeout:15000});
-    const scenes=await page.evaluate(()=>[...document.querySelectorAll('#map [id^="scene-"]')].filter(e=>/^scene-\d\d$/.test(e.id)).length);
-    assert.equal(scenes,21,'Map must expose all 21 scenes');
+    await page.waitForFunction(()=>document.querySelectorAll('#map .scene').length===21,{timeout:15000});
     assert.equal(await page.locator('#field-cube').count(),1,'The cube must ride the river on the map');
-    const projectBox=await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
-    await page.mouse.move(projectBox.x,projectBox.y);await page.waitForTimeout(250);
-    const hoverFilter=await page.evaluate(()=>{const el=[...document.querySelectorAll('#map [id^="scene-"]')].find(e=>e.dataset.name==='Spatial Canvas');return getComputedStyle(el).filter;});
-    assert(hoverFilter&&hoverFilter!=='none','Hovering a project must highlight it');
-    await page.mouse.click(projectBox.x,projectBox.y);
-    await page.waitForFunction(()=>!document.getElementById('reader').hidden&&location.hash==='#project/spatial-canvas',{timeout:12000});
-    assert((await page.locator('#readerBody').innerText()).length>80,'Map click must open the project reader');
-    // Back on the map: the cube starts when the visitor asks and can jump.
-    await page.locator('#readerBack').click();
-    await page.waitForFunction(()=>document.getElementById('reader').hidden,{timeout:8000});
+    const balloon=page.locator('#introBalloon');
+    if(await balloon.count())await balloon.click({force:true}).catch(()=>{});
+    await page.waitForFunction(()=>!document.getElementById('stage').classList.contains('intro-active'),{timeout:8000});
+    await page.locator('#followToggle').click();
+    await page.waitForTimeout(1000);
+    const viewBox=await page.evaluate(()=>document.querySelector('#map svg').getAttribute('viewBox').split(' ').map(Number));
+    assert(viewBox[2]>1400,'Turning follow off must show the whole sheet');
+    const sceneBox=await page.evaluate(()=>{const el=document.getElementById('scene-07');const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
+    await page.mouse.move(sceneBox.x,sceneBox.y);await page.waitForTimeout(450);
+    assert(await page.locator('#tip').isVisible(),'Hovering a work must show its one-line note');
+    await page.evaluate(()=>{window.__opened=null;window.open=u=>{window.__opened=u;return null;};});
+    await page.mouse.click(sceneBox.x,sceneBox.y);
+    await page.waitForFunction(()=>window.__opened!==null,{timeout:6000});
+    assert.equal(await page.evaluate(()=>window.__opened),'https://pseudopau.github.io/spatial-canvas/','A work with a prepared case page must open it');
     const cubeBefore=await page.evaluate(()=>document.getElementById('field-cube').getAttribute('transform'));
-    await page.locator('#riverToggle').click();
-    await page.waitForTimeout(700);
-    const cubeAfter=await page.evaluate(()=>document.getElementById('field-cube').getAttribute('transform'));
-    assert.notEqual(cubeAfter,cubeBefore,'The river toggle must start the cube');
     await page.locator('#map').focus();
-    await page.keyboard.press(' ');await page.waitForTimeout(160);
+    await page.keyboard.down('ArrowRight');await page.waitForTimeout(500);await page.keyboard.up('ArrowRight');
+    const cubeAfter=await page.evaluate(()=>document.getElementById('field-cube').getAttribute('transform'));
+    assert.notEqual(cubeAfter,cubeBefore,'Arrow keys must move the cube');
+    await page.keyboard.press(' ');await page.waitForTimeout(180);
     const lifted=await page.evaluate(()=>document.getElementById('cubeBody').getAttribute('transform'));
     assert(/translate\(0 -[1-9]/.test(lifted||''),'Space must lift the cube');
-    checks.push('Map homepage: 21 scenes, a free-walking cube, projects open in place');
+    checks.push('Map homepage: 21 scenes, intro, follow camera, note card, case page, free cube');
 
     await page.goto(BASE); await ready();
     const graphics=await page.locator('#world').evaluate(canvas=>{

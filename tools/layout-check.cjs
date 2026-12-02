@@ -4,7 +4,12 @@
 */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const EXEC=process.env.BROWSER_EXECUTABLE||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:4173/';
+const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:3000/';
+const fs=require('node:fs');
+const path=require('node:path');
+// Only texts authored in the sheet count as loose titles; the page adds its own labels.
+const sheetSource=fs.readFileSync(path.resolve(__dirname,'../assets/atlas-scene.svg'),'utf8');
+const authoredTexts=new Set([...sheetSource.matchAll(/>([^<>]{1,40})<\/text>/g)].map(m=>m[1].trim()));
 
 (async()=>{
   const browser=await chromium.launch({headless:true,executablePath:EXEC});
@@ -13,7 +18,8 @@ const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:4173/';
   await page.waitForSelector('#field-cube',{timeout:20000});
   await page.waitForTimeout(500);
 
-  const data=await page.evaluate(()=>{
+  const authored=[...authoredTexts];
+  const data=await page.evaluate((authored)=>{
     const svg=document.querySelector('#map svg');
     const inv=svg.getScreenCTM().inverse();
     const toRoot=(el,bb)=>{
@@ -25,7 +31,8 @@ const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:4173/';
     const site=document.getElementById('site');
     const sb=site.getBBox(), siteBox=toRoot(site,sb);
     const scenes=[];
-    const loose=[...svg.querySelectorAll('text')].filter(t=>!t.closest('.scene')&&t.textContent.trim()&&!/^\d+$/.test(t.textContent.trim()))
+    const authoredSet=new Set(authored);
+    const loose=[...svg.querySelectorAll('text')].filter(t=>!t.closest('.scene')&&authoredSet.has(t.textContent.trim())&&!/^\d+$/.test(t.textContent.trim()))
       .map(t=>({t:t.textContent.trim(),box:toRoot(t,t.getBBox())}));
     for(const el of document.querySelectorAll('#map .scene')){
       const bb=el.getBBox();
@@ -34,7 +41,7 @@ const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:4173/';
       scenes.push({id:el.id,name:el.dataset.name||el.id,role:el.dataset.role||'',box,texts});
     }
     return {site:siteBox,scenes,loose};
-  });
+  },authored);
 
   const R={
     sheetTitleGap:24,    // 标题距白场边 ≥24

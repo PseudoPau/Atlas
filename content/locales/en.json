@@ -1,10 +1,10 @@
 {
   "projects": {
     "graybox": {
-      "subtitle": "Seeing, proxies, representation, and worldbuilding",
-      "summary": "Seeing, proxies, representation, and worldbuilding",
+      "subtitle": "Seeing, proxies, representation, and world-building",
+      "summary": "Seeing, proxies, representation, and world-building",
       "stageLabel": "WIP",
-      "type": "AI + PCG",
+      "type": "AI+PCG",
       "description": "An ongoing exploration of seeing, proxies, representation, and worldbuilding through AI and procedural content generation.",
       "sections": [
         {"title":"Eight slices","text":"Each slice asks a question. Together, they trace a path from being made to handing over what we make, with essays that can be read as a continuous sequence."},

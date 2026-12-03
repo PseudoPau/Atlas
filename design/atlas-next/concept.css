@@ -15,9 +15,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--hot);outline-offset
 .header{height:90px;margin:0 3.3%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}
 .brand{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;letter-spacing:-1.4px}
 .brand-mark{font-size:41px;line-height:1;color:var(--blue);font-weight:400}
-.brand-caption{font-size:14px;letter-spacing:0;font-weight:400;margin-left:24px;color:var(--muted)}
 nav{display:flex;gap:30px;align-items:center;font-size:14px}
-nav a span{color:var(--muted);padding-left:5px}
 nav a:hover{color:var(--blue)}
 #theme{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:30px;padding:9px 14px;font-family:var(--mono);font-size:12px}
 #theme i{width:13px;height:13px;border-radius:100%;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
@@ -29,6 +27,7 @@ nav a:hover{color:var(--blue)}
 .explore small{font:12px var(--mono);color:var(--muted);margin-left:8px}
 .work-section{padding:115px 3.3% 100px}
 .section-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:50px}
+.section-heading .eyebrow{margin-bottom:12px}
 .section-heading h2{font-size:42px;font-weight:500;letter-spacing:-.05em;line-height:1.2;margin:0}
 .work-layout{display:grid;grid-template-columns:36% 1fr;gap:5%}
 .work-preview{background:var(--paper);aspect-ratio:1;position:relative;overflow:hidden;align-self:start;border:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:24px;gap:16px}
@@ -77,7 +76,6 @@ dialog .dialog-summary{font-size:20px;color:var(--blue)}
 .work-section{padding-left:5%;padding-right:5%}
 }
 @media(max-width:1000px){
-.brand-caption{display:none}
 .work-button{padding:20px 0}
 .work-layout{gap:4%}
 .work-preview{position:sticky;top:30px;padding:20px;gap:12px}
@@ -91,7 +89,6 @@ dialog .dialog-summary{font-size:20px;color:var(--blue)}
 .brand-mark{font-size:34px}
 nav{gap:18px}
 nav a{font-size:14px}
-nav a span{display:none}
 #theme{padding:8px}
 #theme span{display:none}
 .eyebrow{font-size:11px;margin-bottom:20px}
@@ -112,7 +109,6 @@ nav a span{display:none}
 .about-star{font-size:32px}
 .footer-top,.footer-bottom{font-size:9px}
 .footer-top a,.footer-bottom a{font-size:11px}
-.footer-bottom span:nth-child(2){display:none}
 .footer-word{font-size:23vw;padding:20px 0}
 dialog{padding:45px 25px}
 dialog h2{font-size:38px}
@@ -139,7 +135,7 @@ dialog h2{font-size:38px}
 .map-label[aria-pressed="true"]{border-color:var(--blue)}
 .map-label:hover{background:var(--blue);color:var(--paper)}
 .map-focus{position:relative;padding:18px 26px;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr) auto;gap:6px 24px;align-items:center}
-.map-focus .eyebrow{display:none}
+.map-focus .eyebrow{display:block;font-size:10px;line-height:1.4;margin:0 0 5px}
 .map-focus b{display:block;color:var(--blue);font-weight:500;font-size:20px;letter-spacing:-.04em}
 .map-focus p{font-size:13px;line-height:1.7;margin:0;color:var(--muted)}
 .map-focus button{justify-self:end;white-space:nowrap;padding:0 0 4px;font-size:13px;border-bottom:1px solid var(--blue);color:var(--blue)}
@@ -163,7 +159,6 @@ dialog h2{font-size:38px}
 }
 @media(max-width:650px){
 .header nav{gap:14px}
-.header nav>a:first-child{display:none}
 .masterplan-section{padding:0 6%}
 .map-topline{padding:17px 16px;font-size:10px}
 .map-viewport{height:460px;background-size:32px 32px}
@@ -242,7 +237,6 @@ h1{font-size:clamp(55px,13.8vw,80px);line-height:1.02}
 #language{display:flex;align-items:center;border:1px solid var(--line);border-radius:30px;padding:9px 13px;
   font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink);background:none}
 #language:hover{border-color:var(--blue);color:var(--blue)}
-html[lang="en"] .nav-en{display:none}
 .hero-intro,#about-title [data-i18n]{white-space:pre-line}
 .social{margin-top:46px;border-top:1px solid var(--line);padding-top:24px}
 .social h3{font:11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
@@ -256,3 +250,21 @@ html[lang="en"] .nav-en{display:none}
   color:var(--muted);background:none}
 .social-copy:hover{border-color:var(--blue);color:var(--blue)}
 @media(max-width:760px){.social-item{grid-template-columns:78px 1fr auto;gap:10px}}
+
+/* Localized copy shares the geometry and the existing visual hierarchy. */
+html[lang="zh-CN"] h1{letter-spacing:-.035em}
+html[lang="zh-CN"] h1 em{font-family:var(--sans);font-style:normal;letter-spacing:inherit}
+.map-focus-identity{min-width:0}
+.map-focus p{min-width:0}
+.header .brand{white-space:nowrap;letter-spacing:-.04em}
+@media(max-width:800px){
+  .header{height:auto;min-height:112px;padding:15px 0;display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .header .brand{font-size:21px}
+  .header nav{width:100%;gap:12px}
+  .header nav>a{font-size:13px}
+  .header #language{margin-left:auto;padding:7px 10px}
+  .header #theme{flex-shrink:0;padding:8px}
+  .map-topline{gap:14px;align-items:baseline}
+  .map-topline span:last-child{font-size:12px}
+}
+@media(max-width:650px){.footer-bottom{flex-wrap:wrap;gap:10px 16px}}

@@ -28,15 +28,15 @@ let playing = !motionQuery.matches;
 let dark = false;
 
 function localizeProjectList() {
-  return projectsRaw.map(project => lang === 'en' ? localizeProject(project, 'en', english.projects) : project);
+  return projectsRaw.map(project => localizeProject(project, lang, english.projects));
 }
 
 function informationPage(kind) {
   if (kind === 'about') {
     return {
-      name: 'About',
+      name: t('about.section'),
       title: t('about.heading'),
-      paragraphs: ['first', 'second', 'third', 'fourth'].map(part => t('about.' + part))
+      paragraphs: ['first', 'second', 'third'].map(part => t('about.' + part))
     };
   }
   if (kind === 'guestbook') {
@@ -57,6 +57,7 @@ function informationPage(kind) {
 function applyStatic() {
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   document.body.dataset.lang = lang;
+  document.title = 'Atlas — ' + t('hero.title');
   for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
   for (const node of document.querySelectorAll('[data-i18n-aria]')) node.setAttribute('aria-label', t(node.dataset.i18nAria));
   const description = document.querySelector('meta[name="description"]');
@@ -145,7 +146,7 @@ function updateTheme() {
   const themeButton = $('#theme');
   themeButton.setAttribute('aria-pressed', String(dark));
   themeButton.setAttribute('aria-label', t(dark ? 'theme.light' : 'theme.dark'));
-  themeButton.querySelector('span').textContent = dark ? 'Blueprint' : 'After dark';
+  themeButton.querySelector('span').textContent = t(dark ? 'theme.lightLabel' : 'theme.darkLabel');
 }
 $('#theme').addEventListener('click', () => { dark = !dark; updateTheme(); });
 

@@ -4,12 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f8fc">
-  <meta name="description" content="张蔚的作品坐标场。在物件、界面与空间之间，让想法发生。">
-  <title>Atlas — A world in the making.</title>
+  <meta name="description" content="张蔚的 Atlas。在物件、界面与空间之间，把想法做成现实。">
+  <title>Atlas — 持续生长的世界</title>
   <link rel="icon" href="./assets/favicon.svg?v=2" type="image/svg+xml">
   <script>
-    // The Graybox exhibition returns visitors with #return-graybox; the field
-    // map owns that route, so the landing page forwards it before loading.
+    // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
   <link rel="stylesheet" href="./design/atlas-next/concept.css">
@@ -17,49 +16,56 @@
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
   <header class="header">
-    <a class="brand" href="#top" aria-label="Atlas 首页" data-i18n-aria="home"><span class="brand-mark" aria-hidden="true">✳</span> ATLAS<span class="brand-caption" data-i18n="brand">张蔚的作品之间</span></a>
-    <nav aria-label="主导航" data-i18n-aria="nav.label"><a href="#masterplan"><span data-i18n="nav.field">场地</span> <span class="nav-en" aria-hidden="true">Field</span></a><a href="#work"><span data-i18n="nav.work">作品</span> <span class="nav-en" aria-hidden="true">Work</span></a><a href="#about"><span data-i18n="nav.about">关于</span> <span class="nav-en" aria-hidden="true">About</span></a><button id="language" type="button" aria-label="Switch to English" data-i18n-aria="language.switch"><span>EN</span></button><button id="theme" aria-pressed="false" aria-label="切换夜间配色" data-i18n-aria="theme.dark"><i aria-hidden="true"></i><span>After dark</span></button></nav>
+    <a class="brand" href="#top" aria-label="Atlas 首页" data-i18n-aria="home"><span class="brand-mark" aria-hidden="true">✳</span><span data-i18n="brand">Atlas · 张蔚</span></a>
+    <nav aria-label="主导航" data-i18n-aria="nav.label">
+      <a href="#masterplan" data-i18n="nav.field">探索</a>
+      <a href="#work" data-i18n="nav.work">作品</a>
+      <a href="#about" data-i18n="nav.about">关于</a>
+      <button id="language" type="button" aria-label="Switch to English" data-i18n-aria="language.switch"><span>EN</span></button>
+      <button id="theme" aria-pressed="false" aria-label="切换夜间配色"><i aria-hidden="true"></i><span>夜间</span></button>
+    </nav>
   </header>
   <main>
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-title-block">
-        <p class="eyebrow">ZHANG WEI <span>／</span> WORLD BUILDER</p>
-        <h1 id="hero-title">A world<br>in the <em>making.</em><span class="title-star" aria-hidden="true">✳</span></h1>
+        <p class="eyebrow" data-i18n="hero.identity">张蔚 · 世界营造者</p>
+        <h1 id="hero-title"><span data-i18n="hero.first">持续生长的</span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span></h1>
       </div>
       <div class="hero-copy">
-        <p class="hero-intro" data-i18n="hero.intro">在物件、界面与空间之间，
-让想法发生。</p>
-        <a class="explore" href="#masterplan"><span class="explore-symbol" aria-hidden="true">＋</span> <span data-i18n="hero.enter">走进场地</span> <small class="nav-en" aria-hidden="true">Enter Atlas</small></a>
+        <p class="hero-intro" data-i18n="hero.intro">在物件、界面与空间之间，把想法做成现实。</p>
+        <a class="explore" href="#masterplan"><span class="explore-symbol" aria-hidden="true">＋</span><span data-i18n="hero.enter">进入 Atlas</span></a>
       </div>
     </section>
     <section class="masterplan-section" id="masterplan" aria-labelledby="masterplan-title">
       <div class="map-shell" id="masterplan-map">
-        <div class="map-topline"><h2 id="masterplan-title">THE LIVING ATLAS</h2><span>The masterplan</span></div>
+        <div class="map-topline"><h2 id="masterplan-title" data-i18n="map.title">演进中的 Atlas</h2><span data-i18n="map.subtitle">总览与漫游</span></div>
         <div id="map-viewport" class="map-viewport" role="group" aria-label="Atlas 交互总平面，可拖拽或用缩放按钮浏览" data-i18n-aria="map.label">
           <div id="masterplan-canvas" class="masterplan-canvas"></div>
           <div id="map-labels" class="map-labels"></div>
         </div>
-        <aside class="map-focus" aria-label="选中的作品"><span class="eyebrow">IN THIS FIELD</span><b id="map-focus-title">Graybox</b><p id="map-focus-summary">观看、替身、表征与造世界</p><button id="map-open" data-i18n="map.read">阅读作品 ＋</button></aside>
-        <div class="map-toolbar"><p id="map-hint" aria-live="polite">正在展开场地…</p><div><button id="map-motion" aria-pressed="true" aria-label="暂停沿河动画" data-i18n-aria="map.pause">Ⅱ</button><button id="map-minus" aria-label="缩小场地" data-i18n-aria="map.out">−</button><button id="map-reset" data-i18n="map.overview">总览</button><button id="map-plus" aria-label="放大场地" data-i18n-aria="map.in">＋</button><button id="map-ride" aria-pressed="false" data-i18n="map.ride">沿河漫游</button><a href="./map.html" target="_blank" rel="noopener noreferrer" data-i18n="map.original">完整地图</a></div></div>
+        <aside class="map-focus" aria-label="当前区域" data-i18n-aria="map.selected">
+          <div class="map-focus-identity"><span class="eyebrow" data-i18n="map.current">当前区域</span><b id="map-focus-title">灰度盒（Graybox）</b></div>
+          <p id="map-focus-summary">观看、替身、表征与造世界</p><button id="map-open" data-i18n="map.read">阅读作品 ＋</button>
+        </aside>
+        <div class="map-toolbar"><p id="map-hint" aria-live="polite" data-i18n="map.loading">正在展开地图……</p><div><button id="map-motion" aria-pressed="true" aria-label="暂停沿河动画">Ⅱ</button><button id="map-minus" aria-label="缩小场地" data-i18n-aria="map.out">−</button><button id="map-reset" data-i18n="map.overview">总览</button><button id="map-plus" aria-label="放大场地" data-i18n-aria="map.in">＋</button><button id="map-ride" aria-pressed="false" data-i18n="map.ride">沿河漫游</button><a href="./map.html" target="_blank" rel="noopener noreferrer" data-i18n="map.original">完整地图</a></div></div>
       </div>
       <div class="map-index"><div class="map-projects" id="map-projects" aria-label="选择要靠近的作品" data-i18n-aria="map.projects"></div><nav class="map-information" id="map-information" aria-label="笔记与个人信息" data-i18n-aria="map.information"></nav></div>
     </section>
     <section class="work-section" id="work" aria-labelledby="work-title">
-      <div class="section-heading"><h2 id="work-title" data-i18n="work.title">作品选集</h2></div>
-      <div class="work-layout"><div class="work-preview" aria-hidden="true"><div class="preview-grid"></div><span class="preview-label">OBJECT IN FOCUS</span><div id="object-preview"></div><div class="preview-caption"><b id="preview-name">Graybox</b><span id="preview-type">AI+PCG</span></div></div><div class="work-list" id="work-list"><p>正在展开作品坐标…</p></div></div>
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="work.eyebrow">生长中的形态</p><h2 id="work-title" data-i18n="work.title">作品选集</h2></div></div>
+      <div class="work-layout"><div class="work-preview" aria-hidden="true"><div class="preview-grid"></div><span class="preview-label" data-i18n="work.preview">当前作品</span><div id="object-preview"></div><div class="preview-caption"><b id="preview-name">灰度盒（Graybox）</b><span id="preview-type">AI+PCG</span></div></div><div class="work-list" id="work-list"><p data-i18n="work.loading">正在展开作品坐标……</p></div></div>
     </section>
     <section class="about" id="about" aria-labelledby="about-title">
-      <div><p class="eyebrow">THE PERSON BEHIND THE ATLAS</p><h2 id="about-title"><span data-i18n="about.heading">我的世界</span><span class="about-star" aria-hidden="true">✳</span></h2></div>
-      <div class="about-copy"><span class="person"><span data-i18n="about.name">张蔚</span> <small>World Builder</small></span><p data-i18n="about.first">我日常用 AI、图纸、模型和代码去造物、做工具、搭建空间。</p><p data-i18n="about.second">对我而言，工具不只是执行命令的帮手，更是思考的伙伴——我使用它们，也受它们启发，在一次次推翻与调整中和它们一起迭代。</p><p data-i18n="about.third">工具提供无数种可能，而最终的判断、取舍与方向，由我自己把握。</p><p data-i18n="about.fourth">所有这些探索、试错与创造汇聚在一起，构成了我正在持续建造的世界：Atlas。</p><div class="social" id="contact"><h3 id="contact-title" data-i18n="contact.heading">保持联系</h3><a class="text-link" href="mailto:zjuzw2015@gmail.com">zjuzw2015@gmail.com</a></div></div>
+      <div><p class="eyebrow" data-i18n="about.section">关于我</p><h2 id="about-title"><span data-i18n="about.heading">从一个个念头开始，搭建我的世界</span><span class="about-star" aria-hidden="true">✳</span></h2></div>
+      <div class="about-copy"><span class="person" data-i18n="about.name">张蔚</span><p data-i18n="about.first">我用 AI、图纸、模型和代码去造物、做工具、搭建空间，把脑海里的想法一点点落到实处。</p><p data-i18n="about.second">我使用工具，也受工具启发——在一次次推翻与调整中不断打开新的可能，和工具一起进化。</p><p data-i18n="about.third">这些持续的探索、试错与创造，共同构成了我正在建造的 Atlas。</p><div class="social" id="contact"><h3 id="contact-title" data-i18n="contact.heading">联系方式</h3><a class="text-link" href="mailto:zjuzw2015@gmail.com">zjuzw2015@gmail.com</a></div></div>
     </section>
   </main>
-  <footer><div class="footer-top"><span>ALWAYS IN THE MAKING.</span><a href="#top" data-i18n="footer.top">回到起点</a></div><div class="footer-word" aria-hidden="true">ATLAS<span>✳</span></div><div class="footer-bottom"><span data-i18n="footer.author">张蔚 · 作品之间</span><span>Living Atlas — Design exploration</span><a href="./map.html" data-i18n="footer.original">原版地图</a></div></footer>
-  <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭作品详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭 ×</button><div id="dialog-body"></div></dialog>
+  <footer><div class="footer-top"><span data-i18n="footer.status">始终在建造中</span><a href="#top" data-i18n="footer.top">回到起点</a></div><div class="footer-word" aria-hidden="true">ATLAS<span>✳</span></div><div class="footer-bottom"><span data-i18n="footer.author">Atlas · 张蔚作品集</span><span data-i18n="footer.design">Atlas 设计探索</span><a href="./map.html" data-i18n="footer.original">原版地图</a></div></footer>
+  <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
-  // Loaded on demand so the Graybox return redirect never starts a doomed fetch.
-  if (location.hash !== '#return-graybox') {
-    import('./design/atlas-next/concept.js').catch(error => console.error(error));
-  }
-</script>
+    if (location.hash !== '#return-graybox') {
+      import('./design/atlas-next/concept.js').catch(error => console.error(error));
+    }
+  </script>
 </body>
 </html>

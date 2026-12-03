@@ -31,7 +31,8 @@ nav a:hover{color:var(--blue)}
 .section-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:50px}
 .section-heading .eyebrow{margin-bottom:12px}
 .section-heading h2{font-size:42px;font-weight:500;letter-spacing:-.05em;line-height:1.2;margin:0}
-.section-heading h2 span{font:italic 24px Georgia,serif;margin-left:25px;color:var(--blue);letter-spacing:-.03em}
+.section-heading h2 .work-title-text{font:inherit;color:inherit;letter-spacing:inherit;margin:0}
+.section-heading h2 .work-subtitle{font:italic 24px Georgia,serif;margin-left:25px;color:var(--blue);letter-spacing:-.03em}
 .section-heading>p{font-size:14px;color:var(--muted);margin:0 0 2px;line-height:1.8}
 .work-layout{display:grid;grid-template-columns:36% 1fr;gap:5%}
 .work-preview{background:var(--paper);aspect-ratio:1;position:relative;overflow:hidden;align-self:start;border:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:24px;gap:16px}
@@ -243,3 +244,22 @@ h1{font-size:clamp(55px,13.8vw,80px);line-height:1.02}
 @media(max-width:650px){
 .preview-caption b{font-size:18px}
 }
+
+/* Language switch and the contact list added for the bilingual release */
+#language{display:flex;align-items:center;border:1px solid var(--line);border-radius:30px;padding:9px 13px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink);background:none}
+#language:hover{border-color:var(--blue);color:var(--blue)}
+html[lang="en"] .nav-en{display:none}
+.hero-intro,.work-intro,#about-title [data-i18n]{white-space:pre-line}
+.social{margin-top:46px;border-top:1px solid var(--line);padding-top:24px}
+.social h3{font:11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.social-list{list-style:none;margin:0;padding:0}
+.social-item{display:grid;grid-template-columns:96px 1fr auto;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.social-platform{font:11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.social-account{font-size:15px;color:var(--ink);word-break:break-word}
+.social-link{font-size:14px;color:var(--blue);border-bottom:1px solid transparent}
+.social-link:hover{border-bottom-color:var(--blue)}
+.social-copy{font:11px var(--mono);letter-spacing:.04em;border:1px solid var(--line);border-radius:20px;padding:4px 10px;
+  color:var(--muted);background:none}
+.social-copy:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:760px){.social-item{grid-template-columns:78px 1fr auto;gap:10px}}

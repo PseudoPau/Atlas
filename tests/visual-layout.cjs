@@ -38,7 +38,7 @@ fs.mkdirSync(output,{recursive:true});
         const b=el.getBoundingClientRect();return {id:el.getAttribute('aria-label'),left:b.left,right:b.right,top:b.top,bottom:b.bottom};
       }));
       if(viewport.width>=900)assert.equal(labels.length,8,'All project and secondary labels remain visible');
-      else for(const name of ['CreateJunior','Spatial Canvas','aicad','SiteScout'])assert(await page.getByRole('button',{name:'打开 '+name,exact:true}).isVisible(),name+' label must remain readable');
+      else for(const name of ['CreateJunior','Spatial Canvas','AICAD','SiteScout'])assert(await page.getByRole('button',{name:'打开 '+name,exact:true}).isVisible(),name+' label must remain readable');
       for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++)assert(!overlaps(labels[i],labels[j]),'Label collision');
       await page.screenshot({path:path.join(output,`illustrated-${viewport.width}.png`)});
     }
@@ -66,7 +66,7 @@ fs.mkdirSync(output,{recursive:true});
     await page.waitForTimeout(150);assert.equal((await world()).zoom,(await world()).zoomLimits.min);
     checks.push('Zoom clamps at both limits, rejects invalid inputs, and wheel events over the page header share the limits');
     for(const id of ['createjunior','spatial-canvas','aicad','sitescout']){
-      const title={createjunior:'CreateJunior','spatial-canvas':'Spatial Canvas',aicad:'aicad',sitescout:'SiteScout'}[id];
+      const title={createjunior:'CreateJunior','spatial-canvas':'Spatial Canvas',aicad:'AICAD',sitescout:'SiteScout'}[id];
       await page.locator('#overviewToggle').click();await settle();
       await page.evaluate(id=>window.atlasDebug.openProject(id),id);
       await page.waitForFunction(i=>location.hash==='#project/'+i,id,{timeout:20000});

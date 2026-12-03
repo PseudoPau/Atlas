@@ -1,7 +1,8 @@
 const NS='http://www.w3.org/2000/svg';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
-export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,playing}) {
+export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,playing,t:translate}) {
+  const t=typeof translate==='function'?translate:(key,values={})=>key+JSON.stringify(values);
   const $=selector=>document.querySelector(selector);
   const host=$('#map-viewport');
   const response=await fetch(new URL('../../assets/atlas-scene.svg', import.meta.url));
@@ -81,7 +82,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     const point=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(localToRoot);
     const w=700,h=w*1120/1500;
     target=limit({x:point.x-w/2,y:point.y-h/2,w,h});
-    $('#map-hint').textContent=`正在靠近 ${projects[index].title} · 拖拽可移动场地`;
+    $('#map-hint').textContent=t('map.focus',{title:projects[index].title});
     invalidate();
   }
   scenes.forEach((scene,index)=>{
@@ -90,7 +91,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     const label=document.createElement('button');
     label.className='map-label';label.textContent=projects[index].title;
     label.hidden=true;
-    label.setAttribute('aria-label',`在场地中靠近 ${projects[index].title}`);
+    label.setAttribute('aria-label',t('map.focusLabel',{title:projects[index].title}));
     label.addEventListener('click',()=>focus(index));
     $('#map-labels').append(label);labels.push(label);
     const leader=document.createElementNS(NS,'path');
@@ -107,7 +108,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     label.className='map-label info-label';
     label.textContent=entry.title;
     label.hidden=true;
-    label.setAttribute('aria-label',`打开 ${entry.title}`);
+    label.setAttribute('aria-label',t('map.openLabel',{title:entry.title}));
     label.addEventListener('click',()=>onInfo(entry.id));
     $('#map-labels').append(label);labels.push(label);
     const leader=document.createElementNS(NS,'path');
@@ -125,12 +126,12 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
   $('#map-minus').addEventListener('click',()=>setView(current.w/ .72));
   $('#map-reset').addEventListener('click',()=>{
     stopRide();target={x:0,y:0,w:1500,h:1120};
-    $('#map-hint').textContent='拖拽移动 · 选择作品，靠近查看';invalidate();
+    $('#map-hint').textContent=t('map.free');invalidate();
   });
   $('#map-ride').addEventListener('click',()=>{
     following=!following;
     $('#map-ride').setAttribute('aria-pressed',String(following));
-    $('#map-hint').textContent=following?'跟着方块沿河漫游 · 再点一次停止跟随':'已停止跟随 · 拖拽移动，或选择作品';
+    $('#map-hint').textContent=following?t('map.following'):t('map.stopped');
     if(following&&!live)onPlay?.();
     invalidate();
   });
@@ -228,7 +229,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
   }).observe(host);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&visible)invalidate();});
   $('#map-ride').setAttribute('aria-pressed',String(following));
-  $('#map-hint').textContent=following?'跟着方块沿河漫游 · 拖拽或选择作品，自由探索':'拖拽移动 · 选择作品，靠近查看';
+  $('#map-hint').textContent=following?t('map.roaming'):t('map.free');
   select(0);invalidate();
   return{select,motion(value){live=value;invalidate();}};
 }

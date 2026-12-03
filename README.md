@@ -12,6 +12,20 @@
 
 设计说明见 [DIRECTION.md](design/atlas-next/DIRECTION.md)。该目录保留兼容入口、样式与三个交互模块；截图及形体对照统一放在 `design/atlas-next/previews/`。
 
+## 多语言与联系方式
+
+首页支持中文 / English 两套界面与内容：
+
+- **默认语言**跟随浏览器（`navigator.languages`），也可以用 `?lang=zh` 或 `?lang=en` 强制指定；右上角「EN / 中文」按钮切换，选择保存在 `localStorage`。
+- **界面文案**在 [`design/atlas-next/i18n.js`](design/atlas-next/i18n.js)：`messages.zh` 与 `messages.en` 里按 key 对照，`data-i18n` 标记静态节点，动态文案通过 `translate(locale, key, values)` 取用。
+- **作品正文与信息页**在 [`content/locales/en.json`](content/locales/en.json)：`projects` 按项目 id 提供 `subtitle / summary / stageLabel / type / description / sections / facts / artifactNote / linkLabels`，`information` 提供 About / CV / Spark。中文仍是 `content/projects.json` 里的唯一来源，英文只覆盖文案，不改 id、链接与顺序。
+- **图纸台提示**（靠近、跟随、缩放等）同样走 i18n，切换语言时 masterplan 会按当前语言重建标签与提示。
+- 社交账号在 [`content/social.json`](content/social.json)，展示在首页 About「在别处找到我」：Instagram、LinkedIn、Gmail 直接跳转，WeChat 与 Xiaohongshu 提供一键复制。
+
+新增语言时：在 `i18n.js` 的 `messages` 增加一个语言键，在 `content/locales/` 增加同结构的文件，再把 `resolveLocale` 与切换按钮接上即可。
+
+`map.html`（完整地图）目前保持中文界面。
+
 ## 原版地图：图纸上的场地 `map.html`
 
 `map.html` 加载 `assets/atlas-scene.svg`（1500×1120，21 个物件），按视口等比铺满，左右空白用同一张草地网格延展。

@@ -263,3 +263,58 @@ html[lang="en"] .nav-en{display:none}
   color:var(--muted);background:none}
 .social-copy:hover{border-color:var(--blue);color:var(--blue)}
 @media(max-width:760px){.social-item{grid-template-columns:78px 1fr auto;gap:10px}}
+
+/* --- Single-language information architecture (2026-12 revision) --- */
+.hero{margin:0 3.3%;padding:72px 0 58px;display:block}
+.hero .eyebrow{margin-bottom:24px}
+.hero h1{max-width:15ch}
+.hero-intro{max-width:56ch;margin:30px 0 0;font-size:19px;line-height:1.8;letter-spacing:.01em;color:var(--muted)}
+.hero-actions{display:flex;align-items:center;gap:36px;flex-wrap:wrap;margin-top:40px}
+.hero-contact{font-size:14px}
+.atlas-section{padding:110px 3.3% 96px}
+.atlas-heading{margin-bottom:38px;display:block;align-items:flex-start}
+.atlas-heading .eyebrow{margin-bottom:12px}
+.atlas-heading h2{font-size:clamp(34px,4vw,58px);font-weight:500;letter-spacing:-.05em;line-height:1.15;margin:0}
+.map-focus{grid-template-columns:auto minmax(0,1fr) minmax(0,2fr) auto}
+.map-focus .eyebrow{display:block;margin:0;font-size:10px;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+.about{padding:100px 3.3% 120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px 8%;border-top:1px solid var(--line)}
+.about-heading h2{font-size:clamp(44px,5vw,76px);font-weight:400;letter-spacing:-.06em;line-height:1.3;margin:0}
+.about-copy{padding-top:8px}
+.about-copy p{font-size:16px;line-height:2;color:var(--muted);margin:26px 0 0}
+.contact{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px 8%;
+  border-top:1px solid var(--line);margin-top:44px;padding-top:56px;align-items:start}
+.contact-heading h2{font-size:clamp(32px,3.2vw,48px);font-weight:500;letter-spacing:-.05em;line-height:1.2;margin:0}
+.contact-heading p{font-size:15px;line-height:1.9;color:var(--muted);margin:18px 0 0;max-width:46ch}
+.small-label{display:block;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.contact-email{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.contact-email .small-label{flex-basis:100%;margin-bottom:8px}
+.contact-address{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.02em}
+.contact-address:hover{color:var(--blue)}
+#copy-email{font:12px var(--mono);border:1px solid var(--line);border-radius:20px;padding:7px 14px;color:var(--muted);background:none}
+#copy-email:hover{border-color:var(--blue);color:var(--blue)}
+#copy-email.copied{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.contact-elsewhere{margin-top:24px}
+.contact-elsewhere .social-list{margin-top:10px}
+footer{background:var(--paper);color:var(--ink);border-top:1px solid var(--line);padding:26px 3.3%;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;font:12px var(--mono);overflow:visible}
+.footer-brand{letter-spacing:.2em;font-weight:600}
+.footer-tagline{color:var(--muted);letter-spacing:.02em}
+.footer-top{font:13px var(--sans)}
+.footer-top:hover{color:var(--blue)}
+@media(max-width:1000px){
+  .hero{padding:56px 0 44px}
+  .about{grid-template-columns:1fr;gap:30px}
+  .contact{grid-template-columns:1fr;gap:30px;margin-top:34px;padding-top:44px}
+}
+@media(max-width:650px){
+  .hero{padding:44px 0 34px}
+  .hero-intro{font-size:16px;margin-top:22px}
+  .hero-actions{gap:24px;margin-top:30px}
+  .atlas-section{padding:70px 6% 64px}
+  .map-focus{grid-template-columns:auto minmax(0,1fr) auto}
+  .map-focus p{grid-column:1/-1}
+  .about{padding:64px 6% 70px}
+  .about-heading h2{font-size:44px}
+  footer{padding:20px 6%;flex-wrap:wrap;gap:10px 16px;font-size:10px}
+  .footer-top{font-size:12px}
+}

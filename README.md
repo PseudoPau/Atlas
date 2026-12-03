@@ -12,17 +12,16 @@
 
 设计说明见 [DIRECTION.md](design/atlas-next/DIRECTION.md)。该目录保留兼容入口、样式与三个交互模块；截图及形体对照统一放在 `design/atlas-next/previews/`。
 
-## 多语言与联系方式
+## 多语言、信息架构与联系方式
 
-首页支持中文 / English 两套界面与内容：
+首页（Living Atlas）按「Header → Hero → 动态图谱 → 精选实践 → 关于与联系 → 页脚」组织，中英各一套完整文案，任何时刻只显示一种语言（专有名词 Atlas / World Builder / 项目名 / GitHub / AI+PCG 除外）。
 
-- **默认语言**跟随浏览器（`navigator.languages`），也可以用 `?lang=zh` 或 `?lang=en` 强制指定；右上角「EN / 中文」按钮切换，选择保存在 `localStorage`。
-- **界面文案**在 [`design/atlas-next/i18n.js`](design/atlas-next/i18n.js)：`messages.zh` 与 `messages.en` 里按 key 对照，`data-i18n` 标记静态节点，动态文案通过 `translate(locale, key, values)` 取用。
-- **作品正文与信息页**在 [`content/locales/en.json`](content/locales/en.json)：`projects` 按项目 id 提供 `subtitle / summary / stageLabel / type / description / sections / facts / artifactNote / linkLabels`，`information` 提供 About / CV / Spark。中文仍是 `content/projects.json` 里的唯一来源，英文只覆盖文案，不改 id、链接与顺序。
-- **图纸台提示**（靠近、跟随、缩放等）同样走 i18n，切换语言时 masterplan 会按当前语言重建标签与提示。
-- 社交账号在 [`content/social.json`](content/social.json)，展示在首页 About「在别处找到我」：Instagram、LinkedIn、Gmail 直接跳转，WeChat 与 Xiaohongshu 提供一键复制。
-
-新增语言时：在 `i18n.js` 的 `messages` 增加一个语言键，在 `content/locales/` 增加同结构的文件，再把 `resolveLocale` 与切换按钮接上即可。
+- **默认语言**跟随浏览器，`?lang=zh|en` 可强制指定，右上角「EN / 中文」按钮切换并把选择存进 `localStorage`。
+- **界面文案**在 [`design/atlas-next/i18n.js`](design/atlas-next/i18n.js)；静态节点用 `data-i18n`，动态文案走 `translate(locale, key, values)`。
+- **作品正文与信息页**在 [`content/locales/en.json`](content/locales/en.json)；中文仍是 `content/projects.json` 的唯一来源，英文只覆盖文案，不改 id、链接与顺序。
+- **关于与联系合并**为同一收尾区块（`#about` / `#contact`）：邮箱带一键复制（点击后显示「已复制邮箱 / Copied」，2 秒后恢复），下方「其他平台 / Elsewhere」列出 GitHub、Instagram、LinkedIn、WeChat、Xiaohongshu（含复制）。
+- 联系方式数据在 [`content/social.json`](content/social.json)。
+- 页脚只保留站点标识、状态标语与回到顶部。
 
 `map.html`（完整地图）目前保持中文界面。
 
@@ -83,6 +82,7 @@ Graybox 的在线展览是独立站点：<https://pseudopau.github.io/graybox/>�
 node tools/layout-check.cjs
 
 # 回归
+node tests/homepage.cjs      # 首页：单语言切换、锚点、邮箱复制、暗色与多宽度
 node tests/preview.cjs        # 地图 + 旧版展场
 node tests/interactions.cjs   # 开场、镜头、案例页、阅读层、车站、编辑模式、多宽度
 node tests/visual-layout.cjs  # 旧版展场的尺度、桥、缩放、项目进入返回

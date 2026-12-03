@@ -53,8 +53,14 @@ function applyStatic() {
   document.body.dataset.lang = lang;
   for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
   for (const node of document.querySelectorAll('[data-i18n-aria]')) node.setAttribute('aria-label', t(node.dataset.i18nAria));
+  document.title = t('meta.title');
   const description = document.querySelector('meta[name="description"]');
   if (description) description.setAttribute('content', t('meta.description'));
+  const copyEmail = document.querySelector('#copy-email');
+  if (copyEmail) {
+    copyEmail.textContent = t('contact.copy');
+    copyEmail.classList.remove('copied');
+  }
   const languageButton = $('#language');
   if (languageButton) {
     languageButton.querySelector('span').textContent = t('language.target');
@@ -138,15 +144,42 @@ function updateTheme() {
   const themeButton = $('#theme');
   themeButton.setAttribute('aria-pressed', String(dark));
   themeButton.setAttribute('aria-label', t(dark ? 'theme.light' : 'theme.dark'));
-  themeButton.querySelector('span').textContent = dark ? 'Blueprint' : 'After dark';
+  themeButton.querySelector('span').textContent = t(dark ? 'theme.blueprint' : 'theme.after');
 }
 $('#theme').addEventListener('click', () => { dark = !dark; updateTheme(); });
+
+function bindEmailCopy() {
+  const button = document.querySelector('#copy-email');
+  const address = document.querySelector('#contact-address');
+  if (!button || !address) return;
+  const email = address.textContent.trim();
+  let resetTimer;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      button.textContent = t('contact.copied');
+      button.classList.add('copied');
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        button.textContent = t('contact.copy');
+        button.classList.remove('copied');
+      }, 2000);
+    } catch (error) {
+      button.title = t('social.manual');
+    }
+  });
+}
+bindEmailCopy();
 
 function renderSocial() {
   const list = $('#social-list');
   if (!list) return;
   list.replaceChildren();
-  for (const item of socialItems) {
+  const entries = [
+    {platform: 'GitHub', account: 'github.com/PseudoPau', url: 'https://github.com/PseudoPau'},
+    ...socialItems.filter(item => !/^Gmail$/i.test(item.platform))
+  ];
+  for (const item of entries) {
     const row = element('li', '', 'social-item');
     row.append(element('span', item.platform, 'social-platform'), element('span', item.account, 'social-account'));
     if (item.url) {

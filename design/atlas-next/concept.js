@@ -32,6 +32,13 @@ function localizeProjectList() {
 }
 
 function informationPage(kind) {
+  if (kind === 'about') {
+    return {
+      name: 'About',
+      title: t('about.heading'),
+      paragraphs: ['first', 'second', 'third', 'fourth'].map(part => t('about.' + part))
+    };
+  }
   if (kind === 'guestbook') {
     return {
       name: 'Guestbook',
@@ -111,7 +118,8 @@ function informationDetails(kind) {
   const container = $('#dialog-body');
   const title = element('h2', info.name);
   title.id = 'dialog-title';
-  container.replaceChildren(title, element('p', info.title, 'dialog-summary'), element('p', info.text));
+  container.replaceChildren(title, element('p', info.title, 'dialog-summary'));
+  for (const paragraph of info.paragraphs ?? [info.text]) container.append(element('p', paragraph));
   if (info.note && kind !== 'about') container.append(element('h3', info.noteLabel), element('p', info.note));
   $('#project-dialog').showModal();
 }

@@ -29,11 +29,7 @@ nav a:hover{color:var(--blue)}
 .explore small{font:12px var(--mono);color:var(--muted);margin-left:8px}
 .work-section{padding:115px 3.3% 100px}
 .section-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:50px}
-.section-heading .eyebrow{margin-bottom:12px}
 .section-heading h2{font-size:42px;font-weight:500;letter-spacing:-.05em;line-height:1.2;margin:0}
-.section-heading h2 .work-title-text{font:inherit;color:inherit;letter-spacing:inherit;margin:0}
-.section-heading h2 .work-subtitle{font:italic 24px Georgia,serif;margin-left:25px;color:var(--blue);letter-spacing:-.03em}
-.section-heading>p{font-size:14px;color:var(--muted);margin:0 0 2px;line-height:1.8}
 .work-layout{display:grid;grid-template-columns:36% 1fr;gap:5%}
 .work-preview{background:var(--paper);aspect-ratio:1;position:relative;overflow:hidden;align-self:start;border:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:24px;gap:16px}
 .preview-grid{position:absolute;inset:0;background:linear-gradient(var(--blue) 1px,transparent 1px),linear-gradient(90deg,var(--blue) 1px,transparent 1px);background-size:42px 42px;opacity:.045}
@@ -82,7 +78,6 @@ dialog .dialog-summary{font-size:20px;color:var(--blue)}
 }
 @media(max-width:1000px){
 .brand-caption{display:none}
-.section-heading h2 span{display:block;margin:12px 0 0}
 .work-button{padding:20px 0}
 .work-layout{gap:4%}
 .work-preview{position:sticky;top:30px;padding:20px;gap:12px}
@@ -105,8 +100,6 @@ nav a span{display:none}
 .work-section{padding:65px 6%}
 .section-heading{display:block;margin-bottom:30px}
 .section-heading h2{font-size:34px}
-.section-heading h2 span{font-size:22px;display:inline-block;margin:0 0 0 15px}
-.section-heading>p{margin:22px 0 0}
 .work-layout{display:block}
 .work-preview{position:relative;top:0;aspect-ratio:1.1;margin-bottom:30px}
 .preview-caption{display:flex}
@@ -250,7 +243,7 @@ h1{font-size:clamp(55px,13.8vw,80px);line-height:1.02}
   font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink);background:none}
 #language:hover{border-color:var(--blue);color:var(--blue)}
 html[lang="en"] .nav-en{display:none}
-.hero-intro,.work-intro,#about-title [data-i18n]{white-space:pre-line}
+.hero-intro,#about-title [data-i18n]{white-space:pre-line}
 .social{margin-top:46px;border-top:1px solid var(--line);padding-top:24px}
 .social h3{font:11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
 .social-list{list-style:none;margin:0;padding:0}

@@ -4,17 +4,17 @@
 
 名称统一为 **Atlas、Graybox、CreateJunior、Spatial Canvas、SiteScout、AICAD**；正文与页面标题使用这套写法，品牌字标可保留 **ATLAS**。具体规则、作品顺序与当前文案见 [项目名称规范](design/NAMING.md)。
 
-个人作品索引：首页是一张可以走动的 SVG 场地地图，作品与信息入口都在图上；有准备完整案例页的作品直接打开案例页，其余在页内阅读；`field.html` 保留旧版 Three.js 立体展场。
+个人作品索引：首页是新版 Living Atlas，沿河漫游的 masterplan 与作品目录共同呈现工具、物件和空间实践。原地图保留在 `map.html`，`field.html` 保留旧版 Three.js 立体展场。
 
 ## 新版 Living Atlas
 
-新版预览位于 [`design/atlas-next/`](design/atlas-next/)，访问 <http://127.0.0.1:3000/design/atlas-next/>。沿河 masterplan 默认随橙色方块漫游，包含作品目录、统一矢量预览、个人介绍与日夜配色。它与原版地图共用场地素材和项目数据，尚未替换根路径首页。
+新版首页位于 [`index.html`](index.html)，访问 <http://127.0.0.1:3000/>。沿河 masterplan 默认随橙色方块漫游，包含作品目录、统一矢量预览、个人介绍与日夜配色。它与原版地图共用场地素材和项目数据。原预览路径 `design/atlas-next/` 会保留查询参数和锚点，自动转到首页。
 
-设计说明见 [DIRECTION.md](design/atlas-next/DIRECTION.md)。该目录仅保留页面入口、样式与三个交互模块；截图及形体对照统一放在 `design/atlas-next/previews/`。
+设计说明见 [DIRECTION.md](design/atlas-next/DIRECTION.md)。该目录保留兼容入口、样式与三个交互模块；截图及形体对照统一放在 `design/atlas-next/previews/`。
 
-## 首页：图纸上的场地
+## 原版地图：图纸上的场地 `map.html`
 
-`index.html` 加载 `assets/atlas-scene.svg`（1500×1120，21 个物件），按视口等比铺满，左右空白用同一张草地网格延展。
+`map.html` 加载 `assets/atlas-scene.svg`（1500×1120，21 个物件），按视口等比铺满，左右空白用同一张草地网格延展。
 
 **开场**：先看到开场气球，点一下结束引导，之后地图才响应操作。右下角是图纸栏（跟随镜头、速度、音量、操作指引、编辑排布、GitHub）。
 
@@ -80,7 +80,8 @@ node tests/performance.cjs    # 性能与像素对比（需要 pngjs）
 
 ## 结构
 
-- `index.html`：场地地图、图纸栏、阅读层、编辑模式。
+- `index.html`：Living Atlas 首页，场地漫游、作品目录与作者介绍。
+- `map.html`：原版场地地图、图纸栏、阅读层、编辑模式。
 - `server.js`、`package.json`：本地静态服务（Express，默认 3000 端口）。
 - `field.html`、`app.js`、`world.js`、`cube-life.js`、`styles.css`：旧版立体展场。
 - `project-view.js`：项目正文与展示交互（两个入口共用）。

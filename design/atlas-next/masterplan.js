@@ -4,7 +4,7 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,playing}) {
   const $=selector=>document.querySelector(selector);
   const host=$('#map-viewport');
-  const response=await fetch('../../assets/atlas-scene.svg');
+  const response=await fetch(new URL('../../assets/atlas-scene.svg', import.meta.url));
   if(!response.ok)throw new Error('场地底稿载入失败');
   const parsed=new DOMParser().parseFromString(await response.text(),'image/svg+xml');
   if(parsed.querySelector('parsererror'))throw new Error('场地底稿格式错误');

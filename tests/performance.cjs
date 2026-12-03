@@ -17,7 +17,7 @@ const baseline=process.env.ATLAS_BASELINE_FILE
   ?fs.readFileSync(process.env.ATLAS_BASELINE_FILE,'utf8')
   :process.env.ATLAS_BASELINE_REF
     ?execFileSync('git',['show',`${process.env.ATLAS_BASELINE_REF}:index.html`],{cwd:ROOT,encoding:'utf8'})
-    :fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+    :fs.readFileSync(path.join(ROOT,'map.html'),'utf8');
 const OUTPUT=path.join(ROOT,'test-output/performance');
 fs.mkdirSync(OUTPUT,{recursive:true});
 
@@ -37,7 +37,7 @@ async function main(){
       await page.route('**/baseline.html*',r=>r.fulfill({contentType:'text/html',body:baseline}));
       if(!externalBaseline)await page.route('**/path-cache.js',r=>r.fulfill({contentType:'text/javascript',body:'export function createPathCache(path){return {get length(){return path.getTotalLength()},pointAt(distance){return path.getPointAtLength(distance)}}}'}));
     }
-    await page.goto(new URL((original?'baseline.html':'')+(edit?'?edit=1':''),BASE).href,{waitUntil:'networkidle'});
+    await page.goto(new URL((original?'baseline.html':'map.html')+(edit?'?edit=1':''),BASE).href,{waitUntil:'networkidle'});
     assert(await page.locator('#field-cube').count(),'Map initialized');
     return page;
   }

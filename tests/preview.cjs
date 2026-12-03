@@ -45,7 +45,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
   const distance = (a,b)=>Math.hypot(a.cube.x-b.cube.x,a.cube.z-b.cube.z);
   try {
     // The map homepage: 21 scenes, intro balloon, camera follow, case links, cube.
-    await page.goto(ROOT);
+    await page.goto(new URL('map.html', ROOT).href);
     await page.waitForSelector('#map svg',{timeout:15000});
     await page.waitForFunction(()=>document.querySelectorAll('#map .scene').length===21,{timeout:15000});
     assert.equal(await page.locator('#field-cube').count(),1,'The cube must ride the river on the map');

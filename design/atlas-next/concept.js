@@ -90,7 +90,7 @@ $('#theme').addEventListener('click', () => {
 });
 
 async function init() {
-  const response = await fetch('../../content/projects.json');
+  const response = await fetch(new URL('../../content/projects.json', import.meta.url));
   if (!response.ok) throw new Error('无法读取作品数据');
   const data = await response.json();
   projects = data.projects.filter(project => project.visibility === 'published');
@@ -132,5 +132,5 @@ async function init() {
 
 init().catch(error=>{
   console.error(error);
-  $('#work-list').innerHTML='<p class="load-error">暂时无法展开作品。请刷新，或从原版地图继续探索。</p><a class="text-link" href="../../index.html">回到原版地图</a>';
+  $('#work-list').innerHTML='<p class="load-error">暂时无法展开作品。请刷新，或从原版地图继续探索。</p><a class="text-link" href="./map.html">回到原版地图</a>';
 });

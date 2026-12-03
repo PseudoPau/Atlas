@@ -20,7 +20,7 @@ fs.mkdirSync(OUTPUT,{recursive:true});
     const p=await browser.newPage({viewport:{width,height:900}});p.setDefaultTimeout(12000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))errors.push('HTTP '+r.status()+' '+r.url());});
-    await p.goto(ROOT+query,{waitUntil:'networkidle'});
+    await p.goto(new URL('map.html'+query,ROOT).href,{waitUntil:'networkidle'});
     await p.waitForFunction(()=>document.getElementById('map')?.querySelectorAll('.scene').length>0,{timeout:15000});
     return p;
   }

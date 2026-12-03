@@ -4,7 +4,7 @@
 */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const EXEC=process.env.BROWSER_EXECUTABLE||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:3000/';
+const URL=process.env.ATLAS_URL||process.argv[2]||'http://127.0.0.1:3000/map.html';
 const fs=require('node:fs');
 const path=require('node:path');
 // Only texts authored in the sheet count as loose titles; the page adds its own labels.

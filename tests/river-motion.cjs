@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
-const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+const html=fs.readFileSync(path.join(ROOT,'map.html'),'utf8');
 const init=html.slice(html.indexOf('function initWater(svg){'),html.indexOf('\nconst flowerColors'));
 assert(init.startsWith('function initWater(svg){'),'Find the production water controller');
 const cache=fs.readFileSync(path.join(ROOT,'path-cache.js'),'utf8').replace('export function','function');

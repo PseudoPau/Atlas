@@ -2,7 +2,15 @@
 
 **在线：<https://pseudopau.github.io/Atlas/>**
 
+名称统一为 **Atlas、Graybox、CreateJunior、Spatial Canvas、SiteScout、AICAD**；正文与页面标题使用这套写法，品牌字标可保留 **ATLAS**。具体规则、作品顺序与当前文案见 [项目名称规范](design/NAMING.md)。
+
 个人作品索引：首页是一张可以走动的 SVG 场地地图，作品与信息入口都在图上；有准备完整案例页的作品直接打开案例页，其余在页内阅读；`field.html` 保留旧版 Three.js 立体展场。
+
+## 新版 Living Atlas
+
+新版预览位于 [`design/atlas-next/`](design/atlas-next/)，访问 <http://127.0.0.1:3000/design/atlas-next/>。沿河 masterplan 默认随橙色方块漫游，包含作品目录、统一矢量预览、个人介绍与日夜配色。它与原版地图共用场地素材和项目数据，尚未替换根路径首页。
+
+设计说明见 [DIRECTION.md](design/atlas-next/DIRECTION.md)。该目录仅保留页面入口、样式与三个交互模块；截图及形体对照统一放在 `design/atlas-next/previews/`。
 
 ## 首页：图纸上的场地
 

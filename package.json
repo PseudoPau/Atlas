@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -e \"console.log('Static site ready')\"",
-    "lint": "node --check server.js && node --check app.js && node --check project-view.js && node --check path-cache.js && node --check cube-life.js && node --check world.js"
+    "lint": "node --check server.js && node --check app.js && node --check project-view.js && node --check path-cache.js && node --check cube-life.js && node --check world.js && node --check design/atlas-next/concept.js && node --check design/atlas-next/masterplan.js && node --check design/atlas-next/pieces.js"
   },
   "dependencies": {
     "express": "^5.3.0"

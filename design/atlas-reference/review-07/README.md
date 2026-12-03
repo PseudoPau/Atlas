@@ -23,4 +23,4 @@ SVG 不含嵌入位图、字体、滤镜或外部链接。已检查田垄与幼�
 
 车辆素材来自 [Twemoji](https://github.com/jdecked/twemoji/blob/main/assets/svg/1f69c.svg)，Twitter, Inc. and contributors，采用 CC BY 4.0；原始路径与颜色保留。许可见 `LICENSE-GRAPHICS.txt`。气球来自上一轮对用户参考图的矢量风格化。
 
-当前仅供单场景确认，尚未合入 Atlas 首页。待本轮确认后再继续 AI CAD 场景。
+当前仅供单场景确认，尚未合入 Atlas 首页。待本轮确认后再继续 AICAD 场景。

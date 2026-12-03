@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./assets/favicon.svg?v=2" type="image/svg+xml">
 <title>Atlas — 作品之间</title>
 <link rel="stylesheet" href="./styles.css">
 <style>
@@ -279,8 +279,10 @@ import {renderProject, renderInfo, bindProjectView} from './project-view.js';
 import {createPathCache} from './path-cache.js';
 
 const PROJECTS={'Sitescout':'sitescout','Create Junior':'createjunior','Spatial Canvas':'spatial-canvas','AICAD':'aicad','Graybox':'graybox'};
-const KEY_SCENE_NUM={'Create Junior':1,'Spatial Canvas':2,'Graybox':3,'AICAD':4};
-const KEY_PROJECT_NUM={'createjunior':1,'spatial-canvas':2,'graybox':3,'aicad':4};
+const DISPLAY_NAMES={'Sitescout':'SiteScout','Create Junior':'CreateJunior'};
+const displayName=name=>DISPLAY_NAMES[name]||name;
+const KEY_SCENE_NUM={'Graybox':1,'Create Junior':2,'Spatial Canvas':3,'Sitescout':4,'AICAD':5};
+const KEY_PROJECT_NUM={'graybox':1,'createjunior':2,'spatial-canvas':3,'sitescout':4,'aicad':5};
 const INFO={CV:'cv',Spark:'spark',About:'about'};
 const NOTES={
   CV:'履历与联系方式，可直接阅读和下载。',
@@ -459,7 +461,7 @@ function go(el,pt=null){
     if(!id){toast(name+' · 案例待整理上线');return;}
     markSiteVisited(id);soundFx('open');
     const record=projects.find(x=>x.id===id);
-    if(record&&record.case){toast(name+' · 打开完整案例');window.open(record.case,'_blank','noopener');return;}
+    if(record&&record.case){toast(displayName(name)+' · 打开完整案例');window.open(record.case,'_blank','noopener');return;}
     location.hash='project/'+id;
     routeNow();
     return;
@@ -702,7 +704,7 @@ function initWater(svg){
     if(role==='transit')return 'Enter · 乘车前往对岸';
     if(role==='project'){
       const n=keyNums[name];
-      return n?`Enter · 打开 ${n} · ${name} ↗`:`Enter · 打开作品 ${name}`;
+      return n?`Enter · 打开 ${n} · ${displayName(name)} ↗`:`Enter · 打开作品 ${displayName(name)}`;
     }
     if(name==='GitHub')return 'Enter · 乘飞机飞往左上起点';
     if(role==='info')return `Enter · 阅读 ${name}`;
@@ -1846,7 +1848,7 @@ function wire(svg){
       hit.setAttribute('pointer-events','all');
       el.insertBefore(hit,el.firstChild);
     }catch{}
-    el.setAttribute('aria-label',(role==='project'?'作品：':role==='info'?'信息：':role==='transit'?'车站：':'场地：')+(el.dataset.name||''));
+    el.setAttribute('aria-label',(role==='project'?'作品：':role==='info'?'信息：':role==='transit'?'车站：':'场地：')+displayName(el.dataset.name||''));
     if(!editing&&((role==='project'&&PROJECTS[el.dataset.name])||(role==='info'&&INFO[el.dataset.name]))){
       try{
         const bb=el.getBBox();
@@ -1876,7 +1878,7 @@ function wire(svg){
         const keyNum=role==='project'?KEY_SCENE_NUM[name]:null;
         const playTip=name==='水塔'?'点击给水塔加水':name==='足球场'?'点击踢一脚射门':name==='网球场'?'点击对打一球':name==='公共池塘'?'点击水面泛起涟漪惊起鱼群':name==='国家公园'?'点击切换营地篝火':'点击互动';
         const action=role==='project'?(keyNum?'重点项目 · 含外部链接 ↗':PROJECTS[name]?'点击阅读作品':'案例整理中'):role==='info'?(INFO[name]?'点击阅读':name==='GitHub'?'点击飞往起点 / 召唤飞行艇 / 前往 GitHub ↗':'暂未接入'):role==='transit'?(runningTrain?'列车行进中':'点击发一趟车，到站停下'):role==='wip'?'整理中，暂不开放':playTip;
-        const heading=keyNum?`${keyNum} · ${name} ↗`:name==='GitHub'?'GitHub · 河口航空站 ↗':name;
+        const heading=keyNum?`${keyNum} · ${displayName(name)} ↗`:name==='GitHub'?'GitHub · 河口航空站 ↗':displayName(name);
         const content=JSON.stringify([heading,summary,action]);
         if(content!==lastTooltip){
           tipEl.textContent='';
@@ -1996,7 +1998,7 @@ function initEditor(svg){
       const b=boxOf(o);
       const dx=Math.max(b.x1-x2,x1-b.x2,0),dy=Math.max(b.y1-y2,y1-b.y2,0);
       const d=Math.hypot(dx,dy);
-      if(d<best){best=d;who=o.dataset.name||o.id;}
+      if(d<best){best=d;who=displayName(o.dataset.name||o.id);}
     }
     return {d:Math.round(best),who};
   }

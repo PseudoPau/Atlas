@@ -1,3 +1,9 @@
+export const infoPages={
+    spark:{name:'Spark',title:'一些独立的想法。',text:'短小的写作：方法、观察、对工具的随手记。',noteLabel:'正在整理',note:'第一篇还在路上。这里会是一个按日期排的列表，不是 Graybox 的摘录。'},
+    about:{name:'About',title:'World Builder · 建筑、工具与交互世界。',text:'作为一名 World Builder，我用图纸、模型与可漫游的场景来搭建可体验的数字世界，呈现建筑训练、空间工具与创作过程。',noteLabel:'作者与图面',note:'你可以在图纸世界里自由探索，或点击建筑进入对应项目；如需调整图面物件排版、河流路径或局部涂鸦，可从下方进入作者模式。',link:'./?edit=1',linkLabel:'作者模式（图面排版编辑）'},
+    cv:{name:'CV',title:'履历与联系方式。',text:'简历会在这里提供直接阅读和下载，不需要通过游戏操作解锁。',noteLabel:'正在整理',note:'正式简历与联系方式尚未接入本地预览。'}
+  };
+
 /** Content presentation is independent of Cube and camera controls. */
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeURL = value => {
@@ -38,10 +44,6 @@ export function bindProjectView(container){
   return ()=>container.removeEventListener('click',click);
 }
 export function renderInfo(kind){
-  const info={
-    spark:{name:'Spark',title:'一些独立的想法。',text:'短小的写作：方法、观察、对工具的随手记。',noteLabel:'正在整理',note:'第一篇还在路上。这里会是一个按日期排的列表，不是 Graybox 的摘录。'},
-    about:{name:'About',title:'World Builder · 建筑、工具与交互世界。',text:'作为一名 World Builder，我用图纸、模型与可漫游的场景来搭建可体验的数字世界，呈现建筑训练、空间工具与创作过程。',noteLabel:'作者与图面',note:'你可以在图纸世界里自由探索，或点击建筑进入对应项目；如需调整图面物件排版、河流路径或局部涂鸦，可从下方进入作者模式。',link:'./?edit=1',linkLabel:'作者模式（图面排版编辑）'},
-    cv:{name:'CV',title:'履历与联系方式。',text:'简历会在这里提供直接阅读和下载，不需要通过游戏操作解锁。',noteLabel:'正在整理',note:'正式简历与联系方式尚未接入本地预览。'}
-  }[kind]||{name:'Atlas',title:'回到作品中。',text:'请从项目目录选择一个入口。',noteLabel:'说明',note:''};
+  const info=infoPages[kind]||{name:'Atlas',title:'回到作品中。',text:'请从项目目录选择一个入口。',noteLabel:'说明',note:''};
   return `<article class="project-content info-content"><header class="project-hero"><p class="eyebrow">${escape(info.name)}</p><h1>${escape(info.title)}</h1><p class="project-lede">${escape(info.text)}</p></header><div class="info-note"><span class="small-label">${escape(info.noteLabel||'正在整理')}</span><p>${escape(info.note)}</p>${info.link?`<a class="project-action" href="${safeURL(info.link)}">前往 ${escape(info.linkLabel)} ↗</a>`:''}</div></article>`;
 }

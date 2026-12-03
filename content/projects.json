@@ -1,109 +1,20 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-11-30",
-  "note": "visibility describes Atlas listing, not product release. 2026-11-30: graybox is back in the listing; links point at live pages and repositories.",
+  "updatedAt": "2026-12-03",
+  "note": "visibility describes Atlas listing, not product release. 2026-12-03: order, release status, categories, and introductory copy updated from the author.",
   "projects": [
-    {
-      "id": "createjunior",
-      "title": "CreateJunior",
-      "subtitle": "保留喜欢的，改变不合适的。",
-      "summary": "把喜欢的家具改造成适合自己的版本，直接做出来。",
-      "stage": "current",
-      "stageLabel": "持续制作",
-      "type": "创作工具",
-      "visual": "chair",
-      "number": "01",
-      "description": "AI 负责复原与适己，规则保证模型、图纸和清单是同一个版本；数据保存在本机。",
-      "sections": [
-        {
-          "title": "只改该改的地方",
-          "text": "默认保持原椅。AI 建议绑定身高、坐高、臀宽等身体数据，缺少依据时保留原样；越过已知保型规则时，明确作为改款处理。"
-        },
-        {
-          "title": "从模型到加工包",
-          "text": "同一版本输出可编辑模型、A3 图纸、采购/下料/五金清单和装配说明。旧版本仍可下载，不会被新设计覆盖。"
-        },
-        {
-          "title": "目前的边界",
-          "text": "在线通道尚未完成真实密钥调用验收。CAFE CHAIR 样例已走通；IKEA PS 2026 是公开资料的参考重建，不是实物测绘。"
-        }
-      ],
-      "facts": [
-        "AI 复原与适己",
-        "版本化加工包",
-        "CAFE CHAIR 样例走通"
-      ],
-      "links": [
-        {
-          "label": "GitHub 仓库",
-          "url": "https://github.com/PseudoPau/create-junior"
-        }
-      ],
-      "artifactNote": "下图是 Atlas 的交互示意，用来体验成品与拆解的观看方式；不是实际加工模型。",
-      "visibility": "published",
-      "updatedAt": "2026-11-20"
-    },
-    {
-      "id": "spatial-canvas",
-      "title": "Spatial Canvas",
-      "subtitle": "关掉网页，留下来路。",
-      "summary": "让浏览痕迹成为可以重新操作、重新理解的材料，让过去的探索参与新的思考。",
-      "stage": "current",
-      "stageLabel": "0.11.0 预览版",
-      "type": "浏览器工具",
-      "visual": "route",
-      "number": "02",
-      "description": "Edge / Chrome 扩展：把网页跳转记成可视化路径，关掉后仍能沿原路继续；数据只存本地。",
-      "sections": [
-        {
-          "title": "路径，而不是书签",
-          "text": "自动记录同一标签页的连续跳转，以及从某页打开的新标签分支。灰色步骤表示网页已关闭，可沿原路回去。"
-        },
-        {
-          "title": "给探索写问题",
-          "text": "关键页面可以记下判断；清理前能看到范围，并保护笔记和标签，删除后可撤销。"
-        },
-        {
-          "title": "现在到哪一步",
-          "text": "0.11.0 预览版，支持桌面 Edge / Chrome；尚未上架商店，Safari / Firefox 暂无安装包。"
-        }
-      ],
-      "facts": [
-        "自动路径与分支",
-        "本地存储、无账号",
-        "0.11.0 预览版"
-      ],
-      "links": [
-        {
-          "label": "在线介绍",
-          "url": "https://pseudopau.github.io/spatial-canvas/"
-        },
-        {
-          "label": "安装预览版",
-          "url": "https://github.com/PseudoPau/spatial-canvas-releases"
-        },
-        {
-          "label": "GitHub 仓库",
-          "url": "https://github.com/PseudoPau/spatial-canvas"
-        }
-      ],
-      "artifactNote": "真实扩展界面，使用原项目标注的演示数据。",
-      "visibility": "published",
-      "updatedAt": "2026-11-20",
-      "case": "https://pseudopau.github.io/spatial-canvas/"
-    },
     {
       "id": "graybox",
       "title": "Graybox",
-      "subtitle": "观看、替身、表征与造世界。",
-      "summary": "探索我们如何观看世界，又如何被自己创造的工具所塑造。",
+      "subtitle": "观看、替身、表征与造世界",
+      "summary": "观看、替身、表征与造世界",
       "stage": "current",
-      "stageLabel": "作品持续发展中",
-      "type": "作者作品",
+      "stageLabel": "WIP",
+      "type": "AI+PCG",
       "visual": "frame",
-      "number": "03",
+      "number": "01",
       "destination": "graybox",
-      "description": "一件作者作品：八个切片的连续阅读，加一个可以进入的三维展厅。走到路尽头的水面，就能进去。",
+      "description": "以 AI 与 PCG 持续探索观看、替身、表征与造世界。",
       "sections": [
         {
           "title": "八个切片",
@@ -130,21 +41,125 @@
         }
       ],
       "visibility": "published",
-      "updatedAt": "2026-11-20",
+      "updatedAt": "2026-12-03",
       "gate": false,
       "case": "https://pseudopau.github.io/graybox/"
     },
     {
-      "id": "aicad",
-      "title": "aicad",
-      "subtitle": "把不确定的现场，变成可复核的几何。",
-      "summary": "让 AI 理解不完整的现场信息，并通过参数化建模将其转化为可复核的设计。",
+      "id": "createjunior",
+      "title": "CreateJunior",
+      "subtitle": "还原古董家具并打造成适合自己的尺寸",
+      "summary": "还原古董家具并打造成适合自己的尺寸",
       "stage": "current",
-      "stageLabel": "重新评估 / 研究",
-      "type": "参数化工具",
-      "visual": "shelf",
+      "stageLabel": "已上线",
+      "type": "AI+3D编辑器工具",
+      "visual": "chair",
+      "number": "02",
+      "description": "以 AI 和 3D 编辑器还原古董家具，并将家具调整为适合自己的尺寸。",
+      "sections": [
+        {
+          "title": "只改该改的地方",
+          "text": "默认保持原椅。AI 建议绑定身高、坐高、臀宽等身体数据，缺少依据时保留原样；越过已知保型规则时，明确作为改款处理。"
+        },
+        {
+          "title": "从模型到加工包",
+          "text": "同一版本输出可编辑模型、A3 图纸、采购/下料/五金清单和装配说明。旧版本仍可下载，不会被新设计覆盖。"
+        }
+      ],
+      "facts": [
+        "已上线",
+        "AI+3D编辑器工具",
+        "古董家具还原与尺寸适配"
+      ],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/PseudoPau/create-junior"
+        }
+      ],
+      "artifactNote": "下图是 Atlas 的交互示意，用来体验成品与拆解的观看方式；不是实际加工模型。",
+      "visibility": "published",
+      "updatedAt": "2026-12-03"
+    },
+    {
+      "id": "spatial-canvas",
+      "title": "Spatial Canvas",
+      "subtitle": "从浏览历史中发掘新的线索",
+      "summary": "从浏览历史中发掘新的线索",
+      "stage": "current",
+      "stageLabel": "已上线",
+      "type": "AI+浏览器工具",
+      "visual": "route",
+      "number": "03",
+      "description": "AI+浏览器工具，从浏览历史中发掘新的线索。",
+      "sections": [
+        {
+          "title": "路径，而不是书签",
+          "text": "自动记录同一标签页的连续跳转，以及从某页打开的新标签分支。灰色步骤表示网页已关闭，可沿原路回去。"
+        },
+        {
+          "title": "给探索写问题",
+          "text": "关键页面可以记下判断；清理前能看到范围，并保护笔记和标签，删除后可撤销。"
+        }
+      ],
+      "facts": [
+        "已上线",
+        "AI+浏览器工具",
+        "从浏览历史中发掘新的线索"
+      ],
+      "links": [
+        {
+          "label": "在线介绍",
+          "url": "https://pseudopau.github.io/spatial-canvas/"
+        },
+        {
+          "label": "安装预览版",
+          "url": "https://github.com/PseudoPau/spatial-canvas-releases"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/PseudoPau/spatial-canvas"
+        }
+      ],
+      "artifactNote": "真实扩展界面，使用原项目标注的演示数据。",
+      "visibility": "published",
+      "updatedAt": "2026-12-03",
+      "case": "https://pseudopau.github.io/spatial-canvas/"
+    },
+    {
+      "id": "sitescout",
+      "title": "SiteScout",
+      "subtitle": "辅助小白开出第一间实体店",
+      "summary": "辅助小白开出第一间实体店",
+      "stage": "current",
+      "stageLabel": "已上线",
+      "type": "AI+地图工具",
+      "visual": "site",
       "number": "04",
-      "description": "面向货架方案与现场交接：照片与确认尺寸 → 参数校验 → 统一 Layout → 预览 / STEP；照片识别必须人工确认。",
+      "description": "AI+地图工具，辅助小白开出第一间实体店。",
+      "sections": [],
+      "facts": [
+        "已上线",
+        "AI+地图工具",
+        "辅助小白开出第一间实体店"
+      ],
+      "links": [],
+      "artifactNote": "场地和条件的空间示意，不是实际选址报告。",
+      "visibility": "published",
+      "updatedAt": "2026-12-03",
+      "case": "https://pseudopau.github.io/Sitescout/"
+    },
+    {
+      "id": "aicad",
+      "title": "AICAD",
+      "subtitle": "",
+      "summary": "AI+参数化工具，已封存。",
+      "stage": "past",
+      "stageLabel": "封存",
+      "type": "AI+参数化工具",
+      "visual": "shelf",
+      "number": "05",
+      "description": "AI+参数化工具，现已封存。",
       "sections": [
         {
           "title": "先确认，再生成",
@@ -155,7 +170,7 @@
           "text": "参数 JSON → 布局 manifest → 三维预览 → STEP。修改参数会让旧预览失效，导出始终对应同一版本。"
         },
         {
-          "title": "目前的边界",
+          "title": "封存时的边界",
           "text": "离线 fixture → 校验 → manifest 已跑通，8 项 Python 测试通过；CadQuery 缺失时可以预览但不能出 STEP；双排连接杆、承载与加工可行性待补。"
         }
       ],
@@ -172,7 +187,7 @@
       ],
       "artifactNote": "参数货架的构成示意，不是已经验收的 CAD 输出。",
       "visibility": "published",
-      "updatedAt": "2026-11-20"
+      "updatedAt": "2026-12-03"
     },
     {
       "id": "r2r",
@@ -237,38 +252,6 @@
       "visibility": "hidden",
       "updatedAt": "2026-11-20",
       "note": "2026-11-24 用户确认：暂不放进作品集首页，数据保留可恢复。"
-    },
-    {
-      "id": "sitescout",
-      "title": "SiteScout",
-      "subtitle": "把开店的假设，放到同一张桌面。",
-      "summary": "让 AI 辅助第一次开店的人，重新思考实体店的选址决策。",
-      "stage": "past",
-      "stageLabel": "方案 / 孵化",
-      "type": "产品探索",
-      "visual": "site",
-      "number": "05",
-      "description": "从预算反推租金红线与保本客流；早期探索，已有方案与工程骨架，核心计算待实现。",
-      "sections": [
-        {
-          "title": "倒着算",
-          "text": "从总预算扣掉硬装、设备、押金和转让费缓冲，得到流动资金，再反推最高房租与每天需要的进店人数。"
-        },
-        {
-          "title": "现在的阶段",
-          "text": "产品方案与技术选型已完成，界面仍是脚手架；下一步是单页情景计算器，并用真实数据检验。"
-        }
-      ],
-      "facts": [
-        "预算反推房租",
-        "保本客流",
-        "方案 / 原型阶段"
-      ],
-      "links": [],
-      "artifactNote": "场地和条件的空间示意，不是实际选址报告。",
-      "visibility": "published",
-      "updatedAt": "2026-11-20",
-      "case": "https://pseudopau.github.io/Sitescout/"
     },
     {
       "id": "minist",

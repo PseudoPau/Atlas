@@ -17,7 +17,14 @@ fs.mkdirSync(OUTPUT, {recursive:true});
   const page = await context.newPage();
   page.setDefaultTimeout(20000);
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('requestfailed',r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
+  const noteFailed=r=>{
+    const reason=r.failure()?.errorText||'';
+    // The Graybox return lands on the homepage, which forwards to the field map;
+    // the landing page's own assets are aborted by that navigation, not missing.
+    if(reason==='net::ERR_ABORTED'&&/\/design\/atlas-next\//.test(r.url()))return;
+    failedRequests.push({url:r.url(),error:reason});
+  };
+  page.on('requestfailed',noteFailed);
   page.on('response',r=>{if(r.status()>=400)httpErrors.push({url:r.url(),status:r.status()});});
   // Guard every page, including Graybox, from accidentally issuing API/model calls.
   await context.route(/\/api(?:\/|\?|$)/, route=>{

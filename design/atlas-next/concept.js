@@ -21,7 +21,6 @@ const t = (key, values) => translate(lang, key, values);
 
 let projectsRaw = [];
 let english = {projects: {}, information: {}};
-let socialItems = [];
 let projects = [];
 let currentIndex = 0;
 let mapAPI = null;
@@ -53,14 +52,8 @@ function applyStatic() {
   document.body.dataset.lang = lang;
   for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
   for (const node of document.querySelectorAll('[data-i18n-aria]')) node.setAttribute('aria-label', t(node.dataset.i18nAria));
-  document.title = t('meta.title');
   const description = document.querySelector('meta[name="description"]');
   if (description) description.setAttribute('content', t('meta.description'));
-  const copyEmail = document.querySelector('#copy-email');
-  if (copyEmail) {
-    copyEmail.textContent = t('contact.copy');
-    copyEmail.classList.remove('copied');
-  }
   const languageButton = $('#language');
   if (languageButton) {
     languageButton.querySelector('span').textContent = t('language.target');
@@ -144,70 +137,10 @@ function updateTheme() {
   const themeButton = $('#theme');
   themeButton.setAttribute('aria-pressed', String(dark));
   themeButton.setAttribute('aria-label', t(dark ? 'theme.light' : 'theme.dark'));
-  themeButton.querySelector('span').textContent = t(dark ? 'theme.blueprint' : 'theme.after');
+  themeButton.querySelector('span').textContent = dark ? 'Blueprint' : 'After dark';
 }
 $('#theme').addEventListener('click', () => { dark = !dark; updateTheme(); });
 
-function bindEmailCopy() {
-  const button = document.querySelector('#copy-email');
-  const address = document.querySelector('#contact-address');
-  if (!button || !address) return;
-  const email = address.textContent.trim();
-  let resetTimer;
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      button.textContent = t('contact.copied');
-      button.classList.add('copied');
-      clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => {
-        button.textContent = t('contact.copy');
-        button.classList.remove('copied');
-      }, 2000);
-    } catch (error) {
-      button.title = t('social.manual');
-    }
-  });
-}
-bindEmailCopy();
-
-function renderSocial() {
-  const list = $('#social-list');
-  if (!list) return;
-  list.replaceChildren();
-  const entries = [
-    {platform: 'GitHub', account: 'github.com/PseudoPau', url: 'https://github.com/PseudoPau'},
-    ...socialItems.filter(item => !/^Gmail$/i.test(item.platform))
-  ];
-  for (const item of entries) {
-    const row = element('li', '', 'social-item');
-    row.append(element('span', item.platform, 'social-platform'), element('span', item.account, 'social-account'));
-    if (item.url) {
-      const link = element('a', '↗', 'social-link');
-      link.href = item.url;
-      link.target = item.url.startsWith('mailto:') ? '_self' : '_blank';
-      link.rel = 'noopener noreferrer';
-      link.setAttribute('aria-label', `${item.platform} · ${item.account}`);
-      row.append(link);
-    } else if (item.copy) {
-      const button = element('button', t('social.copy'), 'social-copy');
-      button.type = 'button';
-      button.setAttribute('aria-label', t('social.copyLabel', {platform: item.platform}));
-      button.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(item.copy);
-          button.textContent = '✓';
-          button.title = t('social.copied', {platform: item.platform, account: item.account});
-          setTimeout(() => { button.textContent = t('social.copy'); }, 2200);
-        } catch (error) {
-          button.title = t('social.manual');
-        }
-      });
-      row.append(button);
-    }
-    list.append(row);
-  }
-}
 
 function renderWorkList() {
   const list = $('#work-list');
@@ -272,7 +205,6 @@ async function setLang(next) {
   projects = localizeProjectList();
   applyStatic();
   renderWorkList();
-  renderSocial();
   updateMotion();
   updateTheme();
   updateMasterplanLanguage();
@@ -289,18 +221,15 @@ $('#language').addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'e
 async function init() {
   const responses = await Promise.all([
     fetch(new URL('../../content/projects.json', import.meta.url)),
-    fetch(new URL('../../content/locales/en.json', import.meta.url)),
-    fetch(new URL('../../content/social.json', import.meta.url))
+    fetch(new URL('../../content/locales/en.json', import.meta.url))
   ]);
   if (!responses[0].ok) throw new Error('Unable to load the project registry');
   const registry = await responses[0].json();
   projectsRaw = registry.projects.filter(project => project.visibility === 'published');
   if (responses[1].ok) english = await responses[1].json();
-  if (responses[2].ok) socialItems = await responses[2].json();
   projects = localizeProjectList();
   applyStatic();
   renderWorkList();
-  renderSocial();
   updateTheme();
   updateMotion();
   select(0);

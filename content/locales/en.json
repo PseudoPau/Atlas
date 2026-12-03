@@ -1,152 +1,76 @@
 {
   "projects": {
     "graybox": {
-      "subtitle": "Gaze · Proxy · Representation · Worldbuilding",
-      "summary": "Gaze · Proxy · Representation · Worldbuilding",
+      "subtitle": "Seeing, proxies, representation, and worldbuilding",
+      "summary": "Seeing, proxies, representation, and worldbuilding",
       "stageLabel": "WIP",
       "type": "AI + PCG",
       "description": "An ongoing exploration of seeing, proxies, representation, and worldbuilding through AI and procedural content generation.",
       "sections": [
-        {
-          "title": "Eight slices",
-          "text": "Each slice asks a question. Together, they trace a path from being made to handing over what we make, with essays that can be read as a continuous sequence."
-        },
-        {
-          "title": "A space you can enter",
-          "text": "Starting with a cube, the work looks outward to its time and inward to its material. Enter the exhibition to explore and read; return to Atlas from the lower-right corner."
-        }
+        {"title":"Eight slices","text":"Each slice asks a question. Together, they trace a path from being made to handing over what we make, with essays that can be read as a continuous sequence."},
+        {"title":"A space you can enter","text":"Starting with a cube, the work looks outward to its time and inward to its material. Enter the exhibition to explore and read; return to Atlas from the lower-right corner."}
       ],
-      "facts": [
-        "Eight complete essays",
-        "An explorable 3D exhibition",
-        "An entrance at the water"
-      ],
-      "linkLabels": [
-        "Online exhibition",
-        "GitHub repository"
-      ]
+      "facts":["Eight complete essays","An explorable 3D exhibition","An entrance at the water"],
+      "linkLabels":["Online exhibition","GitHub repository"]
     },
     "createjunior": {
-      "subtitle": "Recreate antique furniture and adapt it to your dimensions",
-      "summary": "Recreate antique furniture and adapt it to your dimensions",
-      "stageLabel": "Live",
-      "type": "AI + 3D editor",
-      "description": "An AI-assisted 3D editor for recreating antique furniture and adapting its dimensions to fit you.",
-      "sections": [
-        {
-          "title": "Change only what needs changing",
-          "text": "The original chair is preserved by default. AI suggestions are tied to body measurements such as height, seated height, and hip width. Without supporting information, the design stays as it is; changes beyond the known preservation rules are treated explicitly as a redesign."
-        },
-        {
-          "title": "From model to fabrication package",
-          "text": "One version produces an editable model, A3 drawings, purchasing and cutting lists, hardware schedules, and assembly instructions. Earlier versions remain available to download."
-        }
+      "subtitle":"Recreate antique furniture and adapt it to your dimensions",
+      "summary":"Recreate antique furniture and adapt it to your dimensions",
+      "stageLabel":"Live",
+      "type":"AI + 3D editor",
+      "description":"An AI-assisted 3D editor for recreating antique furniture and adapting its dimensions to fit you.",
+      "sections":[
+        {"title":"Change only what needs changing","text":"The original chair is preserved by default. AI suggestions are tied to body measurements such as height, seated height, and hip width. Without supporting information, the design stays as it is; changes beyond the known preservation rules are treated explicitly as a redesign."},
+        {"title":"From model to fabrication package","text":"One version produces an editable model, A3 drawings, purchasing and cutting lists, hardware schedules, and assembly instructions. Earlier versions remain available to download."}
       ],
-      "facts": [
-        "Live",
-        "AI + 3D editor",
-        "Antique furniture reconstruction and size adaptation"
-      ],
-      "artifactNote": "The Atlas diagram illustrates assembled and exploded views. It is not a fabrication-ready model.",
-      "linkLabels": [
-        "GitHub repository"
-      ]
+      "facts":["Live","AI + 3D editor","Antique furniture reconstruction and size adaptation"],
+      "artifactNote":"The Atlas diagram illustrates assembled and exploded views. It is not a fabrication-ready model.",
+      "linkLabels":["GitHub repository"]
     },
     "spatial-canvas": {
-      "subtitle": "Discover new connections in your browsing history",
-      "summary": "Discover new connections in your browsing history",
-      "stageLabel": "Live",
-      "type": "AI + browser tool",
-      "description": "An AI-assisted browser tool for discovering new connections in your browsing history.",
-      "sections": [
-        {
-          "title": "Paths, rather than bookmarks",
-          "text": "Automatically records successive visits within a tab and branches opened in new tabs. Gray steps mark closed pages, so you can retrace the path."
-        },
-        {
-          "title": "Give your exploration a question",
-          "text": "Record your thoughts on key pages. Review the scope before clearing data, protect notes and tags, and undo deletions."
-        }
+      "subtitle":"Discover new connections in your browsing history",
+      "summary":"Discover new connections in your browsing history",
+      "stageLabel":"Live",
+      "type":"AI + browser tool",
+      "description":"An AI-assisted browser tool for discovering new connections in your browsing history.",
+      "sections":[
+        {"title":"Paths, rather than bookmarks","text":"Automatically records successive visits within a tab and branches opened in new tabs. Gray steps mark closed pages, so you can retrace the path."},
+        {"title":"Give your exploration a question","text":"Record your thoughts on key pages. Review the scope before clearing data, protect notes and tags, and undo deletions."}
       ],
-      "facts": [
-        "Live",
-        "AI + browser tool",
-        "New connections from browsing history"
-      ],
-      "artifactNote": "Screenshots of the actual extension, using the project's labeled demo data.",
-      "linkLabels": [
-        "Project overview",
-        "Install preview release",
-        "GitHub repository"
-      ]
+      "facts":["Live","AI + browser tool","New connections from browsing history"],
+      "artifactNote":"Screenshots of the actual extension, using the project's labeled demo data.",
+      "linkLabels":["Project overview","Install preview release","GitHub repository"]
     },
     "sitescout": {
-      "subtitle": "Help first-time owners open their first physical shop",
-      "summary": "Help first-time owners open their first physical shop",
-      "stageLabel": "Live",
-      "type": "AI + map tool",
-      "description": "An AI-assisted map tool to help first-time owners open their first physical shop.",
-      "sections": [],
-      "facts": [
-        "Live",
-        "AI + map tool",
-        "Support for first-time shop owners"
-      ],
-      "artifactNote": "A spatial illustration of a site and its conditions, not an actual site-selection report.",
-      "linkLabels": []
+      "subtitle":"Help first-time owners open their first physical shop",
+      "summary":"Help first-time owners open their first physical shop",
+      "stageLabel":"Live",
+      "type":"AI + map tool",
+      "description":"An AI-assisted map tool to help first-time owners open their first physical shop.",
+      "sections":[],
+      "facts":["Live","AI + map tool","Support for first-time shop owners"],
+      "artifactNote":"A spatial illustration of a site and its conditions, not an actual site-selection report.",
+      "linkLabels":[]
     },
     "aicad": {
-      "subtitle": "",
-      "summary": "An AI-assisted parametric tool. Archived.",
-      "stageLabel": "Archived",
-      "type": "AI + parametric tool",
-      "description": "An AI-assisted parametric tool, now archived.",
-      "sections": [
-        {
-          "title": "Confirm, then generate",
-          "text": "Parameter validation, explicit uncertainty markers, and a shared Layout geometry contract keep photos, spreadsheets, and earlier drawings consistent."
-        },
-        {
-          "title": "One pipeline",
-          "text": "Parameter JSON → layout manifest → 3D preview → STEP. Parameter changes invalidate older previews, so exports always correspond to the same version."
-        },
-        {
-          "title": "At the time of archiving",
-          "text": "The offline fixture → validation → manifest pipeline worked, with eight Python tests passing. Preview remains available without CadQuery, but STEP export does not. Double-row connectors, load capacity, and fabrication feasibility remain unresolved."
-        }
+      "subtitle":"",
+      "summary":"An AI-assisted parametric tool. Archived.",
+      "stageLabel":"Archived",
+      "type":"AI + parametric tool",
+      "description":"An AI-assisted parametric tool, now archived.",
+      "sections":[
+        {"title":"Confirm, then generate","text":"Parameter validation, explicit uncertainty markers, and a shared Layout geometry contract keep photos, spreadsheets, and earlier drawings consistent."},
+        {"title":"One pipeline","text":"Parameter JSON → layout manifest → 3D preview → STEP. Parameter changes invalidate older previews, so exports always correspond to the same version."},
+        {"title":"At the time of archiving","text":"The offline fixture → validation → manifest pipeline worked, with eight Python tests passing. Preview remains available without CadQuery, but STEP export does not. Double-row connectors, load capacity, and fabrication feasibility remain unresolved."}
       ],
-      "facts": [
-        "Parameter validation and a Layout contract",
-        "Matching preview and STEP versions",
-        "Eight Python tests"
-      ],
-      "artifactNote": "An illustration of the parametric shelving system, not a verified CAD output.",
-      "linkLabels": [
-        "GitHub repository"
-      ]
+      "facts":["Parameter validation and a Layout contract","Matching preview and STEP versions","Eight Python tests"],
+      "artifactNote":"An illustration of the parametric shelving system, not a verified CAD output.",
+      "linkLabels":["GitHub repository"]
     }
   },
   "information": {
-    "spark": {
-      "name": "Spark",
-      "title": "Independent thoughts.",
-      "text": "Short writing on methods, observations, and everyday encounters with tools.",
-      "noteLabel": "In preparation",
-      "note": "The first piece is still on its way. This will be a chronological collection of writing, rather than excerpts from Graybox."
-    },
-    "cv": {
-      "name": "CV",
-      "title": "Experience and contact.",
-      "text": "A résumé will be available here to read and download directly.",
-      "noteLabel": "In preparation",
-      "note": "The formal résumé has not been added yet."
-    },
-    "about": {
-      "name": "About",
-      "title": "World Builder · Architecture, tools, and interactive worlds.",
-      "text": "I am interested in how tools change the way we see, understand, and create worlds. I work with AI, design, drawings, models, and code.",
-      "noteLabel": "About the author",
-      "note": ""
-    }
+    "spark":{"name":"Spark","title":"Independent thoughts.","text":"Short writing on methods, observations, and everyday encounters with tools.","noteLabel":"In preparation","note":"The first piece is still on its way. This will be a chronological collection of writing, rather than excerpts from Graybox."},
+    "cv":{"name":"CV","title":"Experience and contact.","text":"A résumé will be available here to read and download directly.","noteLabel":"In preparation","note":"The formal résumé has not been added yet."},
+    "about":{"name":"About","title":"World Builder · Architecture, tools, and interactive worlds.","text":"I am interested in how tools change the way we see, understand, and create worlds. I work with AI, design, drawings, models, and code.","noteLabel":"About the author","note":""}
   }
 }

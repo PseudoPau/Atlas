@@ -186,7 +186,7 @@ fs.mkdirSync(OUTPUT, {recursive:true});
     const grayPage=await context.newPage();
     grayPage.setDefaultTimeout(20000);
     grayPage.on('pageerror',e=>errors.push('Graybox journey: '+e.message));
-    grayPage.on('requestfailed',r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
+    grayPage.on('requestfailed',noteFailed);
     grayPage.on('response',r=>{if(r.status()>=400)httpErrors.push({url:r.url(),status:r.status()});});
     try {
       // Graybox is no longer in the Atlas listing; its snapshot is still served for direct reading.

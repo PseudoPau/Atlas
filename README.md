@@ -10,7 +10,7 @@
 
 新版首页位于 [`index.html`](index.html)，访问 <http://127.0.0.1:3000/>。沿河 masterplan 默认随橙色方块漫游，包含作品目录、统一矢量预览、个人介绍与日夜配色。它与原版地图共用场地素材和项目数据。原预览路径 `design/atlas-next/` 会保留查询参数和锚点，自动转到首页。
 
-设计说明见 [DIRECTION.md](design/atlas-next/DIRECTION.md)。该目录保留兼容入口、样式与三个交互模块；截图及形体对照统一放在 `design/atlas-next/previews/`。
+设计说明见 [DIRECTION.md](design/atlas-next/DIRECTION.md)。该目录保留兼容入口、样式与三个交互模块。
 
 ## 多语言与联系方式
 
@@ -102,4 +102,4 @@ node tests/performance.cjs    # 性能与像素对比（需要 pngjs）
 - `content/projects.json`：唯一的内容数据。
 - `assets/`：场景 SVG、项目截图、favicon；`path-cache.js`：河道坐标缓存；`vendor/`：本地 Three.js。
 - `design/`：排布与自适应规范；`tools/`：检查工具；`tests/`：回归与性能测试。
-- `references/`：设计参考图（非站点内容）。
+- `references/`：设计参考图（非站点内容，不参与构建）。

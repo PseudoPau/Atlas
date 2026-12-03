@@ -5,7 +5,7 @@
 | 对象 | 统一名称 | 规则 |
 | --- | --- | --- |
 | 作品集 | Atlas | 首字母大写；品牌字标和图面标识可以使用 ATLAS |
-| 作者作品 | Graybox | 英文展示为 Graybox；新版中文展示为「灰度盒（Graybox）」 |
+| 作者作品 | Graybox | 单词首字母大写，不写 GrayBox 或 graybox；中文页面同样使用 Graybox |
 | 家具工具 | CreateJunior | 保留两个词的首字母大写，不加空格 |
 | 浏览器工具 | Spatial Canvas | 两个单词首字母大写，中间一个空格 |
 | 地图工具 | SiteScout | 两个词的首字母大写，不写 Sitescout 或 Site Scout |
@@ -13,7 +13,7 @@
 
 信息入口统一为 Spark、CV、About、GitHub、Guestbook。WIP 保持全大写；上线与封存状态使用中文「已上线」「封存」。
 
-URL、仓库名、文件名、ID、路由、存储键和内部兼容别名保持原样。例如 `graybox`、`createjunior`、`spatial-canvas`、`sitescout`、`aicad` 是技术标识符，不作为展示名称。`content/projects.json` 的 `title` 是作品的规范名称；新版中文的 Graybox 别名由 `i18n.js` 映射，保持 ID 与路由不变。
+URL、仓库名、文件名、ID、路由、存储键和内部兼容别名保持原样。例如 `graybox`、`createjunior`、`spatial-canvas`、`sitescout`、`aicad` 是技术标识符，不作为展示名称。`content/projects.json` 的 `title` 是作品展示名称的唯一来源。
 
 作品展示顺序与当前文案：
 

@@ -71,7 +71,6 @@ export const messages = {
     "footer.design": "Atlas 设计探索",
     "theme.darkLabel": "夜间",
     "theme.lightLabel": "日间",
-    "project.graybox.title": "灰度盒（Graybox）"
   },
   "en": {
     "meta.description": "Atlas by Wei Zhang. Turning ideas into reality across objects, interfaces, and spaces.",
@@ -144,7 +143,6 @@ export const messages = {
     "footer.design": "Atlas Design Exploration",
     "theme.darkLabel": "After dark",
     "theme.lightLabel": "Blueprint",
-    "project.graybox.title": "Graybox"
   }
 };
 
@@ -171,9 +169,7 @@ export function translate(locale, key, values = {}) {
 
 // Keep IDs, order, URLs, visibility, and geometry from the canonical records.
 export function localizeProject(project, locale, english) {
-  if (locale !== 'en') return project.id === 'graybox'
-    ? {...project, title: messages.zh['project.graybox.title']}
-    : project;
+  if (locale !== 'en') return project;
   const copy = english[project.id];
   if (!copy) throw new Error('Missing project translation: ' + project.id);
   const {subtitle, summary, stageLabel, type, description, sections, facts, artifactNote, linkLabels} = copy;

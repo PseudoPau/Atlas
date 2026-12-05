@@ -122,6 +122,15 @@ function informationDetails(kind) {
   container.replaceChildren(title, element('p', info.title, 'dialog-summary'));
   for (const paragraph of info.paragraphs ?? [info.text]) container.append(element('p', paragraph));
   if (info.note && kind !== 'about') container.append(element('h3', info.noteLabel), element('p', info.note));
+  if (kind === 'spark') {
+    const links = element('div', '', 'dialog-links');
+    const anchor = element('a', info.linkLabel);
+    anchor.href = info.link;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    links.append(anchor);
+    container.append(links);
+  }
   $('#project-dialog').showModal();
 }
 

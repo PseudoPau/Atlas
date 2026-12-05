@@ -41,7 +41,7 @@
 - 悬停有链接的物件先出现一句话说明。
 - **有完整案例页的作品**（SiteScout、Spatial Canvas、Graybox）点击后在新标签页打开它的案例页。
 - **暂时没有案例页的作品**（CreateJunior、AICAD）点击后在页内阅读层打开，返回地图保留位置。
-- 信息入口（CV / Spark / About）在页内阅读；Guestbook 与未上线项目只给出说明。
+- CV 和 About 在页内阅读；Spark 的首页导航及信息入口连接独立出版物 <https://pseudopau.github.io/Spark/>；Guestbook 与未上线项目只给出说明。
 
 **机场（GitHub）**：点河口机场打开飞行卡片，可「飞往左上开启新冒险」或「召唤开场飞行艇体验」。
 

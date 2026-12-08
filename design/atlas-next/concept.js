@@ -183,8 +183,15 @@ function renderWorkList() {
   for (const [index, project] of projects.entries()) {
     const item = document.createElement('article');
     item.className = 'work-item';
-    const button = document.createElement('button');
-    button.className = 'work-button';
+    const url = [project.case, ...(project.links ?? []).map(link => link.url)]
+      .find(value => /^https:\/\//.test(value ?? ''));
+    const entry = document.createElement(url ? 'a' : 'button');
+    entry.className = 'work-button';
+    if (url) {
+      entry.href = url;
+      entry.target = '_blank';
+      entry.rel = 'noopener noreferrer';
+    } else entry.type = 'button';
     const text = document.createElement('span');
     const meta = document.createElement('small');
     meta.textContent = `${project.type} · ${project.stageLabel}`;
@@ -198,11 +205,11 @@ function renderWorkList() {
     plus.setAttribute('aria-hidden', 'true');
     plus.textContent = '+';
     text.append(meta, title, summary);
-    button.append(text, plus);
-    button.addEventListener('pointerenter', () => select(index));
-    button.addEventListener('focus', () => select(index));
-    button.addEventListener('click', () => { select(index); projectDetails(index); });
-    item.append(button);
+    entry.append(text, plus);
+    entry.addEventListener('pointerenter', () => select(index));
+    entry.addEventListener('focus', () => select(index));
+    entry.addEventListener('click', () => { select(index); if (!url) projectDetails(index); });
+    item.append(entry);
     list.append(item);
   }
 }

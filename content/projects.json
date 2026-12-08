@@ -174,7 +174,7 @@
       "visual": "cylinder",
       "number": "05",
       "destination": "eveneedle",
-      "description": "把从宇宙大爆炸到 2026 年的 500 个事件挂在一条斜置的时间轴上：所有时间切片圆盘等大，半径按当前最大距离归一化；远古时间轴压缩、近现代拉伸。",
+      "description": "把从宇宙大爆炸到 2026 年的 520 个事件挂在一条斜置的时间轴上：所有时间切片圆盘等大，半径按当前最大距离归一化；远古时间轴压缩、近现代拉伸。",
       "sections": [
         {
           "title": "一条斜轴，两个时间尺度",
@@ -186,7 +186,7 @@
         }
       ],
       "facts": [
-        "500 个跨时代事件",
+        "520 个跨时代事件",
         "等大圆盘 · 动态最大距离",
         "悬停本地刻度 / 放大镜"
       ],
@@ -200,7 +200,7 @@
           "url": "https://github.com/PseudoPau/Eveneedle"
         }
       ],
-      "artifactNote": "Atlas 里的刻度装置是抽象导航图，不是实际数据截图；完整数据与交互在独立页面。",
+      "artifactNote": "Atlas 里是抽象导航图；完整数据与交互在独立页面。",
       "visibility": "published",
       "updatedAt": "2026-12-08",
       "case": "https://pseudopau.github.io/Eveneedle/"

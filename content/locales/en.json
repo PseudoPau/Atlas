@@ -69,7 +69,7 @@
     }
   },
   "information": {
-    "spark":{"name":"Spark","title":"Notes, essays & other accidents.","text":"An independent publication for ideas still taking shape. Writing, observations, and connections between materials give rise to new questions.","noteLabel":"Independent publication","note":"Read short essays, fragments of thought, and thematic collections.","linkLabel":"Explore Spark"},
+    "spark":{"name":"Spark","title":"Notes, essays & other accidents.","text":"An independent publication for ideas still taking shape. Writing, observations, and connections between materials give rise to new questions.","noteLabel":"Independent publication","note":"Read 10 Sparks and eight Graybox essays, with interactive diagrams, citations, and original manuscripts.","linkLabel":"Explore Spark"},
     "cv":{"name":"CV","title":"Experience and contact.","text":"A résumé will be available here to read and download directly.","noteLabel":"In preparation","note":"The formal résumé has not been added yet."},
     "about":{"name":"About","title":"World Builder · Architecture, tools, and interactive worlds.","text":"I am interested in how tools change the way we see, understand, and create worlds. I work with AI, design, drawings, models, and code.","noteLabel":"About the author","note":""}
   }

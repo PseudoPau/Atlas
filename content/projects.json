@@ -171,7 +171,7 @@
       "stage": "current",
       "stageLabel": "已上线",
       "type": "数据可视化 / 三维交互",
-      "visual": "spindle",
+      "visual": "cylinder",
       "number": "05",
       "destination": "eveneedle",
       "description": "把从宇宙大爆炸到 2026 年的 500 个事件挂在一条斜置的时间轴上：所有时间切片圆盘等大，半径按当前最大距离归一化；远古时间轴压缩、近现代拉伸。",

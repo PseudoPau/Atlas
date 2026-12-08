@@ -105,20 +105,19 @@ export function pieceGeometry(projectId) {
     line(circle(x,.67,z,.18,'xy'),true);
     line(circle(x,.67,z,.065,'xy'),true);
   } else {
-    // A calibrated time spindle: a faint dial, an ancient cone, a modern spindle.
-    const bottom=[0,-1,0], top=[0,1,0];
-    const dial=(a,r=.7)=>[r*Math.cos(a),0,r*Math.sin(a)];
-    line([bottom,top],true);
-    line(sample(80,t=>dial(t*TAU,.7)),true);
-    line(sample(80,t=>dial(t*TAU,.42)));
-    for(let i=0;i<36;i++){
-      const a=i/36*TAU;
-      line([dial(a,.63),dial(a,.7)],i%9===0);
+    // Equal-radius time slices: a slanted cylinder with a calibrated year-zero dial.
+    const R=.7;
+    line([[0,-1,0],[0,1,0]],true);
+    for(const y of [-1,-.75,-.5,-.25,0,.25,.5,.75,1]){
+      line(circle(0,y,0,R,'xz'),y===0||y===1);
     }
     for(let i=0;i<24;i++){
-      const p=dial(i/24*TAU);
-      line([bottom,p],i%6===0);
-      line([p,top],i%6===0);
+      const a=i/24*TAU;
+      line([[R*Math.cos(a),-1,R*Math.sin(a)],[R*Math.cos(a),1,R*Math.sin(a)]],i%6===0);
+    }
+    for(let i=0;i<36;i++){
+      const a=i/36*TAU;
+      line([[.62*Math.cos(a),0,.62*Math.sin(a)],[R*Math.cos(a),0,R*Math.sin(a)]],i%9===0);
     }
     for(const [x,y,z] of [[.3,.22,.42],[-.24,.5,.3],[.16,.62,-.35],[-.35,-.35,.2]]){
       line(circle(x,y,z,.045,'xy'),true);

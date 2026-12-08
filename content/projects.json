@@ -174,25 +174,29 @@
       "visual": "cylinder",
       "number": "05",
       "destination": "eveneedle",
-      "description": "把从宇宙大爆炸到 2026 年的 520 个事件挂在一条斜置的时间轴上：所有时间切片圆盘等大，半径按当前最大距离归一化；远古时间轴压缩、近现代拉伸。",
+      "description": "把宇宙大爆炸到 2026 年的 520 个事件放进一张暗场星图：距离为半径，方位为角度，时间沿斜轴展开。全部事件同时在场，可旋转、悬停关联或改变观察原点。",
       "sections": [
         {
-          "title": "一条斜轴，两个时间尺度",
-          "text": "远古用对数压缩，近现代用分段轴拉开；公元 0 年是两者的接缝。近现代轴不是等比例尺，1900 年之后被刻意留出更多空间。"
+          "title": "同一张图里的 138 亿年",
+          "text": "远古时间对数压缩、近现代分段拉开；沿用同一条斜置时间轴。目录只检索索引，不会隐藏图上的事件。"
         },
         {
-          "title": "悬停时才出现刻度",
-          "text": "静止时只有一圈淡刻度作为基准；悬停事件时，在事件所在的时间平面现场画一圈本地刻度盘，移开或换事件就立即消失。再把最近点吸附、关系高亮和其余置灰接上。"
+          "title": "从一个位置观看历史",
+          "text": "默认以安娜堡为原点，可切换城市或自定经纬度，重算距离与方位。类别和地区是同一批事件的两种着色方式；悬停关系是编辑线索，不是因果证明。"
         }
       ],
       "facts": [
         "520 个跨时代事件",
-        "等大圆盘 · 动态最大距离",
-        "悬停本地刻度 / 放大镜"
+        "可修改观察原点",
+        "类别 / 地区着色 · 悬停关联"
       ],
       "links": [
         {
-          "label": "在线装置",
+          "label": "V4 暗场星图",
+          "url": "https://pseudopau.github.io/Eveneedle/v4/"
+        },
+        {
+          "label": "V3 白底刻度版",
           "url": "https://pseudopau.github.io/Eveneedle/"
         },
         {
@@ -200,10 +204,10 @@
           "url": "https://github.com/PseudoPau/Eveneedle"
         }
       ],
-      "artifactNote": "Atlas 里是抽象导航图；完整数据与交互在独立页面。",
+      "artifactNote": "Atlas 中是抽象导航图；V4 暗场星图、原始数据和来源在独立项目内。V3 白底刻度版继续保留。",
       "visibility": "published",
       "updatedAt": "2026-12-08",
-      "case": "https://pseudopau.github.io/Eveneedle/"
+      "case": "https://pseudopau.github.io/Eveneedle/v4/"
     },
     {
       "id": "aicad",

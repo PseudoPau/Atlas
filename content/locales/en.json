@@ -53,18 +53,31 @@
       "linkLabels":["Project overview and demo","Release source"]
     },
     "eveneedle": {
-      "subtitle":"A slanted time apparatus for 13.8 billion years",
-      "summary":"A slanted time apparatus for 13.8 billion years",
-      "stageLabel":"Live",
-      "type":"Data visualization / 3D interaction",
-      "description":"500 events from the Big Bang to 2026 hang on a slanted time axis. Every time slice has the same disk radius, normalized to the current maximum distance; only the axial time spacing is compressed in deep time and stretched in the modern era.",
-      "sections":[
-        {"title":"One axis, two time scales","text":"Deep time is logarithmic; the modern era uses a deliberately non-proportional segment that gives 1900–2026 more room. Year zero is the seam."},
-        {"title":"The dial appears only on hover","text":"At rest there is a single faint tick ring as the reference. Hovering an event draws a local dial in that event's time plane; moving away or to another event replaces it immediately, while the nearest point snaps and its related events stay lit."}
+      "subtitle": "A slanted time apparatus for 13.8 billion years",
+      "summary": "A slanted time apparatus for 13.8 billion years",
+      "stageLabel": "Live",
+      "type": "Data visualization / 3D interaction",
+      "description": "500 events from the Big Bang to 2026 hang on a slanted time axis. Every time slice has the same disk radius, normalized to the current maximum distance; only the axial time spacing is compressed in deep time and stretched in the modern era.",
+      "sections": [
+        {
+          "title": "One axis, two time scales",
+          "text": "Deep time is logarithmic; the modern era uses a deliberately non-proportional segment that gives 1900–2026 more room. Year zero is the seam."
+        },
+        {
+          "title": "The dial appears only on hover",
+          "text": "At rest there is a single faint tick ring as the reference. Hovering an event draws a local dial in that event's time plane; moving away or to another event replaces it immediately, while the nearest point snaps and its related events stay lit."
+        }
       ],
-      "facts":["520 events across deep time","Equal disks · dynamic maximum","Hover dial and magnifier"],
-      "artifactNote":"The equal-disk cylinder in Atlas is an abstract navigation drawing; the full data view lives on the standalone page.",
-      "linkLabels":["Live apparatus","GitHub repository"]
+      "facts": [
+        "520 events across deep time",
+        "Equal disks · dynamic maximum",
+        "Hover dial and magnifier"
+      ],
+      "artifactNote": "The equal-disk cylinder in Atlas is an abstract navigation drawing; the full data view lives on the standalone page.",
+      "linkLabels": [
+        "Live apparatus",
+        "GitHub repository"
+      ]
     },
     "aicad": {
       "subtitle":"",

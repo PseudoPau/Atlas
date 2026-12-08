@@ -73,13 +73,18 @@
       ],
       "links": [
         {
+          "label": "项目介绍",
+          "url": "https://pseudopau.github.io/create-junior/"
+        },
+        {
           "label": "GitHub 仓库",
           "url": "https://github.com/PseudoPau/create-junior"
         }
       ],
       "artifactNote": "下图是 Atlas 的交互示意，用来体验成品与拆解的观看方式；不是实际加工模型。",
       "visibility": "published",
-      "updatedAt": "2026-12-03"
+      "updatedAt": "2026-12-03",
+      "case": "https://pseudopau.github.io/create-junior/"
     },
     {
       "id": "spatial-canvas",
@@ -143,7 +148,16 @@
         "AI+地图工具",
         "辅助小白开出第一间实体店"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "项目介绍与体验",
+          "url": "https://pseudopau.github.io/Sitescout/"
+        },
+        {
+          "label": "发布版源码",
+          "url": "https://github.com/PseudoPau/Sitescout/tree/codex/pages-vercel-release"
+        }
+      ],
       "artifactNote": "场地和条件的空间示意，不是实际选址报告。",
       "visibility": "published",
       "updatedAt": "2026-12-03",

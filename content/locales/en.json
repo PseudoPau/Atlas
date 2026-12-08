@@ -25,7 +25,7 @@
       ],
       "facts":["Live","AI + 3D editor","Antique furniture reconstruction and size adaptation"],
       "artifactNote":"The Atlas diagram illustrates assembled and exploded views. It is not a fabrication-ready model.",
-      "linkLabels":["GitHub repository"]
+      "linkLabels":["Project overview","GitHub repository"]
     },
     "spatial-canvas": {
       "subtitle":"Discover new connections in your browsing history",
@@ -50,7 +50,7 @@
       "sections":[],
       "facts":["Live","AI + map tool","Support for first-time shop owners"],
       "artifactNote":"A spatial illustration of a site and its conditions, not an actual site-selection report.",
-      "linkLabels":[]
+      "linkLabels":["Project overview and demo","Release source"]
     },
     "aicad": {
       "subtitle":"",

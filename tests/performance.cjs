@@ -226,7 +226,14 @@ async function main(){
     await live.waitForTimeout(1300);
     try{
       const published=JSON.parse(fs.readFileSync(path.join(ROOT,'content/projects.json'),'utf8')).projects.filter(p=>p.visibility==='published');
-      for(const [selector,hash] of [['#scene-08','#project/createjunior'],['#scene-12','#project/aicad'],['#scene-09','#cv'],['#scene-15','#spark'],['#scene-18','#about']]){
+      const createJunior=published.find(p=>p.id==='createjunior');
+      const [openedCase]=await Promise.all([
+        live.waitForEvent('popup'),
+        live.locator('#scene-08').click()
+      ]);
+      try{await openedCase.waitForURL(createJunior.case);}finally{await openedCase.close();}
+      result.checks.push({externalCase:createJunior.case});
+      for(const [selector,hash] of [['#scene-12','#project/aicad'],['#scene-09','#cv'],['#scene-15','#spark'],['#scene-18','#about']]){
         await live.locator(selector).click();await live.waitForFunction(h=>location.hash===h,hash);
         const project=published.find(p=>hash==='#project/'+p.id);
         if(project){
@@ -235,7 +242,7 @@ async function main(){
         await live.locator('#readerBack').click();assert.equal(await live.evaluate(()=>location.hash),'');
         result.checks.push({liveRoute:hash});
       }
-      result.checks.push('Real pointer clicks and native animation frames open/return from all five projects and CV/Spark/About');
+      result.checks.push('Real pointer clicks open the CreateJunior case and the AICAD, CV, Spark and About readers');
     }finally{await live.close();}
     const before=result.performance[0],after=result.performance[1];
     assert(after.home.scriptMsPerSecond<=before.home.scriptMsPerSecond*1.5,'Home script CPU must not regress against the uncached reference');

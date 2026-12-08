@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-03",
-  "note": "visibility describes Atlas listing, not product release. 2026-12-03: order, release status, categories, and introductory copy updated from the author.",
+  "updatedAt": "2026-12-08",
+  "note": "visibility describes Atlas listing, not product release. 2026-12-08: Eveneedle added; order, release status, categories, and introductory copy updated from the author.",
   "projects": [
     {
       "id": "graybox",
@@ -164,6 +164,48 @@
       "case": "https://pseudopau.github.io/Sitescout/"
     },
     {
+      "id": "eveneedle",
+      "title": "Eveneedle",
+      "subtitle": "把 138 亿年收进一座斜着的时间装置",
+      "summary": "把 138 亿年收进一座斜着的时间装置",
+      "stage": "current",
+      "stageLabel": "已上线",
+      "type": "数据可视化 / 三维交互",
+      "visual": "spindle",
+      "number": "05",
+      "destination": "eveneedle",
+      "description": "把从宇宙大爆炸到 2026 年的事件挂在一条斜置的时间轴上：公元 0 年是距离/方位刻度，远古压缩成倒锥，近现代拉伸成梭形。",
+      "sections": [
+        {
+          "title": "一条斜轴，两个时间尺度",
+          "text": "远古用对数压缩，近现代用分段轴拉开；公元 0 年是两者的接缝。近现代轴不是等比例尺，1900 年之后被刻意留出更多空间。"
+        },
+        {
+          "title": "悬停时才出现刻度",
+          "text": "静止时只有一圈淡刻度作为基准；悬停事件时，在事件所在的时间平面现场画一圈本地刻度盘，移开或换事件就立即消失。再把最近点吸附、关系高亮和其余置灰接上。"
+        }
+      ],
+      "facts": [
+        "51 个跨时代事件",
+        "悬停关系高亮",
+        "直接缩放 / 放大镜"
+      ],
+      "links": [
+        {
+          "label": "在线装置",
+          "url": "https://pseudopau.github.io/Eveneedle/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/PseudoPau/Eveneedle"
+        }
+      ],
+      "artifactNote": "Atlas 里的刻度装置是抽象导航图，不是实际数据截图；完整数据与交互在独立页面。",
+      "visibility": "published",
+      "updatedAt": "2026-12-08",
+      "case": "https://pseudopau.github.io/Eveneedle/"
+    },
+    {
       "id": "aicad",
       "title": "AICAD",
       "subtitle": "",
@@ -172,7 +214,7 @@
       "stageLabel": "封存",
       "type": "AI+参数化工具",
       "visual": "shelf",
-      "number": "05",
+      "number": "06",
       "description": "AI+参数化工具，现已封存。",
       "sections": [
         {
@@ -212,7 +254,7 @@
       "stageLabel": "轻量维护",
       "type": "研究自动化",
       "visual": "papers",
-      "number": "05",
+      "number": "07",
       "description": "把检索、筛选和记录串成一条研究输入流程。",
       "sections": [
         {
@@ -244,7 +286,7 @@
       "stageLabel": "概念 / 暂缓",
       "type": "知识研究",
       "visual": "nodes",
-      "number": "06",
+      "number": "08",
       "description": "探索让论证结构可查看、关系有出处的工作方式。",
       "sections": [
         {
@@ -276,7 +318,7 @@
       "stageLabel": "方法材料",
       "type": "工作方法",
       "visual": "blocks",
-      "number": "08",
+      "number": "09",
       "description": "保留不同角色观察同一任务的角度，研究哪些建议真正改变了判断。",
       "sections": [
         {

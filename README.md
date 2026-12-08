@@ -6,11 +6,11 @@
 
 ## 最终交付与当前状态
 
-当前首页是 **Living Atlas**：以原有场地为基础的 SVG 漫游、五件作品目录、中文 / English、日夜配色与 About。首页不需要 WebGL、模型服务或后端数据库。
+当前首页是 **Living Atlas**：以原有场地为基础的 SVG 漫游、六件作品目录、中文 / English、日夜配色与 About。首页不需要 WebGL、模型服务或后端数据库。
 
 Atlas 维护作品的入口、简介、阶段和边界；产品功能、案例证据与安装说明由各项目自己的仓库维护。作品的“已上线”与“WIP”不能替代真实能力说明。Spark 是独立写作出版物，Graybox 是独立数字艺术作品。
 
-关联阅读：[Create Junior 项目介绍](https://pseudopau.github.io/create-junior/) · [Spark 出版物](https://pseudopau.github.io/Spark/editorial-preview/) · [Graybox 文集目录](https://pseudopau.github.io/Spark/editorial-preview/#contents) · [Sparks 档案](https://pseudopau.github.io/Spark/editorial-preview/#sparks) · [图像与出处](https://github.com/PseudoPau/Spark/blob/main/docs/FIGURE-SOURCES.md)。
+关联阅读：[Eveneedle 时间装置](https://pseudopau.github.io/Eveneedle/) · [Create Junior 项目介绍](https://pseudopau.github.io/create-junior/) · [Spark 出版物](https://pseudopau.github.io/Spark/editorial-preview/) · [Graybox 文集目录](https://pseudopau.github.io/Spark/editorial-preview/#contents) · [Sparks 档案](https://pseudopau.github.io/Spark/editorial-preview/#sparks) · [图像与出处](https://github.com/PseudoPau/Spark/blob/main/docs/FIGURE-SOURCES.md)。
 
 | 入口 | 用途 |
 | --- | --- |

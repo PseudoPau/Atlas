@@ -6,7 +6,7 @@ const sample = (count, fn) => Array.from({length:count+1}, (_,i) => fn(i/count))
 const bezier = (a,b,c,d,t) => a.map((v,i) => (1-t)**3*v+3*(1-t)**2*t*b[i]+3*(1-t)*t*t*c[i]+t**3*d[i]);
 const cache = new Map();
 
-const pieceIndices={createjunior:0,'spatial-canvas':1,graybox:2,aicad:3,sitescout:4};
+const pieceIndices={createjunior:0,'spatial-canvas':1,graybox:2,aicad:3,sitescout:4,eveneedle:5};
 
 export function pieceGeometry(projectId) {
   const index=pieceIndices[projectId];
@@ -82,7 +82,7 @@ export function pieceGeometry(projectId) {
       const [x,y,z]=surface(u,v);
       line(circle(x,y,z,.035,'xy'),true);
     }
-  } else {
+  } else if(index===4) {
     // An accordion map with a route and a suspended location marker.
     const folds=[-.22,-.49,-.2,-.43];
     const clampMap=t=>Math.max(0,Math.min(1,t));
@@ -104,6 +104,25 @@ export function pieceGeometry(projectId) {
     line([[x,y,z],[x,.67,z]],true);
     line(circle(x,.67,z,.18,'xy'),true);
     line(circle(x,.67,z,.065,'xy'),true);
+  } else {
+    // A calibrated time spindle: a faint dial, an ancient cone, a modern spindle.
+    const bottom=[0,-1,0], top=[0,1,0];
+    const dial=(a,r=.7)=>[r*Math.cos(a),0,r*Math.sin(a)];
+    line([bottom,top],true);
+    line(sample(80,t=>dial(t*TAU,.7)),true);
+    line(sample(80,t=>dial(t*TAU,.42)));
+    for(let i=0;i<36;i++){
+      const a=i/36*TAU;
+      line([dial(a,.63),dial(a,.7)],i%9===0);
+    }
+    for(let i=0;i<24;i++){
+      const p=dial(i/24*TAU);
+      line([bottom,p],i%6===0);
+      line([p,top],i%6===0);
+    }
+    for(const [x,y,z] of [[.3,.22,.42],[-.24,.5,.3],[.16,.62,-.35],[-.35,-.35,.2]]){
+      line(circle(x,y,z,.045,'xy'),true);
+    }
   }
   cache.set(index,lines);
   return lines;

@@ -24,7 +24,7 @@
         {"title":"From model to fabrication package","text":"One version produces an editable model, A3 drawings, purchasing and cutting lists, hardware schedules, and assembly instructions. Earlier versions remain available to download."}
       ],
       "facts":["Live","AI + 3D editor","Antique furniture reconstruction and size adaptation"],
-      "artifactNote":"The Atlas diagram illustrates assembled and exploded views. It is not a fabrication-ready model.",
+      "artifactNote":"Screenshots from the published workspace: Cafe Chair is directly editable in AI mode; the trial starts with choosing a sample. The public version uses presets without a live AI connection.",
       "linkLabels":["Project overview","GitHub repository"]
     },
     "spatial-canvas": {

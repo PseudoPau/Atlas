@@ -1,6 +1,6 @@
 import {pieceSVG} from './pieces.js';
 import {createMasterplan} from './masterplan.js';
-import {infoPages} from '../../project-view.js';
+import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=junior-20261208';
 import {resolveLocale, translate, localizeProject} from './i18n.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -72,7 +72,16 @@ function applyStatic() {
 }
 
 function preview(index) {
-  $('#object-preview').innerHTML = pieceSVG(projects[index].id);
+  const project=projects[index];
+  const preview=$('#object-preview');
+  if(project.id==='createjunior'){
+    const image=document.createElement('img');
+    image.src='./assets/junior-cafe-ai-20261208.webp';
+    image.alt=lang==='en'?'Cafe Chair in the editable AI workspace':'Cafe Chair · AI 模式下可直接编辑';
+    image.width=1440;
+    image.height=960;
+    preview.replaceChildren(image);
+  }else preview.innerHTML=pieceSVG(project.id);
   $('#preview-name').textContent = projects[index].title;
   $('#preview-type').textContent = projects[index].type;
 }
@@ -92,6 +101,12 @@ function projectDetails(index) {
   const title = element('h2', project.title);
   title.id = 'dialog-title';
   container.append(title, element('p', project.subtitle, 'dialog-summary'), element('p', project.description));
+  if(project.id==='createjunior'){
+    const artifact=element('div','','project-artifact');
+    artifact.innerHTML=renderProjectArtifact(project,lang);
+    artifact.append(element('p',project.artifactNote,'artifact-note'));
+    container.append(artifact);
+  }
   for (const section of project.sections ?? []) container.append(element('h3', section.title), element('p', section.text));
   const links = element('div', '', 'dialog-links');
   const entries = project.case
@@ -133,6 +148,8 @@ function informationDetails(kind) {
   }
   $('#project-dialog').showModal();
 }
+
+bindProjectView($('#dialog-body'));
 
 $('.dialog-close').addEventListener('click', () => $('#project-dialog').close());
 $('#project-dialog').addEventListener('click', event => {

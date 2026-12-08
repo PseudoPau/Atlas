@@ -62,7 +62,7 @@
         {"title":"One axis, two time scales","text":"Deep time is logarithmic; the modern era uses a deliberately non-proportional segment that gives 1900–2026 more room. Year zero is the seam."},
         {"title":"The dial appears only on hover","text":"At rest there is a single faint tick ring as the reference. Hovering an event draws a local dial in that event's time plane; moving away or to another event replaces it immediately, while the nearest point snaps and its related events stay lit."}
       ],
-      "facts":["500 events across deep time","Hover-revealed relations","Direct zoom and magnifier"],
+      "facts":["500 events across deep time","Equal disks · dynamic maximum","Hover dial and magnifier"],
       "artifactNote":"The calibrated spindle in Atlas is an abstract navigation drawing, not a screenshot of the data view.",
       "linkLabels":["Live apparatus","GitHub repository"]
     },

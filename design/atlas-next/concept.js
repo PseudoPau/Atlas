@@ -1,5 +1,5 @@
-import {pieceSVG} from './pieces.js';
-import {createMasterplan} from './masterplan.js';
+import {pieceSVG} from './pieces.js?v=shoal1';
+import {createMasterplan} from './masterplan.js?v=shoal1';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=junior-20261208';
 import {resolveLocale, translate, localizeProject} from './i18n.js';
 
@@ -28,7 +28,11 @@ let playing = !motionQuery.matches;
 let dark = false;
 
 function localizeProjectList() {
-  return projectsRaw.map(project => localizeProject(project, lang, english.projects));
+  return projectsRaw.map(project => {
+    const localized=localizeProject(project, lang, english.projects);
+    if(project.id==='morphogenesis' && lang==='en')return {...localized,case:project.case+'?lang=en'};
+    return localized;
+  });
 }
 
 function informationPage(kind) {
@@ -224,7 +228,11 @@ async function rebuildMasterplan() {
       projects,
       t,
       onSelect: select,
-      onOpen: projectDetails,
+      onOpen: index => {
+        const project=projects[index];
+        if(project.id==='morphogenesis')window.open(project.case,'_blank','noopener,noreferrer');
+        else projectDetails(index);
+      },
       onInfo: informationDetails,
       onPlay: () => { playing = true; updateMotion(); },
       playing
@@ -262,8 +270,8 @@ $('#language').addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'e
 
 async function init() {
   const responses = await Promise.all([
-    fetch(new URL('../../content/projects.json', import.meta.url)),
-    fetch(new URL('../../content/locales/en.json', import.meta.url))
+    fetch(new URL('../../content/projects.json?v=shoal1', import.meta.url)),
+    fetch(new URL('../../content/locales/en.json?v=shoal1', import.meta.url))
   ]);
   if (!responses[0].ok) throw new Error('Unable to load the project registry');
   const registry = await responses[0].json();

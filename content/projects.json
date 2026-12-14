@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-14",
   "note": "visibility describes Atlas listing, not product release. 2026-12-08: Eveneedle added; order, release status, categories, and introductory copy updated from the author.",
   "projects": [
     {
@@ -246,6 +246,35 @@
       "updatedAt": "2026-12-03"
     },
     {
+      "id": "morphogenesis",
+      "title": "Morphogenesis",
+      "subtitle": "一个用来生长世界的玩具",
+      "summary": "一个用来生长世界的玩具",
+      "stage": "current",
+      "stageLabel": "试玩版",
+      "type": "交互玩具 / 生成系统",
+      "visual": "shoal",
+      "number": "07",
+      "destination": "morphogenesis",
+      "description": "在石头边撒种，划动水面。倾斜盒子，沙子先走，石头带着水苔随后滚落。",
+      "sections": [],
+      "facts": [
+        "水流",
+        "沉积",
+        "生长"
+      ],
+      "links": [
+        {
+          "label": "进入作品",
+          "url": "https://pseudopau.github.io/Atlas/morphogenesis/"
+        }
+      ],
+      "artifactNote": "水流绕过岩石，沙子在背水处沉积。",
+      "visibility": "published",
+      "updatedAt": "2026-12-14",
+      "case": "https://pseudopau.github.io/Atlas/morphogenesis/"
+    },
+    {
       "id": "r2r",
       "title": "R2R",
       "subtitle": "从研究输入，到可回看的材料。",
@@ -254,7 +283,7 @@
       "stageLabel": "轻量维护",
       "type": "研究自动化",
       "visual": "papers",
-      "number": "07",
+      "number": "08",
       "description": "把检索、筛选和记录串成一条研究输入流程。",
       "sections": [
         {
@@ -286,7 +315,7 @@
       "stageLabel": "概念 / 暂缓",
       "type": "知识研究",
       "visual": "nodes",
-      "number": "08",
+      "number": "09",
       "description": "探索让论证结构可查看、关系有出处的工作方式。",
       "sections": [
         {
@@ -318,7 +347,7 @@
       "stageLabel": "方法材料",
       "type": "工作方法",
       "visual": "blocks",
-      "number": "09",
+      "number": "10",
       "description": "保留不同角色观察同一任务的角度，研究哪些建议真正改变了判断。",
       "sections": [
         {

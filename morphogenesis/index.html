@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="形态发生 · 一个用来生长世界的玩具。A toy for growing worlds."><title>Morphogenesis · 形态发生</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#06151c;color:#dce9e4;font:14px system-ui,-apple-system,"PingFang SC",sans-serif}
+body{margin:0;overflow:hidden;user-select:none}
+main{position:relative;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden}
+details{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));border-radius:24px}
+summary,button{display:grid;place-items:center;width:44px;height:44px;padding:0;cursor:pointer;border:0;color:#e6f2ed;background:none;border-radius:50%;transition:background .18s,opacity .18s}
+summary{list-style:none;opacity:.65;filter:drop-shadow(0 1px 3px #001820)}
+summary::-webkit-details-marker{display:none}
+details[open],#still{background:#04151cd9;backdrop-filter:blur(10px)}
+summary:hover,button:hover,:focus-visible{opacity:1;background:#ffffff20}
+button[aria-pressed=true]{color:#ffda9f}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#still{position:absolute;bottom:12px;left:12px;z-index:1;opacity:.72}
+#still:not([hidden])~#water #cursor{opacity:0}
+aside{position:absolute;top:12px;left:14px;font:12px monospace;white-space:pre;background:#051016dc;padding:9px;pointer-events:none}
+[hidden]{display:none}
+@media(orientation:portrait){canvas{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg)}}
+@media(max-height:260px){details[open]{display:flex}nav{display:flex}}
+#water{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;touch-action:none;cursor:none}
+canvas{width:100%;height:100%;display:block}
+#water:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 60px 8px #02101480;pointer-events:none}
+#cursor{position:absolute;pointer-events:none;left:0;top:0;border-radius:50%;width:12px;height:12px;border:1px solid #edffefbb;transform:translate(-50%,-50%);display:grid;place-items:center;opacity:0;transition:width .32s,height .32s,opacity .3s}
+#cursor:before{content:"";background:#fff7d5;width:3px;height:3px;border-radius:50%}
+#water:hover #cursor.live{opacity:1}
+#water #cursor.spring{width:22px;height:22px;border-color:#e7ffef90}
+#water #cursor.drain{width:16px;height:16px;border:1px solid #ffe0ad}
+details[open]{border-radius:18px;box-shadow:0 6px 32px #00101540}
+details[open] summary{margin-left:auto}
+nav{padding:0 5px 6px;max-height:calc(100dvh - 84px);overflow:auto}
+nav button{width:128px;display:flex;gap:12px;padding-left:13px;border-radius:12px;justify-content:flex-start;font:13px system-ui}
+nav button[aria-pressed=true]{background:#ffc47e1f}
+nav svg{width:17px;height:17px}
+#note{position:absolute;bottom:8%;padding:8px 14px;background:#02141bd9;border-radius:20px;pointer-events:none;color:#cfdfda;font-size:13px;z-index:1}
+@media(max-height:260px){nav{display:grid;grid-template-columns:repeat(2,1fr);max-height:80dvh}}
+#water:after{box-shadow:inset 0 0 2px 1px #c1ead451,inset 0 0 11px #010f14de,inset 0 0 48px #02101d78}
+#section{position:fixed;transform:none;top:auto;bottom:0;left:0;width:100%;height:clamp(50px,10vw,19dvh);pointer-events:none;background:#06151c}
+body.cut main{height:calc(100dvh - clamp(50px,10vw,19dvh))}
+
+#intro{position:fixed;left:6vw;bottom:8vh;pointer-events:none;text-shadow:0 1px 8px #021418;animation:fade 1s 4s forwards}
+#intro strong,#story h1{font:400 clamp(24px,4vw,52px)/1.1 system-ui;letter-spacing:-.045em}
+#intro p{font-size:13px;letter-spacing:.045em}
+@keyframes fade{to{opacity:0;visibility:hidden}}
+#story{margin:auto;width:min(440px,90vw);padding:26px;border:1px solid #dbc29144;background:#071a20f7;color:#dae8e4;line-height:1.75;user-select:text}
+#story::backdrop{background:#03131988}
+#story h1{font-size:32px;margin:16px 0 4px}
+#story small,#story a{color:#f0c588}
+#story p{margin:16px 0}
+#story button{width:auto;padding:0 14px;border-radius:30px;border:1px solid #fff5}
+#story footer{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
+@media(prefers-reduced-motion:reduce){#intro{animation:none}}
+</style></head>
+<body>
+<details id="hud">
+ <summary aria-label="控制"><svg viewBox="0 0 24 24" fill="currentColor"><path stroke-width="3.6" d="M4 12h.1M12 12h.1M20 12h.1"/></svg></summary>
+ <nav>
+ <button id="look" title="P"><svg viewBox="0 0 24 24"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>切到倾斜</span></button>
+ <button id="camera" title="可选 · 摄像头画面仅在本地处理"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="4"/></svg>头部视差</button>
+ <button id="sense" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(24 12 12)"/><path d="M4 5l-2 5m18 9 2-5"/></svg>重力感应</button>
+ <button id="flip" aria-pressed="false" title="V"><svg viewBox="0 0 24 24"><path d="M4 12h16M7 9l5-6 5 6M7 15l5 6 5-6"/></svg>翻面</button>
+ <button id="cut" aria-pressed="false" title="X"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 14h18M7 10h2m5-2h1"/></svg>侧看</button>
+ <button id="auto" aria-pressed="false" title="A"><svg viewBox="0 0 24 24"><path d="M2 9q5-5 10 0t10 0M2 15q5-5 10 0t10 0"/></svg>自动潮汐</button>
+ <button id="sound" aria-label="开关声场" aria-pressed="false" title="声场"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span>声场</span></button>
+ <button id="pause" aria-label="暂停" title="暂停 / 空格"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg><span>暂停</span></button>
+ <button id="reset" aria-label="重置生境盒" title="重置 / R"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>重置</span></button>
+ <button id="full" aria-label="全屏" title="全屏 / F"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg><span>全屏</span></button>
+ <button id="aboutBox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v1"/></svg>关于作品</button></nav>
+</details>
+
+<div id="intro"><strong>Morphogenesis</strong><p>轻点撒种　划动拨水　倾斜改变地貌</p></div>
+<dialog id="story" aria-labelledby="storyName">
+<small>LIVING BOX　/　01</small><h1 id="storyName">Morphogenesis</h1>
+<div lang="zh-CN"><b>形态发生 · 一个用来生长世界的玩具</b>
+<p>轻点撒种，划动拨水。倾斜盒子，沙子先走，石头带着水苔随后滚落。</p>
+<p>方向键倾斜，Shift 加大倾角。手机可在菜单开启重力感应。</p></div>
+<div lang="en" hidden><b>A toy for growing worlds.</b>
+<p>Tap to sow moss. Drag to stir the water. Tilt the box to shift the sand and roll the stones.</p>
+<p>Use the arrow keys to tilt. Hold Shift for a steeper slope. On mobile, enable motion in the menu.</p></div>
+<footer><a href="https://pseudopau.github.io/Atlas/" target="_blank" rel="noopener">PseudoPau ↗ Atlas</a><button id="language">EN</button><button id="back">返回</button></footer>
+</dialog><main>
+ <div id="note" role="status" hidden></div>
+ <button id="still" hidden aria-label="继续"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7Z"/></svg></button>
+ <div id="water"><canvas width="1080" height="672" aria-label="水流与沙床"></canvas><div id="cursor"></div></div>
+ <canvas id="section" hidden aria-label="侧视，顶部为玻璃，底部为岩床"></canvas>
+ <aside hidden></aside>
+</main>
+<script>
+'use strict';
+// Shoal · water is an Eulerian grid. Mineral grains carry inertia and mass.
+const W=1080,H=672,D=8,N=W/D,M=H/D,L=M*N,TAU=Math.PI*2
+const {sin,cos,abs,min,max,sqrt,floor,exp}=Math
+const limit=(x,a,b)=>x<a?a:x>b?b:x
+const index=(x,y)=>floor(x/D)+floor(y/D)*N
+function sample(a,k,x,y){
+ return (a[k]*(1-x)+a[k+1]*x)*(1-y)+(a[k+N]*(1-x)+a[k+N+1]*x)*y
+}
+// A single coastline function is used for collision and lithographic contours.
+function stone(x,y,b){
+ const dx=(x-b[0])/b[2],dy=(y-b[1])/b[2],a=b[3]
+ const u=dx*cos(a)+dy*sin(a),v=(dy*cos(a)-dx*sin(a))*1.52
+ return sqrt(u*u+v*v)+.073*sin(6*u+2*v+a)+.044*sin(5*v-5*u)+.024*cos(14*v+u*8)+.012*sin(27*u-v*4)
+}
+class Tide{
+ constructor(seed=217,light=false){
+  this.seed=seed;this.tick=0;this.focus=0;this.hand=null;this.last=null
+  this.rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  this.rocks=[[261,207,71,-.72],[319,156,22,.4],[216,268,18,.6],[199,292,9,.1],
+  [742,439,85,-.84],[803,380,37,-.38],[698,517,25,.16],[681,545,12,1.2],
+  [895,139,33,-.6],[914,101,12,1],[456,518,23,-.85],[469,487,10,.1],[580,202,12,1.3]]
+  for(const f of 'u v a b pressure div wave prior bed flux driftX driftY'.split(' '))this[f]=new Float32Array(L)
+  this.g=[0,0,1];this.target=[0,0,1]
+  this.relief=new Float32Array(W*H)
+  this.wall=new Uint8Array(L);this.land=new Uint8Array(W*H)
+  this.revision=0
+  for(const b of this.rocks){
+   const R=Math.ceil(b[2]*1.26),stride=2*R+1,mask=new Float32Array(stride*stride)
+   Object.assign(b,{R,stride,mask,x:b[0],y:b[1],vx:0,vy:0,spin:0,angle:0,initial:b[3],slide:false,dx:0,dy:0})
+   for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
+    const d=stone(b[0]+i,b[1]+j,b)
+    if(d<1)mask[i+R+(j+R)*stride]=min(70,b[2]*.88)*sqrt(1-d*d)
+   }
+  }
+  this.terrain()
+  for(let j=0;j<M;j++)for(let i=0;i<N;i++){
+   const k=j*N+i,x=i*D+4,y=j*D+4
+   this.wall[k]=!i||!j||i===N-1||j===M-1||this.land[x+y*W]
+   this.driftX[k]=.42+.43*cos(y*.026+sin(x*.011))+.25*sin(x*.014+y*.007)
+   this.driftY[k]=-.24-.45*cos(x*.017+y*.009)+.3*sin(x*.008-y*.015)
+  }
+  this.unit=light?2:1;this.count=56000/this.unit;this.total=this.count+9600/this.unit
+  for(const f of ['x','y','vx','vy','weight','z','vz'])this[f]=new Float32Array(this.total)
+  const rnd=this.rand
+  // Folded sediment sheets. No scripted trajectories after deposition.
+  for(let i=0;i<this.total;i++){
+   let x,y,s
+   do{
+    x=12+rnd()*(W-24);y=12+rnd()*(H-24);s=rnd()
+    if(i<this.count&&s>.065){
+     const t=(x-540)/540,band=s>.72?1:s>.26?0:-1
+     const z=(rnd()+rnd()+rnd()-1.5)
+     const center=346-175*t+88*sin(x*.011-1.2)+42*cos(x*.019+1)
+     y=center+band*(136+54*sin(x*.014))+(62+35*cos(x*.021+band))*z
+     x+=32*sin(.02*y)+18*sin(.039*y+sin(.03*x))
+     y+=15*sin(.029*x+sin(.027*y)*2)+6*sin(.063*x+.047*y)
+    }
+   }while(x<12||y<12||x>=W-12||y>=H-12||this.land[(Math.fround(x)|0)+(Math.fround(y)|0)*W])
+   this.x[i]=x;this.y[i]=y;this.z[i]=i<this.count?((i*13)%80):0
+   this.weight[i]=i>=this.count?0:.12+.84*rnd()**1.45
+  }
+  for(let t=0;t<16;t++)this.step()
+  this.tick=0;this.garden=new Garden()
+ }
+ terrain(){
+  this.land.fill(0);this.relief.fill(0)
+  for(const b of this.rocks){
+   const {R,stride,mask}=b,C=cos(b.angle),S=sin(b.angle)
+   for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
+    const u=Math.round(i*C+j*S),v=Math.round(j*C-i*S)
+    if(abs(u)>R||abs(v)>R)continue
+    const h=mask[u+R+(v+R)*stride]
+    if(!h)continue
+    const k=b[0]+i+(b[1]+j)*W
+    this.land[k]=1;this.relief[k]=max(h,this.relief[k])
+   }
+  }
+  for(let j=1;j<M-1;j++)for(let i=1;i<N-1;i++){
+   const k=i+j*N
+   this.wall[k]=this.land[i*D+4+(j*D+4)*W]
+   if(this.wall[k])this.u[k]=this.v[k]=this.pressure[k]=this.wave[k]=this.prior[k]=0
+  }
+  this.revision++
+ }
+ roll(slope){
+  const rocks=this.rocks,g=this.g
+  let active=false
+  for(const b of rocks){
+   const threshold=.645+b[2]*.0023
+   if(slope>threshold)b.slide=true
+   if(slope<.46)b.slide=false
+   const power=b.slide?(slope-.4)*(.98-.005*b[2]):0
+   const drag=b.slide?.942:.76
+   b.vx=b.vx*drag+g[0]*power;b.vy=b.vy*drag+g[1]*power
+   if(!b.slide&&Math.hypot(b.vx,b.vy)<.12)b.vx=b.vy=0
+   if(b.vx||b.vy)active=true
+   b.x+=b.vx;b.y+=b.vy
+  }
+  if(!active)return
+  // Separating axes for the elongated pebbles. Immobile rocks resist a shove.
+  for(let pass=0;pass<4;pass++){
+   for(let i=0;i<rocks.length;i++)for(let j=0;j<i;j++){
+    const a=rocks[i],b=rocks[j],dx=b.x-a.x,dy=b.y-a.y
+    if(!a.slide&&!b.slide||dx*dx+dy*dy>((a[2]+b[2])*1.14)**2)continue
+    let overlap=Infinity,nx,ny
+    for(let t=0;t<16;t++){
+     const angle=t*Math.PI/16,x=cos(angle),y=sin(angle),dot=x*dx+y*dy
+     const ra=a[2]*sqrt(.47+.6*cos(angle-a[3])**2)
+     const rb=b[2]*sqrt(.47+.6*cos(angle-b[3])**2)
+     const d=ra+rb-abs(dot)
+     if(d<overlap){overlap=d;nx=dot<0?-x:x;ny=dot<0?-y:y}
+     if(d<=0)break
+    }
+    if(overlap<=0)continue
+    const wa=!a.slide?0:!b.slide?1:b[2]**2/(a[2]**2+b[2]**2),wb=1-wa
+    const impulse=max(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*1.14
+    a.x-=nx*overlap*wa;a.y-=ny*overlap*wa;b.x+=nx*overlap*wb;b.y+=ny*overlap*wb
+    a.vx-=nx*impulse*wa;a.vy-=ny*impulse*wa;b.vx+=nx*impulse*wb;b.vy+=ny*impulse*wb
+   }
+   for(const b of rocks){
+    const pad=b.R+5
+    if(b.x<pad||b.x>W-pad){b.x=limit(b.x,pad,W-pad);b.vx*=-.2}
+    if(b.y<pad||b.y>H-pad){b.y=limit(b.y,pad,H-pad);b.vy*=-.2}
+   }
+  }
+  let changed=false
+  for(const b of rocks){
+   b.dx=Math.round(b.x)-b[0];b.dy=Math.round(b.y)-b[1]
+   b[0]+=b.dx;b[1]+=b.dy
+   b.spin=(b.dx*.72+b.dy*.49)/b[2]*.53
+   b.angle+=b.spin;b[3]=b.initial+b.angle
+   if(b.dx||b.dy)changed=true
+  }
+  if(!changed)return
+  this.terrain()
+  for(const b of rocks)if(b.dx||b.dy){
+   this.inject(b[0],b[1],b[2]*1.6+19,b.dx*.36,b.dy*.36,.15,.025)
+  }
+  if(this.garden)this.garden.carry(this)
+ }
+ inject(x,y,rad,dx,dy,lift,pulse){
+  for(let j=max(1,floor((y-rad)/D));j<=min(M-2,floor((y+rad)/D));j++)
+   for(let i=max(1,floor((x-rad)/D));i<=min(N-2,floor((x+rad)/D));i++){
+    const k=j*N+i,rx=(i*D+4-x)/rad,ry=(j*D+4-y)/rad,q=1-rx*rx-ry*ry
+    if(this.wall[k]||q<=0)continue
+    const w=q*q
+    this.u[k]+=w*(dx+lift*rx);this.v[k]+=w*(dy+lift*ry)
+    this.wave[k]=limit(this.wave[k]+pulse*w,-6,6)
+   }
+ }
+ touch(x,y,down=false){
+  const old=this.last||{x,y,down:false},dx=x-old.x,dy=y-old.y,d=sqrt(dx*dx+dy*dy)
+  if(!this.anchor||Math.hypot(this.anchor.x-x,this.anchor.y-y)>8){this.anchor={x,y};this.focus=0}
+  this.focus=min(1,this.focus+1/55)
+  const n=max(1,Math.ceil(d/12)),gain=min(.28,14/max(1,d))
+  for(let j=1;j<=n;j++)this.inject(old.x+dx*j/n,old.y+dy*j/n,65+min(30,d),dx*gain/n,dy*gain/n,0,0)
+  if(!old.down&&down)this.pulse(x,y)
+  if(old.down&&!down)this.release(old)
+  this.charge=down?min(1,(this.charge||0)+.027):0
+  const f=this.focus*this.focus
+  this.inject(x,y,68+f*62,0,0,1.12*f-(down?3.2:0),.026*f)
+  this.last={x,y,down}
+ }
+ stir(from,to,ms){
+  const dx=to.x-from.x,dy=to.y-from.y,d=Math.hypot(dx,dy)
+  if(!d)return
+  const n=Math.ceil(d/9),speed=limit(d/max(1,ms),0,2),f=d/n
+  for(let i=1;i<=n;i++){
+   const x=from.x+dx*i/n,y=from.y+dy*i/n
+   this.inject(x,y,38+speed*11,dx/n*.39,dy/n*.39,f*speed*.09,f*(.022+.025*speed))
+   this.inject(x-dx/d*22,y-dy/d*22,34,0,0,0,-f*(.02+.02*speed))
+  }
+ }
+ plant(x,y){
+  this.garden.sow(this,x,y)
+  this.inject(x,y,42,0,0,6,1.25)
+ }
+ pulse(x,y){this.inject(x,y,33,0,0,5,4)}
+ release(p){this.inject(p.x,p.y,45+56*(this.charge||0),0,0,7+21*(this.charge||0),3.2)}
+ leave(){
+  if(this.last?.down)this.release(this.last)
+  this.anchor=this.last=null;this.focus=this.charge=0
+ }
+ tilt(x,y,z){
+  if(!Number.isFinite(x+y+z))return
+  const mag=max(.001,Math.hypot(x,y,z))
+  this.target=[x/mag,y/mag,z/mag]
+ }
+ step(){
+  const g=this.g,ax=(this.target[0]-g[0])*.16,ay=(this.target[1]-g[1])*.16
+  g[0]+=ax;g[1]+=ay;g[2]+=(this.target[2]-g[2])*.16
+  const slope=Math.hypot(g[0],g[1])
+  const {z,vz,relief}=this
+  this.tick++
+  this.roll(slope)
+  const {u,v,a,b,wall,div,pressure:p,prior,wave,bed,flux,driftX,driftY}=this
+  const net=this.garden?.net
+  const tide=sin(this.tick*.009),ebb=cos(this.tick*.006)
+  // Semi-Lagrangian transport with bottom drag and a weak oscillating tide.
+  for(let j=1;j<M-1;j++)for(let i=1;i<N-1;i++){
+   const k=i+j*N
+   if(wall[k])continue
+   const x=limit(i-u[k]/D,.01,N-1.01),y=limit(j-v[k]/D,.01,M-1.01)
+   const l=(x|0)+N*(y|0),fx=x%1,fy=y%1,drag=.982-(net?net[k]*.27:0)-.042*min(1,bed[k]/65)
+   a[k]=ax*2.7+sample(u,l,fx,fy)*drag+.019*(driftX[k]*ebb+.32*tide)
+   b[k]=ay*2.7+sample(v,l,fx,fy)*drag+.019*(driftY[k]*ebb-.3*tide)
+   prior[k]=limit((2*wave[k]-prior[k]+.42*(wave[k-1]+wave[k+1]+wave[k-N]+wave[k+N]-4*wave[k]))*.984,-6,6)
+  }
+  this.wave=prior;this.prior=wave
+  for(let k=N+1;k<L-N-1;k++)if(!wall[k]){
+   div[k]=-.5*(a[k+1]-a[k-1]+b[k+N]-b[k-N]);p[k]*=.55
+  }
+  for(let n=0;n<7;n++)for(let k=N+1;k<L-N-1;k++)if(!wall[k])
+   p[k]=.25*(div[k]+p[k+1]+p[k-1]+p[k+N]+p[k-N])
+  for(let k=N+1;k<L-N-1;k++)if(!wall[k]){
+   let dx=a[k]+.5*(p[k-1]-p[k+1])+.35*(wave[k-1]-wave[k+1])
+   let dy=b[k]+.5*(p[k-N]-p[k+N])+.35*(wave[k-N]-wave[k+N])
+   if(wall[k+(dx>0?1:-1)])dx*=.08
+   if(wall[k+(dy>0?N:-N)])dy*=.08
+   u[k]=limit(dx,-11,11);v[k]=limit(dy,-11,11)
+   flux[k]=max(0,bed[k]-16)*.039
+  }
+  const {x,y,vx,vy,weight,land}=this
+  // Extend the bed slope through blocked cells, preventing grid-locked rows.
+  for(let k=N+1;k<L-N-1;k++)if(wall[k])
+   flux[k]=(flux[k-1]+flux[k+1]+flux[k-N]+flux[k+N])*.25
+  // Use a continuous slope rather than discrete cell-to-cell jumps.
+  for(let k=N+1;k<L-N-1;k++){
+   a[k]=wall[k]?0:limit((flux[k-1]-flux[k+1])*.55,-3.8,3.8)
+   b[k]=wall[k]?0:limit((flux[k-N]-flux[k+N])*.55,-3.8,3.8)
+  }
+  let moving=0,pan=0
+  const depth=this.depth??=new Float32Array(L)
+  const basal=this.garden?.bottom;basal?.fill(0)
+  depth.set(bed);bed.fill(0)
+  for(let i=0;i<this.total;i++){
+   let X=x[i],Y=y[i],w=weight[i]
+   const gx=X/D-.5,gy=Y/D-.5,k=(gx|0)+(gy|0)*N,fx=gx%1,fy=gy%1
+   const U=sample(u,k,fx,fy),V=sample(v,k,fx,fy)
+   const active=w===0?1:limit((U*U+V*V-.074-w*w*w*16)*.85,0,1)
+   const inertia=.23+.5*w,carry=active*(1-.72*w)
+   let dx=vx[i]*inertia+(1-inertia)*carry*U,dy=vy[i]*inertia+(1-inertia)*carry*V
+   if(w){
+    // z is height above the base, with glass at 80. Settled deposits build a bank.
+    const here=(X|0)+W*(Y|0),pile=min(30,sample(depth,k,fx,fy)*.13)*(i%31)/31
+    const floorZ=relief[here]+(g[2]>0?min(pile,76-relief[here]):0),lid=80-(g[2]<0?min(pile,78-relief[here]):0)
+    const speed2=U*U+V*V
+    const lift=min(1.65,speed2*.115)*(1-w*.7)
+    let dz=vz[i]*.86-g[2]*(.21+.68*w)+lift*g[2]
+    const Z=limit(z[i]+dz,floorZ,lid)
+    vz[i]=Z>floorZ&&Z<lid?dz:0;z[i]=Z
+    const afloat=Z>floorZ+.5&&Z<lid-.5
+    const friction=afloat?0:(.07+.41*w*w)*abs(g[2])
+    const slide=max(0,1-friction/max(.001,slope))*(1.36+1.42*w)
+    const downhillX=sample(a,k,fx,fy),downhillY=sample(b,k,fx,fy)
+    dx+=g[0]*slide+downhillX;dy+=g[1]*slide+downhillY
+    if(afloat){dx+=.13*U;dy+=.13*V}
+    const margin=15+40*w+18*(i%29)/29
+    dx+=max(0,margin-X)*.14-max(0,X-W+margin)*.14
+    dy+=max(0,margin-Y)*.14-max(0,Y-H+margin)*.14
+    if(net&&Z<14){
+     const hold=sample(net,k,fx,fy)
+     const slip=max(.03,1-(.28+1.86*w)*hold)
+     dx*=slip;dy*=slip
+    }
+    dx=limit(dx,-10,10);dy=limit(dy,-10,10)
+   }
+   if(!w&&this.rand()<.019){
+    const tx=12+this.rand()*(W-24),ty=12+this.rand()*(H-24)
+    if(!land[(tx|0)+(ty|0)*W]){x[i]=tx;y[i]=ty;vx[i]=vy[i]=0;continue}
+   }
+   dx=Math.fround(X+dx)-X;dy=Math.fround(Y+dy)-Y
+   if(X+dx<9||X+dx>W-9||relief[((X+dx)|0)+(Y|0)*W]>z[i])dx=0
+   X+=dx
+   if(Y+dy<9||Y+dy>H-9||relief[(X|0)+((Y+dy)|0)*W]>z[i])dy=0
+   Y+=dy
+   x[i]=X;y[i]=Y;vx[i]=dx;vy[i]=dy
+   if(w){
+    const bx=X/D-.5,by=Y/D-.5,addr=(bx|0)+N*(by|0),h=bx%1,l=by%1,mass=(1-active*.35)*this.unit
+    bed[addr]+=mass*(1-h)*(1-l);bed[addr+1]+=mass*h*(1-l)
+    bed[addr+N]+=mass*(1-h)*l;bed[addr+N+1]+=mass*h*l
+    if(basal&&z[i]<10){basal[addr]+=mass*(1-h)*(1-l);basal[addr+1]+=mass*h*(1-l);basal[addr+N]+=mass*(1-h)*l;basal[addr+N+1]+=mass*h*l}
+    if(active>.2||abs(dx)+abs(dy)+abs(vz[i])>.65){moving++;pan+=X}
+   }
+  }
+  this.garden?.update(this)
+  this.moving=moving;this.pan=moving?pan/moving/W*2-1:0
+ }
+}
+
+// Persistent holdfasts on rock. Only a load near the bed can smother a frond.
+class Garden{
+ constructor(){
+  this.net=new Float32Array(L);this.rest=new Float32Array(L);this.bottom=new Float32Array(L)
+  this.nodes=[];this.tips=[];this.seeds=[];this.rim=null;this.roots=[]
+  this.nextRoot=192;this.germs=0;this.burials=0;this.wakes=0;this.pruned=0
+  let seed=1031
+  this.rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ }
+ node(c,x,y,p,level){
+  const floor=c.relief[(x|0)+W*(y|0)]
+  const n={x,y,p,t:c.tick,level,mass:1,k:index(x,y),h:floor+1,X:x,Y:y,dx:0,dy:0,
+   depth:p?p.depth+1:0,load:0,covered:0,sleep:false,live:true}
+  n.root=p?p.root:n
+  for(let a=p;a;a=a.p)a.mass++
+  this.nodes.push(n)
+  return n
+ }
+ sprout(n,arms){
+  const angle=n.angle??0
+  for(let j=0;j<arms;j++){
+   const a=angle+(arms===1?0:(j/(arms-1)-.5)*2.65)+(this.rand()-.5)*.26
+   this.tips.push({p:n,a,turn:this.rand()*.1-.05,life:17+this.rand()*13,level:n.level,side:j%2?1:-1})
+  }
+ }
+ belongs(b,x,y){
+  const i=Math.floor(x)-b[0],j=Math.floor(y)-b[1]
+  const u=Math.round(i*cos(b.angle)+j*sin(b.angle)),v=Math.round(j*cos(b.angle)-i*sin(b.angle))
+  return abs(u)<=b.R&&abs(v)<=b.R&&b.mask[u+b.R+(v+b.R)*b.stride]>0
+ }
+ carry(c){
+  this.rim=null
+  for(const n of this.nodes){
+   const b=n.root.rock
+   if(!b.dx&&!b.dy)continue
+   const x=n.x-b[0]+b.dx,y=n.y-b[1]+b.dy,C=cos(b.spin),S=sin(b.spin)
+   let X=b[0]+x*C-y*S,Y=b[1]+x*S+y*C
+   if(!n.p){
+    if(!n.local){
+     const old=b.angle-b.spin,u=Math.floor(n.x)-b[0]+b.dx,v=Math.floor(n.y)-b[1]+b.dy
+     n.local=[u*cos(old)+v*sin(old),v*cos(old)-u*sin(old)]
+    }
+    const [u,v]=n.local
+    let best=Infinity
+    const tx=u*cos(b.angle)-v*sin(b.angle),ty=u*sin(b.angle)+v*cos(b.angle)
+    for(let j=Math.round(ty)-3;j<=Math.round(ty)+3;j++)
+     for(let i=Math.round(tx)-3;i<=Math.round(tx)+3;i++){
+      const d=(i-tx)**2+(j-ty)**2
+      if(d>=best||!c.land[b[0]+i+W*(b[1]+j)])continue
+      const a=Math.round(i*cos(b.angle)+j*sin(b.angle)),q=Math.round(j*cos(b.angle)-i*sin(b.angle))
+      if(!b.mask[a+b.R+(q+b.R)*b.stride])continue
+      X=b[0]+i+.5;Y=b[1]+j+.5;best=d
+     }
+   }
+   if(n.p&&(X<12||X>W-12||Y<12||Y>H-12||!n.p.live)){
+    n.live=false;n.p.cut=n.p.rebud=true;continue
+   }
+   n.X=limit(n.X+X-n.x,2,W-3);n.Y=limit(n.Y+Y-n.y,2,H-3)
+   n.x=X;n.y=Y;n.k=index(X,Y);n.angle+=b.spin
+   if(!n.p){
+    const h=c.relief[(X|0)+W*(Y|0)]
+    n.X=X;n.Y=Y;n.h=h+1
+   }
+  }
+  for(const t of this.tips)t.a+=t.p.root.rock.spin
+ }
+ sow(c,x,y){
+  this.buildRim(c)
+  this.scatter(x,y)
+ }
+ buildRim(c){
+  if(!this.rim){
+   this.rim=[]
+   for(const rock of c.rocks)for(let i=0;i<64;i++){
+    const a=i*TAU/64
+    for(let r=rock[2]*1.3;r>0;r-=.55){
+     const x=rock[0]+r*cos(a),y=rock[1]+r*sin(a),k=(x|0)+W*(y|0)
+     if(!c.land[k]||!this.belongs(rock,x,y))continue
+     if(c.relief[k]<12)this.rim.push({x,y,a,rock})
+     break
+    }
+   }
+  }
+ }
+ scatter(x,y){
+  for(let i=0;i<7;i++){
+   const a=i*2.4+this.rand()*.4,r=i*.49
+   this.seeds.push({x:x+r*cos(a),y:y+r*sin(a),vx:r*cos(a),vy:r*sin(a),age:0,h:78})
+  }
+  this.seeds=this.seeds.slice(-112)
+ }
+ driftSeeds(c){
+  if(!this.seeds.length)return
+  this.buildRim(c)
+  this.seeds=this.seeds.filter(s=>{
+   const k=index(s.x,s.y),age=++s.age
+   if(age>540)return false
+   let rim,d=10000
+   for(const r of this.rim){
+    const q=(r.x-s.x)**2+(r.y-s.y)**2
+    if(q<d){d=q;rim=r}
+   }
+   const pull=rim&&c.g[2]>.4? .13*(1-sqrt(d)/100)/max(1,sqrt(d)):0
+   s.vx=.88*s.vx+.135*c.u[k]+.12*c.g[0]+(rim?pull*(rim.x-s.x):0)
+   s.vy=.88*s.vy+.135*c.v[k]+.12*c.g[1]+(rim?pull*(rim.y-s.y):0)
+   s.x=limit(s.x+s.vx,10,W-10);s.y=limit(s.y+s.vy,10,H-10)
+   const floor=c.relief[(s.x|0)+W*(s.y|0)]
+   s.h=limit(s.h-1.6*c.g[2]+.15*Math.hypot(c.u[k],c.v[k]),floor+2,79)
+   if(!rim||age<42||d>144||s.h>15||c.g[2]<.55||this.bottom[index(rim.x,rim.y)]>16)return true
+   const near=this.roots.find(n=>Math.hypot(n.x-rim.x,n.y-rim.y)<34)
+   if(near){
+    if(!near.sleep&&near.load<.35&&c.tick-(near.fed??near.t)>110){
+     this.sprout(near,2);near.fed=c.tick
+    }
+   }else if(this.roots.length<32&&this.nodes.length<5050){
+    const n=this.node(c,rim.x,rim.y,null,0)
+    n.angle=rim.a;n.rock=rim.rock;n.planted=true
+    this.roots.push(n);this.sprout(n,4)
+   }
+   return false
+  })
+ }
+ settle(c){
+  if(this.roots.length>=9||c.tick<this.nextRoot||c.tick%8||c.g[2]<.85)return
+  let best=null,score=-1
+  for(const rock of c.rocks){
+   if(rock[2]<12||this.roots.some(n=>n.rock===rock))continue
+   for(let j=0;j<36;j++){
+    const a=j*TAU/36
+    for(let r=rock[2]*1.3;r>0;r-=.65){
+     const x=rock[0]+cos(a)*r,y=rock[1]+sin(a)*r,h=c.relief[(x|0)+W*(y|0)]
+     if(!h||!this.belongs(rock,x,y))continue
+     const k=index(x+cos(a)*10,y+sin(a)*10)
+     const value=min(10,this.bottom[k])+.025*rock[2]-.32*h
+     if(this.rest[k]>90&&value>score&&!this.roots.some(n=>Math.hypot(x-n.x,y-n.y)<78)){
+      score=value;best={x,y,a,rock}
+     }
+     break
+    }
+   }
+  }
+  if(best){
+   const n=this.node(c,best.x,best.y,null,0)
+   n.angle=best.a;n.rock=best.rock
+   this.roots.push(n);this.sprout(n,5+this.germs%3);this.germs++
+   this.nextRoot=c.tick+120+n.k%85
+  }
+ }
+ update(c){
+  const {g,u,v}=c,b=this.bottom
+  if(c.tick%4===0){
+   for(let k=0;k<L;k++)this.rest[k]=g[2]>.85&&b[k]>.65&&u[k]**2+v[k]**2<.9?min(400,this.rest[k]+4):max(0,this.rest[k]-6)
+   this.settle(c)
+  }
+  this.driftSeeds(c)
+  this.net.fill(0)
+  for(const n of this.nodes){
+   if(!n.live)continue
+   const p=n.p,k=n.k
+   if(p&&!p.live){n.live=false;continue}
+   const floor=c.relief[(n.x|0)+W*(n.y|0)]
+   const weight=(b[k]*2+b[k-1]+b[k+1]+b[k-N]+b[k+N])/6
+   const cover=limit((weight-6-floor*1.8)/12,0,1)
+   n.load+=(max(cover,p?p.load*.94:0)-n.load)*(cover>n.load?.095:.048)
+   n.covered=limit(n.covered+(n.load>.63?1:-2),0,300)
+   if(!n.sleep&&n.covered>=32){n.sleep=true;this.burials++}
+   if(n.sleep&&n.load<.19&&n.covered===0){
+    n.sleep=false;n.t=c.tick;this.wakes++;n.rebud=false
+    if(!p||n.cut){this.sprout(n,p?1:3);n.cut=false}
+   }
+   if(p&&n.depth>2&&n.covered>100+n.mass*.3){
+    n.live=false;p.cut=true;this.pruned++
+    p.rebud=true
+    continue
+   }
+   if(n.rebud&&n.load<.2&&!n.sleep){this.sprout(n,1);n.rebud=false;n.cut=false}
+   if(p){
+    const reach=min(1,n.depth/19)*(1-n.load)
+    const tx=reach*(u[k]*3.4-g[0]*17+sin(c.tick*.045+n.depth*.1+n.root.x)*1.8)
+    const ty=reach*(v[k]*3.4-g[1]*17+cos(c.tick*.034+n.depth*.12)*1.5)
+    n.dx=.76*n.dx+.078*(n.x+tx-n.X)
+    n.dy=.76*n.dy+.078*(n.y+ty-n.Y)
+    n.X=limit(n.X+n.dx,2,W-3);n.Y=limit(n.Y+n.dy,2,H-3)
+    const surface=c.relief[(n.X|0)+W*(n.Y|0)]
+    n.h=max(surface+.5,n.h+.12*(surface+.6+reach*(2+16*max(0,g[2]))-n.h))
+   }
+   const m=index(n.X,n.Y),strength=(1-n.load)*(n.sleep?.08:1)
+   this.net[m]=min(1,this.net[m]+.75*strength)
+   for(const j of [m-1,m+1,m-N,m+N])this.net[j]=min(1,this.net[j]+.14*strength)
+  }
+  if(c.tick%4)return
+  this.nodes=this.nodes.filter(n=>n.live)
+  this.tips=this.tips.filter(t=>t.p.live&&t.life>0&&!t.p.sleep).slice(0,300)
+  if(g[2]<.55||this.nodes.length>=5100)return
+  for(const tip of this.tips.slice()){
+   const {p,level}=tip,k=p.k
+   if(p.load>.4||p.root.sleep||this.nodes.length>=5200)continue
+   const period=level===0?15:level===1?19:23
+   tip.credit=(tip.credit??0)+4*(.87+.16*min(1,b[k]/6))
+   if(tip.credit<period)continue
+   tip.credit-=period
+   const a=tip.a+tip.turn+.13*sin(Math.atan2(v[k],u[k])-tip.a)+.14*(this.rand()-.5)
+   let best=-Infinity,angle
+   for(const offset of [0,.19,-.19,.38,-.38]){
+    const d=a+offset,x=p.x+cos(d)*11,y=p.y+sin(d)*11,j=index(x,y)
+    if(x<18||x>W-18||y<18||y>H-18||c.relief[(x|0)+W*(y|0)]>p.h+2)continue
+    const merit=min(6,b[j])*.09-this.net[j]*1.25-abs(offset)*2.2
+    if(merit>best){best=merit;angle=d}
+   }
+   if(angle===undefined||best<-.98){tip.life=0;continue}
+   tip.a=angle;tip.life--
+   tip.p=this.node(c,p.x+cos(angle)*4.6,p.y+sin(angle)*4.6,p,level)
+   tip.p.angle=angle
+   if(level<2&&tip.life>2&&this.rand()<(level ? .14 : .27)&&this.tips.length<300){
+    tip.side*=-1
+    this.tips.push({p:tip.p,a:angle+tip.side*(.68+this.rand()*.44),turn:-tip.side*.08,life:(level?2:5)+this.rand()*(level?2:7),level:level+1,side:1})
+   }
+  }
+ }
+}
+
+// Right, down, toward the rear wall. Screen orientation is independent of CSS rotation.
+function deviceVector(beta,gamma,angle,vertical){
+ const b=beta*Math.PI/180,r=gamma*Math.PI/180,a=angle*Math.PI/180
+ const x=sin(r)*cos(b),y=sin(b),z=cos(r)*cos(b)
+ const u=x*cos(a)+y*sin(a),v=y*cos(a)-x*sin(a)
+ return vertical?[v,-u,z]:[u,v,z]
+}
+function drift(t){
+ return [.255*sin(.43*t)+.08*sin(.92*t),.195*cos(.37*t),.96]
+}
+
+function makePainter(c){
+ const P=W*H,base=new Uint8ClampedArray(P*4),pixels=base.slice(),trail=new Float32Array(P),density=new Float32Array(P),soft=density.slice()
+ let seed=135,rnd=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
+ const r=new Uint8Array(P),g=r.slice(),b=r.slice()
+ for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k++){
+  let v=sin(x*.012+y*.009)+.5*cos(.024*y+sin(.017*x)*3)
+  const noise=rnd()*6,shade=1-((x-W*.5)/760)**2-((y-H*.5)/565)**2
+  r[k]=4+noise+2*v;g[k]=22+noise+shade*13+v*5;b[k]=30+noise+shade*17+v*6
+ }
+ // Horizontal runs through the rock volumes, in back-to-front order.
+ const depth=new Float32Array(P),source=new Uint32Array(base.buffer)
+ const spans=Array.from({length:110},()=>[]),owner=new Uint8Array(P)
+ let revision=-1
+ function rebuild(){
+  for(const row of spans)row.length=0
+  for(let id=0;id<c.rocks.length;id++){
+   const rock=c.rocks[id],R=rock.R,starts=new Int32Array(110)
+   for(let y=rock[1]-R;y<=rock[1]+R;y++){
+    let prev=0
+    for(let x=rock[0]-R;x<=rock[0]+R+1;x++){
+     const top=x>rock[0]+R?0:Math.ceil(c.relief[x+y*W]/.65)
+     for(let z=prev;z<top;z++)starts[z]=x
+     for(let z=top;z<prev;z++)spans[z].push(starts[z],x,y,id)
+     prev=top
+    }
+   }
+  }
+  revision=c.revision
+ }
+ const scene=new Uint32Array(P),surface=new Uint32Array(pixels.buffer)
+ 
+ const eyeDistance=1060
+ let eyeX,eyeY
+ function project(ex,ey){
+  if(eyeX===ex&&eyeY===ey&&revision===c.revision)return
+  if(revision!==c.revision)rebuild()
+  eyeX=ex;eyeY=ey
+  depth.fill(0);scene.set(source)
+  for(let z=0;z<spans.length;z++){
+   const runs=spans[z]
+   for(let i=0;i<runs.length;i+=4){
+   const h=z*.65,f=h/(eyeDistance-h)
+   const y=Math.round(runs[i+2]+(runs[i+2]-ey)*f)
+   if(y<1||y>=H-1)continue
+   const a=max(1,Math.round(runs[i]+(runs[i]-ex)*f)),b=min(W-1,Math.round(runs[i+1]+(runs[i+1]-ex)*f))
+   if(a<b){depth.fill(h+.1,y*W+a,y*W+b);owner.fill(runs[i+3],y*W+a,y*W+b)}
+   }
+  }
+  for(let i=W;i<P-W;i++){
+   const h=depth[i]
+   if(!h)continue
+   const dx=depth[i+1]-depth[i-1],dy=depth[i+W]-depth[i-W]
+   const rim=min(depth[i-1],depth[i+1],depth[i-W],depth[i+W])===0
+   const f=h/eyeDistance,u=i%W,v=i/W|0
+   const tx=u+(ex-u)*f,ty=v+(ey-v)*f
+   const rock=c.rocks[owner[i]],x=tx-rock[0],y=ty-rock[1]
+   const X=x*cos(rock.angle)+y*sin(rock.angle),Y=y*cos(rock.angle)-x*sin(rock.angle)
+   const mineral=sin(.18*Y+.074*X+.7*sin(X*.11)+rock[2])+.44*sin(.39*X-.16*Y)
+   const fleck=((Math.floor(X)*37+Math.floor(Y)*73)&15)
+   const light=limit(22+(dx+dy)*7,1,51)
+   const k=limit((rim?19:0)+light+min(h,35)*.53+min(13,12*mineral)+fleck*.57,3,115)|0
+   scene[i]=(255<<24)|((25+k)<<16)|((16+k)<<8)|(7+(k*.81|0))
+  }
+ }
+ for(let i=0;i<P;i++){base[i*4]=r[i];base[i*4+1]=g[i];base[i*4+2]=b[i];base[i*4+3]=255}
+ const sandZ=new Float32Array(P)
+ const projected=new Int32Array(c.count),shade=new Float32Array(P)
+ let tick=-1
+ function traces(){
+  if(tick===c.tick)return
+  tick=c.tick
+  const {x,y,vx,vy}=c
+  for(let i=0;i<P;i++)trail[i]*=.914
+  for(let i=c.count;i<c.total;i++){
+   let u=vx[i],v=vy[i],speed=abs(u)+abs(v),n=1+(speed|0)
+   if(speed<.04)continue
+   const light=c.unit*min(1,speed*1.4)*(.25+.65*(i%11)/10)
+   for(let j=0;j<n;j++){
+    let a=x[i]-u*j/n,l=y[i]-v*j/n,k=(a|0)+W*(l|0),fx=a%1,fy=l%1
+    trail[k]+=light*(1-fx)*(1-fy);trail[k+1]+=light*fx*(1-fy)
+    trail[k+W]+=light*(1-fx)*fy;trail[k+W+1]+=light*fx*fy
+   }
+  }
+ }
+ function paint(sx=0,sy=0){
+  project(W/2+sx*860,H/2+sy*590)
+  traces()
+  const {x,y,weight,vx,vy}=c
+  sandZ.fill(0);density.fill(0);shade.fill(0)
+  const {z,g}=c
+  let hidden=0
+
+  for(let i=0;i<c.count;i++){
+   const h=z[i],u=x[i],v=y[i]
+   const f=h/(eyeDistance-h)
+   const X=Math.round(u+(u-eyeX)*f),Y=Math.round(v+(v-eyeY)*f)
+   const k=X+W*Y
+   if(X<3||Y<3||X>=W-3||Y>=H-3||depth[k]>h+1.1){
+    projected[i]=-1;hidden++;continue
+   }
+   projected[i]=k;sandZ[k]=max(sandZ[k],h)
+   density[k]+=(.5+weight[i])*c.unit
+   if(h>4){
+    const shadow=(u+h*.16|0)+W*(v+h*.22|0)
+    if(shadow<P-W-2)shade[shadow]+=.38
+   }
+  }
+  for(let i=3;i<P-3;i++)soft[i]=density[i-2]+density[i-1]+density[i]+density[i+1]+density[i+2]
+  surface.set(scene)
+  for(let y=2;y<H-2;y++)for(let x=2,k=y*W+2;x<W-2;x++,k++){
+   if(depth[k]&&!density[k])continue
+   const i=k*4,t=min(1,trail[k]*.65),m=(soft[k-2*W]+soft[k-W]+soft[k]+soft[k+W]+soft[k+2*W])
+   const gx=max(0,x-4),gy=max(0,y-4)
+   const v=sample(c.wave,min(N-2,gx>>3)+min(M-2,gy>>3)*N,(gx&7)*.125,(gy&7)*.125)
+   if(!m&&t<.003&&abs(v)<.009&&!shade[k]&&!shade[k-W]&&!shade[k-1])continue
+   const a=min(.92,m/(m+15)),light=limit((soft[k+W]-soft[k-W]+soft[k+1]-soft[k-1])*3,-40,36)
+   const shadow=min(.66,shade[k]+shade[k-1]+shade[k-W])
+   if(shadow>0){pixels[i]*=1-shadow;pixels[i+1]*=1-shadow;pixels[i+2]*=1-shadow}
+   pixels[i]+=t*62+(201+light)*a+v*15
+   pixels[i+1]+=t*139+(109+light)*a+v*34
+   pixels[i+2]+=t*134+(26+light)*a+v*45
+  }
+  for(let i=0;i<c.count;i++){
+   if(projected[i]<0)continue
+   const j=projected[i]*4,h=weight[i],bright=(i%17)/17
+   const depth=z[i]/80
+   if(depth>.15){
+    const l=depth*depth*(.5+bright)
+    pixels[j+4]+=139*l;pixels[j+5]+=112*l;pixels[j+6]+=68*l
+    pixels[j+4*W]+=125*l;pixels[j+4*W+1]+=88*l;pixels[j+4*W+2]+=39*l
+    if(depth>.84&&bright>.9){
+     for(const o of [-4,-W*4,8,8*W]){
+      pixels[j+o]+=85;pixels[j+o+1]+=73;pixels[j+o+2]+=50
+     }
+    }
+   }
+   pixels[j]+=75+bright*74+h*44
+   pixels[j+1]+=38+bright*69+h*52
+   pixels[j+2]+=depth*84+10+bright*32+h*h*74
+   if(h>.79){pixels[j+4]+=95;pixels[j+5]+=72;pixels[j+6]+=41}
+  }
+  // Mix a dark contact edge and a tapered, pale core at projected depth.
+  function bead(x,y,h,r,bright,opacity){
+   const f=h/(eyeDistance-h)
+   x+=(x-eyeX)*f;y+=(y-eyeY)*f
+   for(let j=max(1,y-r-2|0);j<=min(H-2,y+r+2);j++)
+    for(let i=max(1,x-r-2|0);i<=min(W-2,x+r+2);i++){
+     const k=i+j*W
+     if(depth[k]>h+1||sandZ[k]>h+.35)continue
+     const d=sqrt((i-x)**2+(j-y)**2)
+     if(d>r+1.7)continue
+     const a=opacity*limit(r+.55-d,0,1),s=1-a-.18*opacity*(1-a)*limit(r+1.7-d,0,1)
+     const q=k*4
+     pixels[q]=pixels[q]*s+a*(35+155*bright)
+     pixels[q+1]=pixels[q+1]*s+a*(196+57*bright)
+     pixels[q+2]=pixels[q+2]*s+a*(176+59*bright)
+    }
+  }
+  for(const n of c.garden.nodes){
+   const p=n.p,r=.62+min(1.8,.11*sqrt(n.mass)),opacity=(1-n.load)**1.4*(n.sleep?.12:1)
+   if(opacity<.025)continue
+   const glow=max(.36,1-(c.tick-n.t)/150)
+   if(!p){bead(n.x,n.y,n.h,2.4,glow,opacity);continue}
+   const steps=limit(Math.ceil(Math.hypot(n.X-p.X,n.Y-p.Y,n.h-p.h)),4,20)
+   for(let j=1;j<=steps;j++){
+    const t=j/steps
+    bead(p.X+(n.X-p.X)*t,p.Y+(n.Y-p.Y)*t,p.h+(n.h-p.h)*t,r,glow,opacity)
+   }
+   if(n.mass===1)bead(n.X,n.Y,n.h,.7+glow,glow,opacity)
+  }
+  for(const s of c.garden.seeds){
+   const a=min(1,(540-s.age)/55)
+   const correction=s.h/eyeDistance*max(0,1-s.age/50)
+   const x=s.x+(eyeX-s.x)*correction,y=s.y+(eyeY-s.y)*correction
+   bead(x-s.vx*1.5,y-s.vy*1.5,s.h,1.3,.18,a*.68)
+   bead(x,y,s.h,2.8,.1,a)
+   bead(x,y,s.h,1.45,1,a)
+  }
+  paint.hidden=hidden
+  return pixels
+ }
+ return {paint,traces,projected}
+}
+
+// Locally synthesized filtered surf. No timers or prerecorded loop of events.
+function makeSound(){
+ const ac=new AudioContext(),out=ac.createGain(),pan=ac.createStereoPanner()
+ out.gain.value=0;out.connect(ac.destination);pan.connect(out)
+ const buf=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),data=buf.getChannelData(0)
+ let seed=17
+ for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=seed/2147483648-1}
+ const src=ac.createBufferSource()
+ src.buffer=buf;src.loop=true
+ function band(hz,q,vol){
+  const f=ac.createBiquadFilter(),gain=ac.createGain()
+  f.type='bandpass';f.frequency.value=hz;f.Q.value=q;gain.gain.value=vol
+  src.connect(f);f.connect(gain);gain.connect(pan)
+  return {f,gain}
+ }
+ const water=band(210,1,.26),sand=band(2400,1.2,0)
+ // A low open fifth appears when moving sand is concentrated near the observer.
+ const modes=[band(146.83,32,0),band(220,38,0),band(293.66,44,0)]
+ src.start()
+ const set=(p,v,s=.12)=>p.setTargetAtTime(v,ac.currentTime,s)
+ return {
+  resume:()=>ac.resume(),
+  enable:on=>set(out.gain,on?.47:0,.08),
+  update(c,portrait){
+   const m=min(1,sqrt(c.moving*c.unit/37000)),f=c.focus,l=c.last
+   const x=l?(portrait?1-2*l.y/H:2*l.x/W-1):0
+   set(pan.pan,limit(.45*x+(portrait?0:c.pan*.4),-.92,.92))
+   set(water.f.frequency,145+180*m+48*sin(c.tick*.029)+85*f)
+   set(water.gain.gain,.19+.23*m+.15*(c.charge||0))
+   set(sand.gain.gain,.14*m);set(sand.f.frequency,1150+2350*m)
+   const mass=l?c.bed[index(l.x,l.y)]:0
+   modes.forEach(({gain},i)=>set(gain.gain,f*(.12+min(.85,mass/48))/(i+1),.35))
+  }
+ }
+}
+
+// Orthographic projection along the visible short axis. No extra simulation.
+function sideView(c,vertical=false){
+ const width=vertical?H:W,height=100,buf=new Uint8ClampedArray(width*height*4)
+ const ridge=new Float32Array(width),sand=new Float32Array(width*height),depth=new Float32Array(width*height)
+ for(const rock of c.rocks){
+  const R=Math.ceil(rock[2]*1.45)
+  for(let j=rock[1]-R;j<rock[1]+R;j++)for(let i=rock[0]-R;i<rock[0]+R;i++){
+   const a=vertical?H-1-j:i
+   ridge[a]=max(ridge[a],c.relief[i+W*j])
+  }
+ }
+ for(let i=0;i<c.count;i++){
+  const x=vertical?H-1-(c.y[i]|0):c.x[i]|0,y=90-Math.round(c.z[i]),k=x+width*y
+  sand[k]+=(.5+c.weight[i])*c.unit
+  depth[k]=max(depth[k],vertical?c.x[i]/W:c.y[i]/H)
+ }
+ for(let x=0;x<width;x++)for(let y=0;y<height;y++){
+  const k=y*width+x,i=4*k,z=90-y,h=ridge[x],edge=y===8||y===92
+  let r=5,g=18,b=23
+  if(z>=0&&z<=80){
+   const shimmer=4*sin(x*.027+y*.08+c.tick*.025)
+   r=8;g=34+.26*z+shimmer;b=44+.32*z+shimmer
+   if(z<h){
+    const t=h-z<1.4?45:10+((h-z)%6<1?9:0)
+    r=t;g=t+10;b=t+15
+   }
+   const intensity=1-1/(1+sand[k]*1.5)
+   const l=intensity*(.34+.66*depth[k])
+   r+=(255-r)*l;g+=(212-g)*l;b+=(135-b)*l
+  }
+  buf[i]=edge?89:r;buf[i+1]=edge?140:g;buf[i+2]=edge?139:b;buf[i+3]=255
+ }
+ // Project the same rooted fronds and their deflection onto the side window.
+ for(const n of c.garden.nodes){
+  const p=n.p||n
+  for(let i=0;i<=10;i++){
+   const t=i/10,x=Math.round(vertical?H-1-p.Y-(n.Y-p.Y)*t:p.X+(n.X-p.X)*t)
+   const y=90-Math.round(p.h+(n.h-p.h)*t),k=y*width+x
+   const a=(1-n.load)*(n.sleep?.04:.78)/(1+sand[k]*.4)
+   buf[k*4]=buf[k*4]*(1-a)+66*a
+   buf[k*4+1]=buf[k*4+1]*(1-a)+225*a
+   buf[k*4+2]=buf[k*4+2]*(1-a)+186*a
+  }
+ }
+ return buf
+}
+
+const $=s=>document.querySelector(s),water=$('#water'),canvas=$('canvas'),cursor=$('#cursor'),panel=$('aside')
+const ctx=canvas.getContext('2d',{alpha:false}),portrait=matchMedia('(orientation: portrait)')
+const light=matchMedia('(pointer: coarse)').matches
+let sim,view,image,mouse=null,contact=null,pressed=false,paused=false,enabled=false,sound
+let previous=performance.now(),acc=0,stamp=previous,frames=0,spent=0,steps=0
+function layout(){
+ const rect=$('main').getBoundingClientRect(),vertical=portrait.matches
+ // Keep the complete vessel visible, including the edges where sand accumulates.
+ const w=vertical?rect.height:rect.width,h=vertical?rect.width:rect.height
+ water.style.width=(vertical?h:w)+'px';water.style.height=(vertical?w:h)+'px'
+ canvas.style.width=w+'px';canvas.style.height=h+'px'
+}
+new ResizeObserver(layout).observe($('main'))
+portrait.addEventListener('change',layout)
+function point(e){
+ const rect=water.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height
+ if(x<0||x>1||y<0||y>1)return null
+ cursor.style.left=x*100+'%';cursor.style.top=y*100+'%'
+ return {x:limit((portrait.matches?y:x)*W,10,W-10),y:limit((portrait.matches?1-x:y)*H,10,H-10)}
+}
+let dragged=false,tilting=false,lastMove=0
+let mode='hand',face=1,pose=null,origin=null,keys=new Set(),epoch=0,timeout,notice,clock=0
+function inform(text){
+ const n=$('#note')
+ n.textContent=text;n.hidden=false
+ clearTimeout(notice);notice=setTimeout(()=>n.hidden=true,2800)
+}
+function syncMode(){
+ for(const [id,active] of [['sense',mode==='device'||mode==='waiting'],['auto',mode==='auto'],['flip',face<0]])
+  $('#'+id).setAttribute('aria-pressed',String(active))
+}
+function leave(){
+ if(sim)sim.leave()
+ mouse=null;contact=null;pressed=false;origin=null;cursor.className=''
+}
+function choose(next){
+ epoch++;clearTimeout(timeout)
+ window.removeEventListener('deviceorientation',receive)
+ leave();keys.clear();mode=next;pose=null;face=1;clock=0;syncMode()
+}
+function receive(e){
+ if(!['waiting','device'].includes(mode)||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return
+ pose=[e.beta,e.gamma]
+ if(mode==='waiting'){
+  clearTimeout(timeout);mode='device';syncMode();inform('重力感应已开启')
+ }
+}
+function fallback(){
+ choose('hand')
+ inform('未获得姿态数据 · 可切换到倾斜模式')
+}
+async function sense(){
+ if(mode==='device'||mode==='waiting'){choose('hand');collapse();return}
+ choose('waiting');collapse()
+ const key=epoch,API=window.DeviceOrientationEvent
+ if(!window.isSecureContext){choose('hand');inform('感应需安全页面 · 可切换到倾斜模式');return}
+ if(!API){fallback();return}
+ try{
+  if(typeof API.requestPermission==='function'){
+   const answer=await API.requestPermission()
+   if(key!==epoch)return
+   if(answer!=='granted'){fallback();return}
+  }
+  window.addEventListener('deviceorientation',receive)
+  timeout=setTimeout(()=>{if(mode==='waiting'&&key===epoch)fallback()},3500)
+ }catch{if(key===epoch)fallback()}
+}
+function flip(){
+ if(mode!=='hand')choose('hand')
+ face*=-1;syncMode();collapse()
+}
+function automatic(){choose(mode==='auto'?'hand':'auto');collapse()}
+$('#flip').onclick=flip;$('#auto').onclick=automatic;$('#sense').onclick=sense
+function follow(e){
+ if(!e.isPrimary||paused&&!look)return
+ const p=point(e)
+ if(!p){if(!pressed)leave();else dragged=true;return}
+ if(!pressed||paused)lookAt(p)
+ if(pressed&&origin&&contact===e.pointerId){
+  if(Math.hypot(p.x-origin.x,p.y-origin.y)>9)dragged=true
+  if(dragged&&!tilting)sim.stir(mouse,p,e.timeStamp-lastMove||16)
+  lastMove=e.timeStamp
+ }
+ mouse=p;cursor.classList.add('live')
+}
+water.onpointermove=follow
+water.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ if(look&&paused){follow(e);return}
+ if(paused)return
+ follow(e)
+ if(!mouse)return
+ dragged=false;tilting=mode==='hand'&&(!look||!!e.shiftKey);lastMove=e.timeStamp
+ water.setPointerCapture(e.pointerId)
+ origin=mouse;contact=e.pointerId;pressed=true;sim.leave()
+}
+water.onpointerup=e=>{
+ if(contact!==e.pointerId)return
+ const p=point(e)
+ if(p)follow(e)
+ if(p&&origin&&!dragged)sim.plant(p.x,p.y)
+ leave()
+}
+water.onpointercancel=leave
+water.onlostpointercapture=()=>{if(pressed)leave()}
+water.onpointerleave=e=>{if(e.isPrimary&&!pressed)leave()}
+window.addEventListener('blur',()=>{keys.clear();leave()})
+portrait.addEventListener('change',()=>{keys.clear();leave();renderSection()})
+window.addEventListener('keydown',e=>{
+ if(e.code==='ShiftLeft'||e.code==='ShiftRight'){keys.add(e.code);return}
+ if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.code)||e.metaKey||e.altKey||e.ctrlKey)return
+ e.preventDefault()
+ if(mode!=='hand')choose('hand')
+ keys.add(e.code)
+})
+window.addEventListener('keyup',e=>keys.delete(e.code))
+function steer(){
+ if(mode==='device'&&pose){
+  const angle=window.screen?.orientation?.angle??window.orientation??0
+  sim.tilt(...deviceVector(...pose,angle,portrait.matches))
+ }else if(mode==='auto')sim.tilt(...drift(clock++/30))
+ else{
+  const dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
+  const dy=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'))
+  let x=portrait.matches?dy:dx,y=portrait.matches?-dx:dy
+  if(pressed&&tilting&&origin&&mouse){x+=(mouse.x-origin.x)/218;y+=(mouse.y-origin.y)/218}
+  sim.tilt(x*(keys.has("ShiftLeft")||keys.has("ShiftRight")?2:1),y*(keys.has("ShiftLeft")||keys.has("ShiftRight")?2:1),face)
+ }
+ if(!look&&mouse&&!pressed&&mode!=='waiting'){
+  sim.touch(mouse.x,mouse.y,pressed)
+ }
+}
+function sync(){sound?.enable(enabled&&!paused&&!document.hidden)}
+document.addEventListener('visibilitychange',()=>{leave();previous=performance.now();acc=0;sync()})
+$('#sound').onclick=async()=>{
+ try{
+  sound??=makeSound()
+  await sound.resume()
+  enabled=!enabled;sync()
+  $('#sound').setAttribute('aria-pressed',String(enabled))
+  $('#sound').title=enabled?'声场已开':'开启声场'
+ }catch{ $('#sound').title='声音不可用';$('#sound').disabled=true }
+}
+function pause(){
+ leave();paused=!paused;sync();acc=0;previous=performance.now()
+ $('#still').hidden=!paused
+ $('#pause span').textContent=paused?'继续':'暂停'
+ $('#pause').title=paused?'继续':'暂停'
+ $('#pause').setAttribute('aria-label',paused?'继续':'暂停')
+ $('#pause path').setAttribute('d',paused?'M7 5l11 7-11 7Z':'M8 5v14M16 5v14')
+}
+function reset(){
+ leave();clock=0;sim=new Tide(217,light);view=makePainter(sim);image=new ImageData(view.paint(eyeX,eyeY),W,H)
+ ctx.putImageData(image,0,0);renderSection()
+ acc=0;previous=stamp=performance.now();frames=steps=spent=0
+}
+const section=$('#section'),cross=section.getContext('2d')
+function renderSection(){
+ if(section.hidden)return
+ const width=portrait.matches?H:W
+ if(section.width!==width||section.height!==100){section.width=width;section.height=100}
+ cross.putImageData(new ImageData(sideView(sim,portrait.matches),width,100),0,0)
+}
+function showSection(){
+ section.hidden=!section.hidden
+ document.body.classList.toggle('cut',!section.hidden)
+ $('#cut').setAttribute('aria-pressed',String(!section.hidden))
+ collapse();layout();renderSection()
+}
+$('#cut').onclick=showSection
+const hud=$('#hud')
+function collapse(){hud.open=false}
+document.addEventListener('pointerdown',e=>{if(!hud.contains(e.target))collapse()})
+hud.onfocusout=e=>{if(e.relatedTarget&&!hud.contains(e.relatedTarget))collapse()}
+$('#still').onclick=pause
+$('#reset').onclick=()=>{reset();collapse()}
+$('#pause').onclick=()=>{pause();collapse()}
+if(!document.fullscreenEnabled)$('#full').hidden=true
+document.addEventListener('fullscreenchange',()=>{
+ const label=document.fullscreenElement?'退出全屏':'全屏'
+ $('#full span').textContent=label
+ $('#full').title=label+' / F';$('#full').setAttribute('aria-label',label)
+ leave();layout()
+})
+$('#full').onclick=async()=>{
+ collapse()
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').hidden=true}
+}
+window.addEventListener('keydown',e=>{
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.code==='Escape'){stopCamera();collapse()}
+ if(e.code==='KeyP')setLook(!look)
+ if(e.code==='Space'&&!e.target.matches('button,summary')){e.preventDefault();pause()}
+ if(e.code==='KeyF'&&document.fullscreenEnabled)$('#full').click()
+ if(e.code==='KeyR')reset()
+ if(e.code==='KeyX')showSection()
+ if(e.code==='KeyV')flip()
+ if(e.code==='KeyA')automatic()
+ if(e.code==='KeyD')panel.hidden=!panel.hidden
+})
+function loop(now){
+ const dt=limit(now-previous,0,120)
+ previous=now
+ const moved=!document.hidden&&renderEye()
+ if(paused&&moved){view.paint(eyeX,eyeY);ctx.putImageData(image,0,0);frames++}
+ if(!paused&&!document.hidden){
+  acc=min(acc+dt,65)
+  let changed=false
+  if(acc>=1000/30){
+   const start=performance.now()
+   steer()
+   sim.step()
+   spent+=performance.now()-start;steps++
+   view.traces();acc-=1000/30;changed=true
+  }
+  if(changed||moved){
+   view.paint(eyeX,eyeY);renderSection();ctx.putImageData(image,0,0);frames++
+   if(enabled)sound.update(sim,portrait.matches)
+   if(mouse)cursor.className=look?'live':'live'+(pressed?' drain':sim.focus>.38?' spring':'')
+  }
+ }
+ if(now-stamp>=1000){
+  panel.textContent='1080 × 672 · ' + sim.count + ' grains\n'+(1000*frames/(now-stamp)).toFixed(1)+' fps · '+(spent/max(1,steps)).toFixed(1)+' ms/step\n'+sim.moving+' entrained'
+  frames=steps=spent=0;stamp=now
+ }
+ requestAnimationFrame(loop)
+}
+
+
+// Observer state never writes to the physical fields.
+let eyeX=0,eyeY=0,toX=0,toY=0,look=true,cam=null,stream=null,session=0
+function aim(u,v){
+ toX=limit(u,-1,1);toY=limit(v,-1,1)
+}
+function lookAt(p){
+ if(look&&!cam)aim((p.x/W-.5)*2.25,(p.y/H-.5)*2.25)
+}
+function renderEye(){
+ const dx=toX-eyeX,dy=toY-eyeY
+ if(!dx&&!dy)return false
+ eyeX=abs(dx)<.006?toX:eyeX+dx*.28
+ eyeY=abs(dy)<.006?toY:eyeY+dy*.28
+ return true
+}
+function stopCamera(){
+ session++
+ if(stream)stream.getTracks().forEach(t=>t.stop())
+ if(cam){cam.pause();cam.srcObject=null}
+ cam=stream=null
+ $('#camera').setAttribute('aria-pressed','false')
+ aim(0,0)
+}
+function setLook(on){
+ stopCamera();look=on;leave()
+ $('#look').setAttribute('aria-pressed',String(look))
+ $('#look span').textContent=look?'切到倾斜':'切到拨水'
+ collapse()
+}
+async function camera(){
+ if(cam){stopCamera();collapse();return}
+ if(!window.FaceDetector||!navigator.mediaDevices?.getUserMedia){setLook(true);inform('当前浏览器不支持头部视差 · 移动光标观察');return}
+ setLook(true)
+ const id=session
+ cam=document.createElement('video')
+ cam.muted=true;cam.playsInline=true
+ try{
+  const detector=new window.FaceDetector({fastMode:true,maxDetectedFaces:1})
+  const input=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:320,height:240},audio:false})
+  if(id!==session){input.getTracks().forEach(t=>t.stop());return}
+  stream=input;cam.srcObject=stream;await cam.play()
+  if(id!==session)return
+  $('#camera').setAttribute('aria-pressed','true')
+  inform('本地头部视差已开启 · Esc 关闭')
+  let center=null,lost=0
+  async function scan(){
+   if(id!==session)return
+   try{
+    const [face]=await detector.detect(cam)
+    if(id!==session)return
+    if(face){
+     const b=face.boundingBox,x=(b.x+b.width/2)/cam.videoWidth,y=(b.y+b.height/2)/cam.videoHeight
+     if(!center)center=[x,y]
+     const u=(center[0]-x)*5,v=(y-center[1])*5
+     if(portrait.matches)aim(v,-u);else aim(u,v)
+     lost=0
+    }else if(++lost>40)throw Error('no face')
+    setTimeout(scan,65)
+   }catch{if(id===session){stopCamera();inform('未跟踪到头部 · 已切回手动观察')}}
+  }
+  scan()
+ }catch{if(id===session){stopCamera();inform('无法开启摄像头 · 移动光标观察')}}
+}
+$('#camera').onclick=camera
+$('#look').onclick=()=>setLook(!look)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera()})
+window.addEventListener('pagehide',stopCamera)
+layout();reset();syncMode();requestAnimationFrame(loop)
+
+
+const story=document.getElementById('story'),intro=document.getElementById('intro')
+let resumeBox=false
+function removeIntro(){intro.remove()}
+setTimeout(removeIntro,5100)
+window.addEventListener('pointerdown',removeIntro,{once:true})
+window.addEventListener('keydown',removeIntro,{once:true})
+window.addEventListener('keydown',e=>{if(story.open)e.stopImmediatePropagation()},true)
+document.getElementById('aboutBox').onclick=()=>{
+ collapse();keys.clear();resumeBox=!paused;if(resumeBox)pause();story.showModal()
+}
+story.onclose=()=>{if(resumeBox&&paused)pause();document.querySelector('summary').focus()}
+const back=document.getElementById('back'),language=document.getElementById('language')
+back.onclick=()=>story.close()
+language.onclick=()=>{
+ const en=language.textContent==='EN'
+ story.querySelector('[lang=en]').hidden=!en
+ story.querySelector('[lang=zh-CN]').hidden=en
+ language.textContent=en?'中文':'EN';back.textContent=en?'Back':'返回'
+}
+if(new URLSearchParams(location.search).get('lang')==='en'){
+ language.click()
+ intro.querySelector('p').textContent='Tap to sow · Drag to stir · Tilt to reshape'
+ document.querySelector('#aboutBox').lastChild.textContent='About'
+}
+</script>
+</body></html>

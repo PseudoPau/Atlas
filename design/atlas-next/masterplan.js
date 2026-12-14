@@ -19,7 +19,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     const fill=el.getAttribute('fill');
     if(fill&&fill!=='none')el.setAttribute('fill',/^(#ffffff|white|#fafbf9|#f8f9f7|#f6f7f4)$/.test(fill)?'var(--paper)':/^(#353b3b|#737c77|#626a66)$/.test(fill)?'var(--map-strong)':'var(--map-wash)');
   });
-  const sceneIDs={graybox:'scene-13',createjunior:'scene-08','spatial-canvas':'scene-07',sitescout:'scene-01',aicad:'scene-12',eveneedle:'scene-02'};
+  const sceneIDs={graybox:'scene-13',createjunior:'scene-08','spatial-canvas':'scene-07',sitescout:'scene-01',aicad:'scene-12',eveneedle:'scene-02',morphogenesis:'scene-16'};
   const scenes=projects.map(project=>svg.querySelector(`#${sceneIDs[project.id]}`));
   const information=[
     {id:'spark',title:'Spark',sceneID:'scene-15'},
@@ -62,6 +62,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
   function stopRide(){following=false;$('#map-ride').setAttribute('aria-pressed','false');}
   function select(index) {
     active=index;
+    $('#map-open').textContent=projects[index].id==='morphogenesis'?t('work.open')+' ↗':t('map.read');
     $('#map-focus-title').textContent=projects[index].title;
     $('#map-focus-summary').textContent=projects[index].subtitle;
     scenes.forEach((scene,i)=>scene.classList.toggle('map-active',i===index));

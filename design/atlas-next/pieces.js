@@ -6,7 +6,7 @@ const sample = (count, fn) => Array.from({length:count+1}, (_,i) => fn(i/count))
 const bezier = (a,b,c,d,t) => a.map((v,i) => (1-t)**3*v+3*(1-t)**2*t*b[i]+3*(1-t)*t*t*c[i]+t**3*d[i]);
 const cache = new Map();
 
-const pieceIndices={createjunior:0,'spatial-canvas':1,graybox:2,aicad:3,sitescout:4,eveneedle:5};
+const pieceIndices={createjunior:0,'spatial-canvas':1,graybox:2,aicad:3,sitescout:4,eveneedle:5,morphogenesis:6};
 
 export function pieceGeometry(projectId) {
   const index=pieceIndices[projectId];
@@ -104,6 +104,27 @@ export function pieceGeometry(projectId) {
     line([[x,y,z],[x,.67,z]],true);
     line(circle(x,.67,z,.18,'xy'),true);
     line(circle(x,.67,z,.065,'xy'),true);
+  } else if(index===6) {
+    // Topographic contours of a shoal and the streamlines around it.
+    const shoal=[[-.58,.16,.31],[.21,-.27,.42],[.74,.29,.16]];
+    for(const [x,z,r] of shoal)for(let i=0;i<9;i++){
+      const h=i/9;
+      line(sample(56,t=>{
+        const a=t*TAU, d=r*Math.sqrt(1-h*h)*(1+.09*Math.cos(3*a+x));
+        return [x+d*Math.cos(a),h*r*.96,z+d*.68*Math.sin(a)];
+      }),i===0);
+    }
+    for(let j=-16;j<=16;j++){
+      line(sample(120,t=>{
+        const x=mix(-1.31,1.31,t);
+        let z=j*.058+.05*Math.sin(x*3+j*.08);
+        for(const [u,v,r] of shoal){
+          const dz=z-v, deflect=Math.exp(-((x-u)**2)/(r*r*1.92)-Math.abs(dz)/r);
+          z+=Math.sign(dz)*r*.93*deflect;
+        }
+        return [x,.012,z];
+      }),j%8===0);
+    }
   } else {
     // Equal-radius time slices: a slanted cylinder with a calibrated year-zero dial.
     const R=.7;

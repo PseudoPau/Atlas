@@ -89,15 +89,19 @@
     {
       "id": "spatial-canvas",
       "title": "Spatial Canvas",
-      "subtitle": "从浏览历史中发掘新的线索",
-      "summary": "从浏览历史中发掘新的线索",
+      "subtitle": "让研究过程可回顾、反思与延续",
+      "summary": "将浏览记录转化为可编辑的研究路径。",
       "stage": "current",
-      "stageLabel": "已上线",
-      "type": "AI+浏览器工具",
+      "stageLabel": "预览版",
+      "type": "浏览器研究工具",
       "visual": "route",
       "number": "03",
-      "description": "AI+浏览器工具，从浏览历史中发掘新的线索。",
+      "description": "从浏览历史管理工具发展而来的浏览器扩展，探讨研究行为与认知过程之间的关系。",
       "sections": [
+        {
+          "title": "Reflection · 研究与认知过程",
+          "text": "将离散的网页访问记录转化为包含跳转、分支与个人判断的可编辑研究路径，完成可安装的浏览器扩展，使研究过程能够被回顾、反思和延续。"
+        },
         {
           "title": "路径，而不是书签",
           "text": "自动记录同一标签页的连续跳转，以及从某页打开的新标签分支。灰色步骤表示网页已关闭，可沿原路回去。"
@@ -108,9 +112,9 @@
         }
       ],
       "facts": [
-        "已上线",
-        "AI+浏览器工具",
-        "从浏览历史中发掘新的线索"
+        "0.11.0 Chromium 预览版",
+        "路径与分支记录",
+        "回顾、判断与延续"
       ],
       "links": [
         {
@@ -128,7 +132,7 @@
       ],
       "artifactNote": "真实扩展界面，使用原项目标注的演示数据。",
       "visibility": "published",
-      "updatedAt": "2026-12-03",
+      "updatedAt": "2026-12-14",
       "case": "https://pseudopau.github.io/spatial-canvas/"
     },
     {
@@ -208,15 +212,19 @@
     {
       "id": "aicad",
       "title": "AICAD",
-      "subtitle": "",
-      "summary": "AI+参数化工具，已封存。",
+      "subtitle": "专业设计任务中的人机分工",
+      "summary": "参数化设计与视觉 AI；真实业务计时实验全流程耗时降低 54%。",
       "stage": "past",
       "stageLabel": "封存",
       "type": "AI+参数化工具",
       "visual": "shelf",
       "number": "06",
-      "description": "AI+参数化工具，现已封存。",
+      "description": "面向工业仓储货架方案人员的 AI 辅助设计实验，探讨专业任务在人、AI 与程序之间的分配。",
       "sections": [
+        {
+          "title": "Delegation · 人机分工",
+          "text": "分析设计、报价与 CAD 交接流程，将重复建模转化为参数化设计，视觉 AI 辅助初始信息判断。真实业务计时实验中，方案变更耗时降低 80%，首次方案设计耗时降低 13%，全流程耗时降低 54%。原始记录尚未归档；封存原型功能边界见项目仓库。"
+        },
         {
           "title": "先确认，再生成",
           "text": "参数校验、不确定项标记，加上统一的 Layout 几何契约，避免照片、表格和旧图纸之间的口径不一致。"
@@ -243,21 +251,26 @@
       ],
       "artifactNote": "参数货架的构成示意，不是已经验收的 CAD 输出。",
       "visibility": "published",
-      "updatedAt": "2026-12-03"
+      "updatedAt": "2026-12-14"
     },
     {
       "id": "morphogenesis",
       "title": "Morphogenesis",
       "subtitle": "一个用来生长世界的玩具",
-      "summary": "一个用来生长世界的玩具",
+      "summary": "水、沙、岩石与生长的直觉交互。",
       "stage": "current",
       "stageLabel": "试玩版",
       "type": "交互玩具 / 生成系统",
       "visual": "shoal",
       "number": "07",
       "destination": "morphogenesis",
-      "description": "在石头边撒种，划动水面。倾斜盒子，沙子先走，石头带着水苔随后滚落。",
-      "sections": [],
+      "description": "模拟物质运动与生长的交互玩具，探讨人的直觉、物质规律与数字交互之间的关系。",
+      "sections": [
+        {
+          "title": "Intuition · 直觉与交互",
+          "text": "将独立的形态生成算法组织为水、沙、岩石与生长之间的相互作用，将触摸与设备倾斜转化为物理模拟的输入，完成可在浏览器中直接体验的交互作品。"
+        }
+      ],
       "facts": [
         "水流",
         "沉积",

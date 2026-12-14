@@ -78,14 +78,7 @@ function applyStatic() {
 function preview(index) {
   const project=projects[index];
   const preview=$('#object-preview');
-  if(project.id==='createjunior'){
-    const image=document.createElement('img');
-    image.src='./assets/junior-cafe-ai-20261208.webp';
-    image.alt=lang==='en'?'Cafe Chair in the editable AI workspace':'Cafe Chair · AI 模式下可直接编辑';
-    image.width=1440;
-    image.height=960;
-    preview.replaceChildren(image);
-  }else preview.innerHTML=pieceSVG(project.id);
+  preview.innerHTML=pieceSVG(project.id);
   $('#preview-name').textContent = projects[index].title;
   $('#preview-type').textContent = projects[index].type;
 }

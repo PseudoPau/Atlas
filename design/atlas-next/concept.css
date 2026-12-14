@@ -45,6 +45,12 @@ nav a:hover{color:var(--blue)}
 .work-button small{font:11px var(--mono);color:var(--muted);display:block;margin-bottom:5px;letter-spacing:.02em}
 .work-button strong{font-size:clamp(26px,2.9vw,48px);font-weight:400;line-height:1.3;letter-spacing:-.055em;display:block}
 .work-button .work-subtitle{font-size:14px;margin-top:5px;display:block;color:var(--muted)}
+/* On Making: readable evidence directly in the existing work index. */
+.work-case{display:block;margin-top:12px;max-width:66ch}
+.work-case-theme{display:block;font:11px/1.5 var(--mono);letter-spacing:.02em;color:var(--blue);margin-bottom:5px}
+.work-case-copy{display:block;font-size:14px;line-height:1.7;letter-spacing:0;overflow-wrap:anywhere;color:var(--ink)}
+#spark-case{display:block}
+@media(max-width:650px){.work-case-copy{font-size:13px;line-height:1.75}}
 .work-plus{width:30px;height:30px;border:1px solid var(--line);border-radius:100%;display:grid;place-items:center;font-size:20px;line-height:1;transition:transform .3s}
 .work-button:hover .work-plus{transform:rotate(90deg);background:var(--blue);color:var(--paper);border-color:var(--blue)}
 .about{padding:90px 8% 120px;display:grid;grid-template-columns:1fr 1fr;gap:12%;border-top:1px solid var(--line)}

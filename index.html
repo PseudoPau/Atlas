@@ -11,7 +11,7 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=junior-20261208">
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=on-making-20261214">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -59,7 +59,7 @@
         <div>
           <div class="work-list" id="work-list"><p data-i18n="work.loading">正在展开作品坐标……</p></div>
           <a class="work-button" id="spark-publication" href="https://pseudopau.github.io/Spark/editorial-preview/" target="_blank" rel="noopener noreferrer">
-            <span><small data-i18n="spark.type">独立出版物</small><strong>Spark</strong><span class="work-subtitle" data-i18n="spark.summary">短文、思想片段与专题文集。</span></span>
+            <span><small data-i18n="spark.type">独立出版物</small><strong>Spark</strong><span class="work-subtitle" data-i18n="spark.summary">以材料关联与写作启发新的创作。</span><span id="spark-case"></span></span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
@@ -74,7 +74,7 @@
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=diagram-20261214').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=on-making-20261214').catch(error => console.error(error));
     }
   </script>
 </body>

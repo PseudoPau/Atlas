@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=shoal1';
 import {createMasterplan} from './masterplan.js?v=shoal1';
-import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=junior-20261208';
-import {resolveLocale, translate, localizeProject} from './i18n.js';
+import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=on-making-20261214';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -174,6 +174,14 @@ function updateTheme() {
 $('#theme').addEventListener('click', () => { dark = !dark; updateTheme(); });
 
 
+// Reuse the project registry and its first case section; no duplicate portfolio copy.
+const onMakingProjects = new Set(['aicad', 'morphogenesis', 'spatial-canvas']);
+function workCase(theme, copy) {
+  const block = element('span', '', 'work-case');
+  block.append(element('span', theme, 'work-case-theme'), element('span', copy, 'work-case-copy'));
+  return block;
+}
+
 function renderWorkList() {
   const list = $('#work-list');
   list.replaceChildren();
@@ -202,6 +210,10 @@ function renderWorkList() {
     plus.setAttribute('aria-hidden', 'true');
     plus.textContent = '+';
     text.append(meta, title, summary);
+    const caseSection = project.sections?.[0];
+    if (onMakingProjects.has(project.id) && caseSection) {
+      text.append(workCase(caseSection.title, [project.description, caseSection.text].filter(Boolean).join(lang === 'en' ? ' ' : '')));
+    }
     entry.append(text, plus);
     entry.addEventListener('pointerenter', () => select(index));
     entry.addEventListener('focus', () => select(index));
@@ -209,6 +221,9 @@ function renderWorkList() {
     item.append(entry);
     list.append(item);
   }
+  const spark = informationPage('spark');
+  const sparkCase = $('#spark-case');
+  if (sparkCase && spark) sparkCase.replaceChildren(workCase(lang === 'en' ? 'Authorship · Knowledge production' : 'Authorship · 作者性与知识生产', spark.text));
 }
 
 async function rebuildMasterplan() {
@@ -263,8 +278,8 @@ $('#language').addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'e
 
 async function init() {
   const responses = await Promise.all([
-    fetch(new URL('../../content/projects.json?v=shoal1', import.meta.url)),
-    fetch(new URL('../../content/locales/en.json?v=shoal1', import.meta.url))
+    fetch(new URL('../../content/projects.json?v=on-making-20261214', import.meta.url)),
+    fetch(new URL('../../content/locales/en.json?v=on-making-20261214', import.meta.url))
   ]);
   if (!responses[0].ok) throw new Error('Unable to load the project registry');
   const registry = await responses[0].json();

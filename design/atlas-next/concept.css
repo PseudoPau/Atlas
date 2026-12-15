@@ -285,3 +285,31 @@ html[lang="zh-CN"] h1 em{font-family:var(--sans);font-style:normal;letter-spacin
 .artifact-controls button{font-size:12px;border:1px solid var(--line);padding:7px 10px}
 .artifact-controls button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--paper)}
 .artifact-controls span,.artifact-note{font-size:12px;color:var(--muted)}
+
+
+/* Project reading desk: one selected work, compact index, shared preview. */
+.work-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:5%;align-items:start}
+.work-reader{min-width:0;align-self:start;border:1px solid var(--line);background:var(--paper);position:sticky;top:22px}
+.work-reader[hidden]{display:none!important}
+.work-reader .work-preview{position:relative;top:auto;aspect-ratio:auto;height:clamp(205px,30vh,340px);padding:18px 22px 12px;gap:8px;border:0;border-bottom:1px solid var(--line);margin:0}
+.work-reader .preview-caption{display:flex;flex-wrap:wrap;gap:8px}
+.work-reader .preview-caption b{font-size:clamp(19px,2.4vw,28px)}
+.reader-detail{padding:18px 22px 20px;min-width:0}
+.reader-subtitle{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
+.reader-detail .work-case{max-width:none;margin-top:14px}
+.reader-detail .work-case-copy{white-space:pre-line;font-size:14px;line-height:1.75}
+.reader-actions{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;display:flex;justify-content:flex-end}
+.reader-actions a,.reader-actions button{font:13px var(--sans);color:var(--blue);padding:2px 0;border-bottom:1px solid var(--blue)}
+.work-index{min-width:0}
+.work-index .work-button{grid-template-columns:24px minmax(0,1fr) 26px;gap:12px;padding:11px 10px;min-height:63px;transition:background .15s,color .15s}
+.work-index .work-button:hover,.work-index .work-button:focus-visible,.work-index .work-item.active .work-button{padding-left:10px;color:var(--blue);background:var(--blue-soft)}
+.work-index .work-button strong{font-size:clamp(19px,2.1vw,30px);line-height:1.15;letter-spacing:-.04em}
+.work-index .work-button small{margin:0 0 3px;font-size:10px;line-height:1.2}
+.work-index .work-subtitle{font-size:12px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+.work-index .work-number{font:11px var(--mono);color:var(--muted)}
+.work-index .work-plus{border:0;width:26px;height:26px;font-size:19px;transition:none}
+.work-index .work-button:hover .work-plus{transform:none;background:transparent;color:var(--blue)}
+.work-index .work-item.active .work-number{color:var(--blue)}
+@media(max-width:1000px){.work-layout{gap:3%;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.reader-detail{padding:16px}.work-reader .work-preview{padding:15px;height:clamp(180px,27vh,280px)}.work-index .work-button{gap:8px;padding:10px 8px}.work-index .work-button:hover,.work-index .work-button:focus-visible,.work-index .work-item.active .work-button{padding-left:8px}}
+@media(min-width:761px) and (max-height:740px){.work-reader{top:12px}.work-reader .work-preview{height:clamp(155px,25vh,235px)}.reader-detail{padding-top:12px;padding-bottom:12px}.reader-actions{margin-top:12px}}
+@media(max-width:760px){.work-layout{display:block}.work-reader{position:relative;top:auto;margin:0 0 8px;border:0;border-top:1px solid var(--line)}.work-reader .work-preview{height:205px}.reader-detail{padding:14px 12px 18px}.work-index .work-button{min-height:65px;grid-template-columns:24px minmax(0,1fr) 26px}.work-index .work-button strong{font-size:23px}.work-reader .work-case-copy{font-size:13px}.work-index .work-item .work-reader{margin-bottom:0}.work-index .work-item .work-button:focus-visible{outline-offset:-2px}}

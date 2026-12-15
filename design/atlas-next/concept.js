@@ -1,5 +1,5 @@
-import {pieceSVG} from './pieces.js?v=shoal1';
-import {createMasterplan} from './masterplan.js?v=shoal1';
+import {pieceSVG} from './pieces.js?v=what-if-20261215';
+import {createMasterplan} from './masterplan.js?v=what-if-20261215';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=reflection-20261215';
 
@@ -117,7 +117,14 @@ function preview(index) {
   if (section) {
     const copy = spark || ['createjunior','graybox','sitescout'].includes(project.id)
       ? section.text : [project.description, section.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
-    target.append(workCase(section.title, copy));
+    if (project?.id === 'what-if') {
+      const block = element('div', '', 'work-case');
+      const first = element('p', project.description, 'work-case-copy');
+      first.style.margin = '0 0 12px';
+      const second = element('p', section.text, 'work-case-copy');
+      second.style.margin = '0'; second.style.fontWeight = '600';
+      block.append(first, second); target.append(block);
+    } else target.append(workCase(section.title, copy));
   }
   const url = spark ? info.link : workURL(project);
   const open = element(url ? 'a' : 'button', t('work.open') + ' ↗');
@@ -233,6 +240,7 @@ function homepageCase(project) {
   if (project.id === 'createjunior') return project.sections?.find(section => section.title === 'Market Validation');
   if (project.id === 'graybox') return project.sections?.find(section => section.title.startsWith('Creation ·'));
   if (project.id === 'sitescout') return project.sections?.find(section => section.title.startsWith('Decision ·'));
+  if (project.id === 'what-if') return project.sections?.[0];
   return onMakingProjects.has(project.id) ? project.sections?.[0] : undefined;
 }
 function workCase(theme, copy) {
@@ -338,8 +346,8 @@ $('#language').addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'e
 
 async function init() {
   const responses = await Promise.all([
-    fetch(new URL('../../content/projects.json?v=reading-desk-20261215', import.meta.url)),
-    fetch(new URL('../../content/locales/en.json?v=reading-desk-20261215', import.meta.url))
+    fetch(new URL('../../content/projects.json?v=what-if-20261215', import.meta.url)),
+    fetch(new URL('../../content/locales/en.json?v=what-if-20261215', import.meta.url))
   ]);
   if (!responses[0].ok) throw new Error('Unable to load the project registry');
   const registry = await responses[0].json();

@@ -6,15 +6,15 @@
     {
       "id": "graybox",
       "title": "Graybox",
-      "subtitle": "观看、替身、表征与造世界",
-      "summary": "多尺度世界构建；奇观场景设计与建模自动化管线原型。",
+      "subtitle": "AI + PCG 多尺度交互世界",
+      "summary": "奇观场景设计与建模的自动化生产管线。",
       "stage": "current",
       "stageLabel": "WIP",
       "type": "AI+PCG",
       "visual": "frame",
       "number": "01",
       "destination": "graybox",
-      "description": "以 AI 与 PCG 持续探索观看、替身、表征与造世界。",
+      "description": "通过创造世界认识和表达世界；以 Skill 与 Reference 驱动 Agent 和程序执行空间生产。",
       "sections": [
         {
           "title": "八个切片",
@@ -25,14 +25,14 @@
           "text": "从方块出发，向外到时代，向内到材料。展厅可进入、可阅读，右下角可以回到 Atlas。"
         },
         {
-          "title": "Production · 场景自动化",
-          "text": "将空间语法、程序化生成、资产构造与 Agent 协作组织为奇观场景的生产管线，已有可运行的三维研究原型。下一步以同一场景任务对照人工制作流程，记录生成耗时、人工介入次数及几何和视觉验收通过率；端到端无人干预尚未验收。"
+          "title": "Production · 空间生产方法",
+          "text": "作者负责架构设计、创作方向、产品与体验定义、审美判断和验收。将专业空间设计知识组织为 Package（Skill + Reference），指导 Agent 和程序自动化完成场景设计与建模，形成可复用的生产管线。"
         }
       ],
       "facts": [
-        "八篇完整阅读",
-        "可进入的三维展厅",
-        "水潭入口"
+        "多尺度交互世界原型",
+        "Skill + Reference 生产包",
+        "场景设计与建模自动化"
       ],
       "links": [
         {

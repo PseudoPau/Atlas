@@ -178,6 +178,7 @@ $('#theme').addEventListener('click', () => { dark = !dark; updateTheme(); });
 const onMakingProjects = new Set(['aicad', 'morphogenesis', 'spatial-canvas']);
 function homepageCase(project) {
   if (project.id === 'createjunior') return project.sections?.find(section => section.title === 'Market Validation');
+  if (project.id === 'graybox') return project.sections?.find(section => section.title.startsWith('Creation ·'));
   return onMakingProjects.has(project.id) ? project.sections?.[0] : undefined;
 }
 function workCase(theme, copy) {
@@ -216,7 +217,7 @@ function renderWorkList() {
     text.append(meta, title, summary);
     const caseSection = homepageCase(project);
     if (caseSection) {
-      const copy = project.id === 'createjunior' ? caseSection.text : [project.description, caseSection.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
+      const copy = ['createjunior', 'graybox'].includes(project.id) ? caseSection.text : [project.description, caseSection.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
       text.append(workCase(caseSection.title, copy));
     }
     entry.append(text, plus);

@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
 import {createMasterplan} from './masterplan.js?v=what-if-20261215';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=reflection-20261215';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=proposition-20261215';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -346,8 +346,8 @@ $('#language').addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'e
 
 async function init() {
   const responses = await Promise.all([
-    fetch(new URL('../../content/projects.json?v=what-if-20261215', import.meta.url)),
-    fetch(new URL('../../content/locales/en.json?v=what-if-20261215', import.meta.url))
+    fetch(new URL('../../content/projects.json?v=proposition-20261215', import.meta.url)),
+    fetch(new URL('../../content/locales/en.json?v=proposition-20261215', import.meta.url))
   ]);
   if (!responses[0].ok) throw new Error('Unable to load the project registry');
   const registry = await responses[0].json();

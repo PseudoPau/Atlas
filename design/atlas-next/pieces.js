@@ -6,7 +6,7 @@ const sample = (count, fn) => Array.from({length:count+1}, (_,i) => fn(i/count))
 const bezier = (a,b,c,d,t) => a.map((v,i) => (1-t)**3*v+3*(1-t)**2*t*b[i]+3*(1-t)*t*t*c[i]+t**3*d[i]);
 const cache = new Map();
 
-const pieceIndices={createjunior:0,'spatial-canvas':1,graybox:2,aicad:3,sitescout:4,eveneedle:5,morphogenesis:6};
+const pieceIndices={createjunior:0,'spatial-canvas':1,graybox:2,aicad:3,sitescout:4,eveneedle:5,morphogenesis:6,'what-if':8};
 
 export function pieceGeometry(projectId) {
   const index=pieceIndices[projectId];
@@ -125,6 +125,20 @@ export function pieceGeometry(projectId) {
         return [x,.012,z];
       }),j%8===0);
     }
+  } else if(index===8) {
+    // An open postcard, with a small seed and branching paths of discovery.
+    for(const y of [0,.035,.07]) {
+      line([[-.98,y,-.64],[.98,y,-.64],[.98,y,.64],[-.98,y,.64],[-.98,y,-.64]],y===.07);
+    }
+    line([[-.98,.08,-.64],[0,.08,.12],[.98,.08,-.64]],true);
+    line([[-.98,.08,.64],[-.34,.08,-.05]],true);
+    line([[.98,.08,.64],[.34,.08,-.05]],true);
+    for(const side of [-1,1]){
+      line(sample(36,t=>[side*.38*t,.12+.65*t,-.12-.16*Math.sin(t*Math.PI)]),true);
+      line(sample(24,t=>[side*(.16+.33*t),.35+.24*Math.sin(t*Math.PI),-.12+.21*t]),false);
+      line(circle(side*.38,.77,-.12,.095,'xy'),true);
+    }
+    line(circle(0,.12,-.12,.09,'xz'),true);
   } else {
     // Equal-radius time slices: a slanted cylinder with a calibrated year-zero dial.
     const R=.7;

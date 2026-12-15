@@ -174,10 +174,11 @@ function updateTheme() {
 $('#theme').addEventListener('click', () => { dark = !dark; updateTheme(); });
 
 
-// Reuse the project registry for all published works; Junior foregrounds its market validation.
+// Only display author-approved case narratives. Junior foregrounds its market validation.
+const onMakingProjects = new Set(['aicad', 'morphogenesis', 'spatial-canvas']);
 function homepageCase(project) {
   if (project.id === 'createjunior') return project.sections?.find(section => section.title === 'Market Validation');
-  return project.sections?.[0];
+  return onMakingProjects.has(project.id) ? project.sections?.[0] : undefined;
 }
 function workCase(theme, copy) {
   const block = element('span', '', 'work-case');

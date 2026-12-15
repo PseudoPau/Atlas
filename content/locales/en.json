@@ -8,10 +8,6 @@
       "description": "An ongoing exploration of seeing, proxies, representation, and worldbuilding through AI and procedural content generation.",
       "sections": [
         {
-          "title": "Production · Spatial production",
-          "text": "I define the architecture, creative direction, experience and acceptance criteria, and organize spatial design knowledge into packages of skills and references. Agents and procedural systems execute scene design and modeling, forming an automated production pipeline demonstrated in a multiscale interactive world prototype."
-        },
-        {
           "title": "Eight slices",
           "text": "Each slice asks a question. Together, they trace a path from being made to handing over what we make, with essays that can be read as a continuous sequence."
         },
@@ -99,12 +95,7 @@
       "stageLabel": "Live",
       "type": "AI + map tool",
       "description": "An AI-assisted map tool to help first-time owners open their first physical shop.",
-      "sections": [
-        {
-          "title": "Decision · Shop location and viability",
-          "text": "Starting from a candidate storefront, the tool combines a map with editable business assumptions to calculate startup costs, break-even sales and estimated monthly surplus, and compare locations. The calculations make assumptions explicit rather than predict actual foot traffic or profit. Real-case validation remains pending."
-        }
-      ],
+      "sections": [],
       "facts": [
         "Live",
         "AI + map tool",

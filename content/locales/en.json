@@ -2,7 +2,7 @@
   "projects": {
     "graybox": {
       "subtitle": "Seeing, proxies, representation, and world-building",
-      "summary": "Seeing, proxies, representation, and world-building",
+      "summary": "Multiscale world-building; a prototype pipeline for automated spectacle design and modeling.",
       "stageLabel": "WIP",
       "type": "AI+PCG",
       "description": "An ongoing exploration of seeing, proxies, representation, and worldbuilding through AI and procedural content generation.",
@@ -14,6 +14,10 @@
         {
           "title": "A space you can enter",
           "text": "Starting with a cube, the work looks outward to its time and inward to its material. Enter the exhibition to explore and read; return to Atlas from the lower-right corner."
+        },
+        {
+          "title": "Production · Scene automation",
+          "text": "Spatial grammar, procedural generation, asset construction and agent collaboration form a scene-production pipeline, with a runnable 3D research prototype. Next: compare identical scene tasks with manual production, recording generation time, human interventions and geometry/visual acceptance. Unattended end-to-end production has not yet been validated."
         }
       ],
       "facts": [
@@ -28,7 +32,7 @@
     },
     "createjunior": {
       "subtitle": "Recreate antique furniture and adapt it to your dimensions",
-      "summary": "Recreate antique furniture and adapt it to your dimensions",
+      "summary": "AI and deterministic editing; a published workbench with three playable design cases.",
       "stageLabel": "Live",
       "type": "AI + 3D editor",
       "description": "An AI-assisted 3D editor for recreating antique furniture and adapting its dimensions to fit you.",
@@ -40,6 +44,10 @@
         {
           "title": "From model to fabrication package",
           "text": "One version produces an editable model, A3 drawings, purchasing and cutting lists, hardware schedules, and assembly instructions. Earlier versions remain available to download."
+        },
+        {
+          "title": "Evaluation · Human–AI efficiency",
+          "text": "In a developer comparison using the IKEA PS 2026 folding chair, general-purpose AI reached the design requirement after 42 human dialogue turns, while Junior reached that trial requirement on its first workflow attempt. These are different units, not an efficiency multiplier. A matched evaluation of total tokens, interventions, time and acceptance is pending; token savings are not yet measured on a comparable basis. The public workbench uses presets; new references require local AI or a session agent."
         }
       ],
       "facts": [
@@ -87,11 +95,16 @@
     },
     "sitescout": {
       "subtitle": "Help first-time owners open their first physical shop",
-      "summary": "Help first-time owners open their first physical shop",
+      "summary": "AI-assisted site selection and business decisions; early release and ongoing workflow iteration.",
       "stageLabel": "Live",
       "type": "AI + map tool",
       "description": "An AI-assisted map tool to help first-time owners open their first physical shop.",
-      "sections": [],
+      "sections": [
+        {
+          "title": "Evaluation · From release to task validation",
+          "text": "The early mini-program recorded over 400 clicks in more than 20 days (author's historical record, not unique users; original analytics not yet archived). Version 2.0 combines budget, maps and business assumptions in a decision workflow. The core task is to independently complete an analysis of a specified site and view the result; completion is measured against valid task starts. The initial acceptance target is 80%, not a measured result. Next: compare manual map research, general-purpose AI and SiteScout on completion, time, risk coverage and decision quality using a shared rubric."
+        }
+      ],
       "facts": [
         "Live",
         "AI + map tool",

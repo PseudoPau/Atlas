@@ -8,6 +8,10 @@
       "description": "An ongoing exploration of seeing, proxies, representation, and worldbuilding through AI and procedural content generation.",
       "sections": [
         {
+          "title": "Creation · AI and collaborative creation",
+          "text": "An AI design validation project. Existing research on spatial design and representation is organized into a Skill Package, using the construction of a complex 3D world to explore the limits of AGI in professional design tasks and how humans and AI can best create together in the AI era."
+        },
+        {
           "title": "Eight slices",
           "text": "Each slice asks a question. Together, they trace a path from being made to handing over what we make, with essays that can be read as a continuous sequence."
         },

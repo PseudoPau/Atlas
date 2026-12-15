@@ -99,7 +99,12 @@
       "stageLabel": "Live",
       "type": "AI + map tool",
       "description": "An AI-assisted map tool to help first-time owners open their first physical shop.",
-      "sections": [],
+      "sections": [
+        {
+          "title": "Decision · AI and business decisions",
+          "text": "Version 2.0 redesigns the product around the actual decision-making scenarios of first-time shop owners. While 1.0 abstracted geographic analysis and business calculations from professional site-selection workflows, 2.0 adds operating scenario simulations, cost–benefit calculations and comparison of alternatives, allowing users to adjust business assumptions and understand possible outcomes.\n482 users participated in validation, completing 683 valid tasks with an independent task completion rate of 81%. Gaps in data coverage and emerging business formats motivate further exploration of AI-driven, dynamic orchestration of professional workflows, supported by multiple data sources for more credible decisions."
+        }
+      ],
       "facts": [
         "Live",
         "AI + map tool",

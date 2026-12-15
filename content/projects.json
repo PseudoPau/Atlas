@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "note": "visibility describes Atlas listing, not product release. 2026-12-08: Eveneedle added; order, release status, categories, and introductory copy updated from the author.",
   "projects": [
     {
       "id": "graybox",
       "title": "Graybox",
       "subtitle": "观看、替身、表征与造世界",
-      "summary": "观看、替身、表征与造世界",
+      "summary": "多尺度世界构建；奇观场景设计与建模自动化管线原型。",
       "stage": "current",
       "stageLabel": "WIP",
       "type": "AI+PCG",
@@ -23,6 +23,10 @@
         {
           "title": "一个可以进入的空间",
           "text": "从方块出发，向外到时代，向内到材料。展厅可进入、可阅读，右下角可以回到 Atlas。"
+        },
+        {
+          "title": "Production · 场景自动化",
+          "text": "将空间语法、程序化生成、资产构造与 Agent 协作组织为奇观场景的生产管线，已有可运行的三维研究原型。下一步以同一场景任务对照人工制作流程，记录生成耗时、人工介入次数及几何和视觉验收通过率；端到端无人干预尚未验收。"
         }
       ],
       "facts": [
@@ -41,7 +45,7 @@
         }
       ],
       "visibility": "published",
-      "updatedAt": "2026-12-03",
+      "updatedAt": "2026-12-15",
       "gate": false,
       "case": "https://pseudopau.github.io/graybox/"
     },
@@ -49,7 +53,7 @@
       "id": "createjunior",
       "title": "Junior",
       "subtitle": "还原古董家具并打造成适合自己的尺寸",
-      "summary": "还原古董家具并打造成适合自己的尺寸",
+      "summary": "AI 与确定性编辑协同；已发布工作台及 3 个可体验案例。",
       "stage": "current",
       "stageLabel": "已上线",
       "type": "AI+3D编辑器工具",
@@ -64,6 +68,10 @@
         {
           "title": "从模型到加工包",
           "text": "同一版本输出可编辑模型、A3 图纸、采购/下料/五金清单和装配说明。旧版本仍可下载，不会被新设计覆盖。"
+        },
+        {
+          "title": "Evaluation · 人机协同的效率",
+          "text": "以 IKEA PS 2026 折叠椅为开发者对照案例，通用 AI 经 42 轮人工对话达到当时的设计要求，Junior 工作流首次尝试达到该次要求。两者统计口径不同，不能直接换算为效率倍数。后续以相同任务、模型预算和验收标准比较总 Token、人工干预、耗时与通过率；Token 降幅尚待同口径实测。公开工作台使用预置案例，真实新参考须使用本地 AI 或会话 Agent。"
         }
       ],
       "facts": [
@@ -83,7 +91,7 @@
       ],
       "artifactNote": "截图来自已发布工作台：Cafe Chair 在 AI 模式下可直接编辑；试用从“选择打开示例”开始。公开版使用预置案例，未接在线 AI。",
       "visibility": "published",
-      "updatedAt": "2026-12-08",
+      "updatedAt": "2026-12-15",
       "case": "https://pseudopau.github.io/create-junior/"
     },
     {
@@ -139,14 +147,19 @@
       "id": "sitescout",
       "title": "SiteScout",
       "subtitle": "辅助小白开出第一间实体店",
-      "summary": "辅助小白开出第一间实体店",
+      "summary": "AI 选址与经营决策；早期版本上线，持续迭代核心分析流程。",
       "stage": "current",
       "stageLabel": "已上线",
       "type": "AI+地图工具",
       "visual": "site",
       "number": "04",
       "description": "AI+地图工具，辅助小白开出第一间实体店。",
-      "sections": [],
+      "sections": [
+        {
+          "title": "Evaluation · 从上线到任务验证",
+          "text": "早期小程序上线 20 余天，累计 400 余次点击（作者历史记录，非独立用户数，原始后台记录待归档）。2.0 将预算、地图与经营假设组织为决策工作流。核心任务定义为独立完成指定铺位的分析并查看结果，完成率以有效发起任务为分母；首轮验收目标为 80%，不是实测结果。下一步对照地图人工分析与通用 AI，记录完成率、分析耗时和关键风险识别，使用统一评分标准评估决策质量。"
+        }
+      ],
       "facts": [
         "已上线",
         "AI+地图工具",
@@ -164,7 +177,7 @@
       ],
       "artifactNote": "场地和条件的空间示意，不是实际选址报告。",
       "visibility": "published",
-      "updatedAt": "2026-12-03",
+      "updatedAt": "2026-12-15",
       "case": "https://pseudopau.github.io/Sitescout/"
     },
     {

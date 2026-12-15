@@ -1,11 +1,11 @@
 {
   "projects": {
     "graybox": {
-      "subtitle": "Seeing, proxies, representation, and world-building",
-      "summary": "Multiscale world-building; a prototype pipeline for automated spectacle design and modeling.",
+      "subtitle": "AI + PCG multiscale interactive world",
+      "summary": "An automated production pipeline for complex scene design and modeling.",
       "stageLabel": "WIP",
       "type": "AI+PCG",
-      "description": "An ongoing exploration of seeing, proxies, representation, and worldbuilding through AI and procedural content generation.",
+      "description": "An ongoing art practice in world-building, with a production method based on agent-executable skills and creative references.",
       "sections": [
         {
           "title": "Eight slices",
@@ -16,14 +16,14 @@
           "text": "Starting with a cube, the work looks outward to its time and inward to its material. Enter the exhibition to explore and read; return to Atlas from the lower-right corner."
         },
         {
-          "title": "Production · Scene automation",
-          "text": "Spatial grammar, procedural generation, asset construction and agent collaboration form a scene-production pipeline, with a runnable 3D research prototype. Next: compare identical scene tasks with manual production, recording generation time, human interventions and geometry/visual acceptance. Unattended end-to-end production has not yet been validated."
+          "title": "Production · Skills + References",
+          "text": "The author defines system architecture, creative direction, product and experience, and makes aesthetic and acceptance decisions. Production packages combine skills and references to guide agents and software in executing scene design and modeling, forming a reusable automated production pipeline."
         }
       ],
       "facts": [
-        "Eight complete essays",
-        "An explorable 3D exhibition",
-        "An entrance at the water"
+        "Multiscale interactive world prototype",
+        "Skill + Reference production packages",
+        "Automated scene design and modeling"
       ],
       "linkLabels": [
         "Online exhibition",

@@ -174,8 +174,11 @@ function updateTheme() {
 $('#theme').addEventListener('click', () => { dark = !dark; updateTheme(); });
 
 
-// Reuse the project registry and its first case section; no duplicate portfolio copy.
-const onMakingProjects = new Set(['aicad', 'morphogenesis', 'spatial-canvas']);
+// Reuse the project registry for all published works; Junior foregrounds its market validation.
+function homepageCase(project) {
+  if (project.id === 'createjunior') return project.sections?.find(section => section.title === 'Market Validation');
+  return project.sections?.[0];
+}
 function workCase(theme, copy) {
   const block = element('span', '', 'work-case');
   block.append(element('span', theme, 'work-case-theme'), element('span', copy, 'work-case-copy'));
@@ -210,9 +213,10 @@ function renderWorkList() {
     plus.setAttribute('aria-hidden', 'true');
     plus.textContent = '+';
     text.append(meta, title, summary);
-    const caseSection = project.sections?.[0];
-    if (onMakingProjects.has(project.id) && caseSection) {
-      text.append(workCase(caseSection.title, [project.description, caseSection.text].filter(Boolean).join(lang === 'en' ? ' ' : '')));
+    const caseSection = homepageCase(project);
+    if (caseSection) {
+      const copy = project.id === 'createjunior' ? caseSection.text : [project.description, caseSection.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
+      text.append(workCase(caseSection.title, copy));
     }
     entry.append(text, plus);
     entry.addEventListener('pointerenter', () => select(index));

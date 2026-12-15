@@ -17,6 +17,10 @@
       "description": "以 AI 与 PCG 持续探索观看、替身、表征与造世界。",
       "sections": [
         {
+          "title": "Creation · AI 与协同创作",
+          "text": "这是一个 AI 设计验证项目。将既有的空间设计与表征研究组织为 Skill Package，以复杂三维世界的构建为验证场景，探索 AGI 在专业设计任务中的能力边界，以及 AI 时代人与 AI 协同创作的最佳方式。"
+        },
+        {
           "title": "八个切片",
           "text": "每个切片一个问题，合起来是一条从“我被造”到“我交出”的线；正文可以连续阅读。"
         },
@@ -41,7 +45,7 @@
         }
       ],
       "visibility": "published",
-      "updatedAt": "2026-12-03",
+      "updatedAt": "2026-12-15",
       "gate": false,
       "case": "https://pseudopau.github.io/graybox/"
     },

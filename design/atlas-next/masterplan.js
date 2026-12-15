@@ -19,7 +19,18 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     const fill=el.getAttribute('fill');
     if(fill&&fill!=='none')el.setAttribute('fill',/^(#ffffff|white|#fafbf9|#f8f9f7|#f6f7f4)$/.test(fill)?'var(--paper)':/^(#353b3b|#737c77|#626a66)$/.test(fill)?'var(--map-strong)':'var(--map-wash)');
   });
-  const sceneIDs={graybox:'scene-13',createjunior:'scene-08','spatial-canvas':'scene-07',sitescout:'scene-01',aicad:'scene-12',eveneedle:'scene-02',morphogenesis:'scene-16'};
+  const sceneIDs={graybox:'scene-13',createjunior:'scene-08','spatial-canvas':'scene-07',sitescout:'scene-01',aicad:'scene-12',eveneedle:'scene-02',morphogenesis:'scene-16','what-if':'scene-what-if'};
+  if(projects.some(project=>project.id==='what-if')){
+    const scene=document.createElementNS(NS,'g');
+    scene.id='scene-what-if';
+    scene.setAttribute('transform','translate(1350 455)');
+    scene.setAttribute('data-role','project');
+    scene.setAttribute('fill','var(--paper)');
+    scene.setAttribute('stroke','var(--map-strong)');
+    scene.setAttribute('stroke-width','1.1');
+    scene.innerHTML='<path d="M-48 -27H48V27H-48Z M-48 -27L0 5 48 -27 M-48 27L-16 -6 M48 27L16 -6"/><path d="M0 -8V-43 M0 -43Q-15 -54 -27 -45 M0 -43Q15 -54 27 -45" fill="none"/><circle cx="-27" cy="-45" r="4"/><circle cx="27" cy="-45" r="4"/>';
+    svg.append(scene);
+  }
   const scenes=projects.map(project=>svg.querySelector(`#${sceneIDs[project.id]}`));
   const information=[
     {id:'spark',title:'Spark',sceneID:'scene-15'},

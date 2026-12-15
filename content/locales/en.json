@@ -198,6 +198,24 @@
       "linkLabels": [
         "GitHub repository"
       ]
+    },
+    "what-if": {
+      "subtitle": "Benevolent Knowledge",
+      "summary": "Benevolent Knowledge",
+      "stageLabel": "WIP",
+      "type": "AI Agent",
+      "description": "AI has made our work and lives “worse.” Yet it also has the capacity to make the world better, to make us more knowledgeable and more generous.",
+      "sections": [
+        {
+          "title": "Exploration · AI's initiative",
+          "text": "Benevolent Knowledge is the original motivation for this project; proactive sharing is its product mechanism; and an agent is the technical means of testing this proposition. Through an agent capable of autonomous exploration, discovery, and sharing, I hope to test whether AI can be more than a passive responder to human demands."
+        }
+      ],
+      "facts": [],
+      "linkLabels": [
+        "Project site",
+        "GitHub repository"
+      ]
     }
   },
   "information": {

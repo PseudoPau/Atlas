@@ -28,7 +28,7 @@
     },
     "createjunior": {
       "subtitle": "AI-assisted furniture customization and fabrication preparation",
-      "summary": "81% fewer human interventions in a matched task; two users proceeded to fabrication and DIY.",
+      "summary": "AI-assisted furniture customization and fabrication preparation",
       "stageLabel": "Live",
       "type": "AI + 3D editor",
       "description": "An AI-assisted design tool for furniture DIY, with domain knowledge, deterministic editing and fabrication preparation.",
@@ -42,18 +42,14 @@
           "text": "One version produces an editable model, A3 drawings, purchasing and cutting lists, hardware schedules, and assembly instructions. Earlier versions remain available to download."
         },
         {
-          "title": "Evaluation · Human–AI collaboration",
-          "text": "In an author-confirmed comparison on the same IKEA PS 2026 folding-chair design task, general-purpose AI required 42 human interventions and Junior required 8 (81% fewer). The comparison covers a single design task, not a cross-task average. Three public design cases are available; the public version uses presets and deterministic editing."
-        },
-        {
-          "title": "Market validation · From design to fabrication",
-          "text": "A 15-day private release reached 20 real users. All completed the sample experience and valued the fabrication drawings. In free exploration, roughly one-third encountered geometry or joinery limitations; roughly one-quarter generated drawings, and two users proceeded to fabrication and DIY. Some requested a lightweight plugin for their existing DCC. The trial did not include paid transactions."
+          "title": "Market Validation",
+          "text": "A 15-day private release reached 20 real users. All completed the sample experience and recognized the value of fabrication drawings. In free exploration, roughly one-third encountered geometry and joinery limitations, roughly one-quarter completed drawing generation, and two proceeded to fabrication and DIY. Some users requested a lightweight DCC plugin. Paid validation has not yet been conducted."
         }
       ],
       "facts": [
-        "42 → 8 human interventions (single task)",
-        "20 users in 15 days",
-        "2 users proceeded to fabrication and DIY"
+        "Live",
+        "AI + 3D editor",
+        "Furniture customization and fabrication preparation"
       ],
       "artifactNote": "Screenshots from the published workspace: Cafe Chair is directly editable in AI mode; the trial starts with choosing a sample. The public version uses presets without a live AI connection.",
       "linkLabels": [

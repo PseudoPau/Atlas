@@ -31,11 +31,11 @@
       ]
     },
     "createjunior": {
-      "subtitle": "Recreate antique furniture and adapt it to your dimensions",
-      "summary": "AI and deterministic editing; a published workbench with three playable design cases.",
+      "subtitle": "AI-assisted furniture customization and fabrication preparation",
+      "summary": "In a matched design task, human interventions fell from 42 to 8 (81% fewer).",
       "stageLabel": "Live",
       "type": "AI + 3D editor",
-      "description": "An AI-assisted 3D editor for recreating antique furniture and adapting its dimensions to fit you.",
+      "description": "An AI-assisted design tool for furniture DIY, with domain knowledge, deterministic editing and fabrication preparation.",
       "sections": [
         {
           "title": "Change only what needs changing",
@@ -46,14 +46,14 @@
           "text": "One version produces an editable model, A3 drawings, purchasing and cutting lists, hardware schedules, and assembly instructions. Earlier versions remain available to download."
         },
         {
-          "title": "Evaluation · Human–AI efficiency",
-          "text": "In a developer comparison using the IKEA PS 2026 folding chair, general-purpose AI reached the design requirement after 42 human dialogue turns, while Junior reached that trial requirement on its first workflow attempt. These are different units, not an efficiency multiplier. A matched evaluation of total tokens, interventions, time and acceptance is pending; token savings are not yet measured on a comparable basis. The public workbench uses presets; new references require local AI or a session agent."
+          "title": "Evaluation · Human–AI collaboration",
+          "text": "In an author-confirmed comparison on the same IKEA PS 2026 folding-chair design task, general-purpose AI required 42 human interventions and Junior required 8 (81% fewer). The comparison covers a single design task, not a cross-task average. Three public design cases are available; the public version uses presets and deterministic editing."
         }
       ],
       "facts": [
-        "Live",
-        "AI + 3D editor",
-        "Antique furniture reconstruction and size adaptation"
+        "42 → 8 human interventions (single task)",
+        "Three public design cases",
+        "Fabrication documents"
       ],
       "artifactNote": "Screenshots from the published workspace: Cafe Chair is directly editable in AI mode; the trial starts with choosing a sample. The public version uses presets without a live AI connection.",
       "linkLabels": [

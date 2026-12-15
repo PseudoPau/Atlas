@@ -131,7 +131,7 @@
         },
         {
           "label": "安装预览版",
-          "url": "https://github.com/PseudoPau/spatial-canvas-releases"
+          "url": "https://github.com/PseudoPau/spatial-canvas-releases/releases"
         },
         {
           "label": "GitHub 仓库",
@@ -146,14 +146,14 @@
     {
       "id": "sitescout",
       "title": "SiteScout",
-      "subtitle": "辅助小白开出第一间实体店",
-      "summary": "辅助小白开出第一间实体店",
+      "subtitle": "面向首次开店者的选址与商业决策工具",
+      "summary": "面向首次开店者的选址与商业决策工具",
       "stage": "current",
       "stageLabel": "已上线",
       "type": "AI+地图工具",
       "visual": "site",
       "number": "04",
-      "description": "AI+地图工具，辅助小白开出第一间实体店。",
+      "description": "面向首次开店者的选址与商业决策工具。",
       "sections": [
         {
           "title": "Decision · AI 与商业决策",
@@ -162,8 +162,8 @@
       ],
       "facts": [
         "已上线",
-        "AI+地图工具",
-        "辅助小白开出第一间实体店"
+        "选址与商业决策",
+        "支持首次开店者"
       ],
       "links": [
         {

@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=shoal1';
 import {createMasterplan} from './masterplan.js?v=shoal1';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=on-making-20261214';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=reflection-20261215';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -75,20 +75,73 @@ function applyStatic() {
   if (themeButton) themeButton.setAttribute('aria-label', t(dark ? 'theme.light' : 'theme.dark'));
 }
 
-function preview(index) {
-  const project=projects[index];
-  const preview=$('#object-preview');
-  preview.innerHTML=pieceSVG(project.id);
-  $('#preview-name').textContent = projects[index].title;
-  $('#preview-type').textContent = projects[index].type;
-}
+const narrowWork = matchMedia('(max-width: 760px)');
+let lockedWork = 0;
+let mobileExpanded = true;
 
+function workURL(project) {
+  return [project.case, ...(project.links ?? []).map(link => link.url)]
+    .find(value => /^https:\/\//.test(value ?? ''));
+}
+function placeReader() {
+  const reader = $('#work-reader'), layout = $('#work-layout'), list = $('#work-list');
+  if (!reader || !layout || !list) return;
+  const row = list.querySelector(`[data-work-index="${lockedWork}"]`);
+  if (narrowWork.matches && row) {
+    if (reader.parentElement !== row) row.append(reader);
+    reader.hidden = !mobileExpanded;
+  } else {
+    if (reader.parentElement !== layout) layout.insertBefore(reader, layout.firstChild);
+    reader.hidden = false;
+  }
+}
+function preview(index) {
+  const spark = index === projects.length;
+  const project = spark ? null : projects[index];
+  if (!spark && !project) return;
+  const info = spark ? informationPage('spark') : null;
+  const name = spark ? 'Spark' : project.title;
+  const type = spark ? t('spark.type') : project.type;
+  const subtitle = spark ? t('spark.summary') : project.subtitle;
+  const graphic = $('#object-preview');
+  // Spark is a publication; its new symbol is a small stack of folded pages.
+  graphic.innerHTML = spark
+    ? '<svg viewBox="0 0 480 420" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><g stroke-width="1.2"><path d="M240 107 104 150v140l136-43 136 43V150L240 107v140M104 290l136 30 136-30M240 121 118 160v112l122-39 122 39V160L240 121"/><path d="m137 176 78-25m-78 47 78-25m-78 47 78-25m-78 47 78-25m50-66 78 25m-78-3 78 25m-78-3 78 25m-78-3 78 25" opacity=".55"/></g></svg>'
+    : pieceSVG(project.id);
+  $('#preview-name').textContent = name;
+  $('#preview-type').textContent = type;
+  $('#reader-subtitle').textContent = subtitle;
+  const target = $('#reader-case');
+  target.replaceChildren();
+  const section = spark ? {title:lang === 'en' ? 'Authorship · Knowledge production' : 'Authorship · 作者性与知识生产', text:info.text} : homepageCase(project);
+  if (section) {
+    const copy = spark || ['createjunior','graybox','sitescout'].includes(project.id)
+      ? section.text : [project.description, section.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
+    target.append(workCase(section.title, copy));
+  }
+  const url = spark ? info.link : workURL(project);
+  const open = element(url ? 'a' : 'button', t('work.open') + ' ↗');
+  if (url) { open.href=url; open.target='_blank'; open.rel='noopener noreferrer'; }
+  else { open.type='button'; open.addEventListener('click', () => projectDetails(index)); }
+  $('#reader-actions').replaceChildren(open);
+  document.querySelectorAll('#work-list .work-item').forEach((row,i) => {
+    const button = row.querySelector('.work-button');
+    const active = i === index, locked = i === lockedWork;
+    row.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(locked));
+    button.setAttribute('aria-expanded', String(locked && (!narrowWork.matches || mobileExpanded)));
+    row.querySelector('.work-plus').textContent = active ? (narrowWork.matches && !mobileExpanded ? '+' : '←') : '+';
+  });
+}
 function select(index) {
   currentIndex = index;
-  document.querySelectorAll('.work-item').forEach((item, i) => item.classList.toggle('active', i === index));
+  lockedWork = index;
+  mobileExpanded = true;
   preview(index);
+  placeReader();
   mapAPI?.select(index);
 }
+narrowWork.addEventListener('change', () => { preview(lockedWork); placeReader(); });
 
 function projectDetails(index) {
   const project = projects[index];
@@ -189,48 +242,48 @@ function workCase(theme, copy) {
 }
 
 function renderWorkList() {
-  const list = $('#work-list');
+  const list = $('#work-list'), layout = $('#work-layout'), reader = $('#work-reader');
+  // Move the shared reading desk out before replacing its mobile host.
+  if (reader.parentElement !== layout) layout.insertBefore(reader,layout.firstChild);
   list.replaceChildren();
-  for (const [index, project] of projects.entries()) {
-    const item = document.createElement('article');
-    item.className = 'work-item';
-    const url = [project.case, ...(project.links ?? []).map(link => link.url)]
-      .find(value => /^https:\/\//.test(value ?? ''));
-    const entry = document.createElement(url ? 'a' : 'button');
-    entry.className = 'work-button';
-    if (url) {
-      entry.href = url;
-      entry.target = '_blank';
-      entry.rel = 'noopener noreferrer';
-    } else entry.type = 'button';
+  const entries = [...projects, {title:'Spark',type:t('spark.type'),subtitle:t('spark.summary')}];
+  for (const [index, project] of entries.entries()) {
+    const item = element('article','','work-item');
+    item.dataset.workIndex = String(index);
+    const entry = element('button','','work-button');
+    entry.type='button';
+    entry.setAttribute('aria-controls','work-reader');
+    entry.setAttribute('aria-pressed','false');
+    const number = element('span', String(index+1).padStart(2,'0'), 'work-number');
     const text = document.createElement('span');
-    const meta = document.createElement('small');
-    meta.textContent = `${project.type} · ${project.stageLabel}`;
-    const title = document.createElement('strong');
-    title.textContent = project.title;
-    const summary = document.createElement('span');
-    summary.className = 'work-subtitle';
-    summary.textContent = project.subtitle;
-    const plus = document.createElement('span');
-    plus.className = 'work-plus';
-    plus.setAttribute('aria-hidden', 'true');
-    plus.textContent = '+';
-    text.append(meta, title, summary);
-    const caseSection = homepageCase(project);
-    if (caseSection) {
-      const copy = ['createjunior', 'graybox', 'sitescout'].includes(project.id) ? caseSection.text : [project.description, caseSection.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
-      text.append(workCase(caseSection.title, copy));
-    }
-    entry.append(text, plus);
-    entry.addEventListener('pointerenter', () => select(index));
-    entry.addEventListener('focus', () => select(index));
-    entry.addEventListener('click', () => { select(index); if (!url) projectDetails(index); });
+    const meta = element('small', [project.type,project.stageLabel].filter(Boolean).join(' · '));
+    const title = element('strong',project.title);
+    const summary = element('span',project.subtitle,'work-subtitle');
+    const plus = element('span','+','work-plus');
+    plus.setAttribute('aria-hidden','true');
+    text.append(meta,title,summary);
+    entry.append(number,text,plus);
+    entry.addEventListener('pointerenter', event => {
+      if (!narrowWork.matches && event.pointerType === 'mouse') preview(index);
+    });
+    entry.addEventListener('focus', () => { if (!narrowWork.matches) preview(index); });
+    entry.addEventListener('click', () => {
+      if (narrowWork.matches && lockedWork === index && mobileExpanded) {
+        mobileExpanded=false; preview(index); placeReader(); return;
+      }
+      if (index === projects.length) {
+        lockedWork=index; mobileExpanded=true; preview(index); placeReader();
+      } else select(index);
+    });
     item.append(entry);
     list.append(item);
   }
-  const spark = informationPage('spark');
-  const sparkCase = $('#spark-case');
-  if (sparkCase && spark) sparkCase.replaceChildren(workCase(lang === 'en' ? 'Authorship · Knowledge production' : 'Authorship · 作者性与知识生产', spark.text));
+  list.onpointerleave = () => { if (!narrowWork.matches) preview(lockedWork); };
+  list.onfocusout = event => {
+    if (!narrowWork.matches && !list.contains(event.relatedTarget)) preview(lockedWork);
+  };
+  preview(Math.min(lockedWork,projects.length));
+  placeReader();
 }
 
 async function rebuildMasterplan() {
@@ -285,8 +338,8 @@ $('#language').addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'e
 
 async function init() {
   const responses = await Promise.all([
-    fetch(new URL('../../content/projects.json?v=on-making-20261214', import.meta.url)),
-    fetch(new URL('../../content/locales/en.json?v=on-making-20261214', import.meta.url))
+    fetch(new URL('../../content/projects.json?v=reading-desk-20261215', import.meta.url)),
+    fetch(new URL('../../content/locales/en.json?v=reading-desk-20261215', import.meta.url))
   ]);
   if (!responses[0].ok) throw new Error('Unable to load the project registry');
   const registry = await responses[0].json();

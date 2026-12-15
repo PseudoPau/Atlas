@@ -11,7 +11,7 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=on-making-20261214">
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=reading-desk-20261215">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -54,14 +54,21 @@
     </section>
     <section class="work-section" id="work" aria-labelledby="work-title">
       <div class="section-heading"><div><p class="eyebrow" data-i18n="work.eyebrow">Making & Reflection</p><h2 id="work-title" data-i18n="work.title">项目与复盘</h2></div></div>
-      <div class="work-layout">
-        <div class="work-preview" aria-hidden="true"><div class="preview-grid"></div><span class="preview-label" data-i18n="work.preview">当前作品</span><div id="object-preview"></div><div class="preview-caption"><b id="preview-name">Graybox</b><span id="preview-type">AI+PCG</span></div></div>
-        <div>
+      <div class="work-layout" id="work-layout">
+        <div class="work-reader" id="work-reader">
+          <div class="work-preview" aria-hidden="true">
+            <div class="preview-grid"></div><span class="preview-label" data-i18n="work.preview">当前作品</span>
+            <div id="object-preview"></div>
+            <div class="preview-caption"><b id="preview-name">Graybox</b><span id="preview-type">AI+PCG</span></div>
+          </div>
+          <div class="reader-detail">
+            <p class="reader-subtitle" id="reader-subtitle"></p>
+            <div id="reader-case"></div>
+            <div class="reader-actions" id="reader-actions"></div>
+          </div>
+        </div>
+        <div class="work-index">
           <div class="work-list" id="work-list"><p data-i18n="work.loading">正在展开作品坐标……</p></div>
-          <a class="work-button" id="spark-publication" href="https://pseudopau.github.io/Spark/editorial-preview/" target="_blank" rel="noopener noreferrer">
-            <span><small data-i18n="spark.type">独立出版物</small><strong>Spark</strong><span class="work-subtitle" data-i18n="spark.summary">以材料关联与写作启发新的创作。</span><span id="spark-case"></span></span>
-            <span aria-hidden="true">↗</span>
-          </a>
         </div>
       </div>
     </section>
@@ -74,7 +81,7 @@
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=reflection-20261215').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=reading-desk-20261215').catch(error => console.error(error));
     }
   </script>
 </body>

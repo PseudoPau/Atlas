@@ -301,6 +301,40 @@
       "case": "https://pseudopau.github.io/Atlas/morphogenesis/"
     },
     {
+      "id": "what-if",
+      "title": "What If",
+      "subtitle": "Benevolent Knowledge",
+      "summary": "Benevolent Knowledge",
+      "stage": "current",
+      "stageLabel": "WIP",
+      "type": "AI Agent",
+      "visual": "frame",
+      "number": "11",
+      "destination": "what-if",
+      "description": "AI 让我们的工作与生活变“坏”了。但它本也有能力让世界变好，让我们拥有更多知识，变得更加慷慨。",
+      "sections": [
+        {
+          "title": "Exploration · AI 的主动性",
+          "text": "Benevolent Knowledge 是项目的初心，主动分享是产品机制，Agent 是验证这一命题的技术载体。我希望通过一个能够自主探索、发现与分享的 Agent，验证 AI 不只是人类需求的被动承接者。"
+        }
+      ],
+      "facts": [],
+      "links": [
+        {
+          "label": "项目主页",
+          "url": "https://pseudopau.github.io/WhatIF/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/PseudoPau/WhatIF"
+        }
+      ],
+      "visibility": "published",
+      "updatedAt": "2026-12-15",
+      "gate": false,
+      "case": "https://pseudopau.github.io/WhatIF/"
+    },
+    {
       "id": "r2r",
       "title": "R2R",
       "subtitle": "从研究输入，到可回看的材料。",

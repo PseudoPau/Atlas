@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=festive-cube-20261216';
+import {createMasterplan} from './masterplan.js?v=atlas-detail-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=festive-cube-20261216';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-detail-20261216';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {

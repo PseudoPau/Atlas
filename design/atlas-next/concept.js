@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=atlas-guest-invite-20261216';
+import {createMasterplan} from './masterplan.js?v=atlas-guest-farewell-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-guest-invite-20261216';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-guest-farewell-20261216';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -84,6 +84,26 @@ const mapMarks = {flowers:[],fire:false};
 // Guestbook is a local visit receipt, not analytics. No identity or network requests.
 const visitRecord={flowers:0,projects:new Set(),visibleMs:0,started:document.hidden?null:performance.now()};
 let guestInvited=false;
+let guestViewed=false;
+let exitSuppressedUntil=0;
+function suppressExitInvite(){exitSuppressedUntil=performance.now()+4000;}
+function isExitInviteEligible({viewed,hidden,focused,dialogOpen,suppressed,flowers,projects,seconds}){
+  return !viewed&&!hidden&&focused&&!dialogOpen&&!suppressed&&(flowers>0||projects>0||seconds>=45);
+}
+// Link navigation is an intentional continuation of the visit, not exit intent.
+// Cover normal clicks, keyboard activation, modified clicks and middle-clicks.
+function suppressLinkExit(event){
+  if(event.target instanceof Element&&event.target.closest('a[href]'))suppressExitInvite();
+}
+for(const type of ['pointerdown','click','auxclick','contextmenu'])document.addEventListener(type,suppressLinkExit,true);
+// Do not use beforeunload, pagehide, blur or visibilitychange as triggers.
+// Only a desktop mouse leaving the upper viewport can suggest departure.
+document.addEventListener('pointerout',event=>{
+  if(!event.isTrusted||event.pointerType!=='mouse'||event.relatedTarget!==null||event.clientY>2||event.buttons!==0)return;
+  const dialog=$('#project-dialog');
+  if(!isExitInviteEligible({viewed:guestViewed,hidden:document.hidden,focused:document.hasFocus(),dialogOpen:dialog.open,suppressed:performance.now()<exitSuppressedUntil,flowers:visitRecord.flowers,projects:visitRecord.projects.size,seconds:visitSeconds()}))return;
+  informationDetails('guestbook');
+});
 function inviteGuest(){if(guestInvited)return;guestInvited=true;const button=$('#guestbook-invite');if(!button)return;button.classList.add('guest-invited');button.addEventListener('animationend',()=>button.classList.remove('guest-invited'),{once:true});}
 function recordProject(index){const id=projects[index]?.id??(index===projects.length?'spark':null);if(id){visitRecord.projects.add(id);inviteGuest();}}
 $('#guestbook-invite').addEventListener('click',()=>{guestInvited=true;informationDetails('guestbook');});
@@ -265,6 +285,7 @@ function projectDetails(index) {
 function informationDetails(kind) {
   stopGuestTimer();
   if(kind==='guestbook'){
+    guestViewed=true;guestInvited=true;
     renderGuestbook($('#dialog-body'));
     const dialog=$('#project-dialog');if(!dialog.open)dialog.showModal();return;
   }
@@ -274,6 +295,7 @@ function informationDetails(kind) {
     return;
   }
   if (kind === 'github') {
+    suppressExitInvite();
     window.open('https://github.com/PseudoPau', '_blank', 'noopener,noreferrer');
     return;
   }

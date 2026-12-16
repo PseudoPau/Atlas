@@ -652,3 +652,12 @@ footer{padding:var(--space-4) var(--page-gutter) var(--space-3)}
 #dialog-body .guest-local{font:11px/1.5 var(--mono);color:var(--muted);margin:0}
 .cv-preview{width:100%;height:65vh;display:block;border:1px solid var(--line);margin-top:20px}
 @media(max-width:480px){.guest-stats{gap:8px}.guest-stat dt{font-size:10px}.guest-stat dd{font-size:21px}}
+
+/* A quiet, discoverable entrance to the visitor's own receipt. */
+.map-toolbar #guestbook-invite{display:inline-flex;align-items:center;gap:6px;min-height:32px;height:auto;padding:5px 9px;white-space:nowrap;border:1px solid var(--line);color:var(--blue);background:transparent;font:11px/1.5 var(--mono);margin-inline-start:4px}
+.guestbook-invite-hearts{color:var(--hot);font-size:12px;letter-spacing:1px;line-height:1}
+.map-toolbar #guestbook-invite:hover,.map-toolbar #guestbook-invite.map-hover{border-color:var(--blue);background:transparent;text-decoration:underline;text-underline-offset:3px}
+#guestbook-invite.guest-invited{animation:guest-invite 1.6s ease-out 1}
+@keyframes guest-invite{0%,100%{border-color:var(--line)}35%{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 9%,var(--paper))}}
+@media(max-width:760px){.map-toolbar #guestbook-invite{margin-inline-start:0}}
+@media(prefers-reduced-motion:reduce){#guestbook-invite.guest-invited{animation:none}}

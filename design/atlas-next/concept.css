@@ -383,3 +383,33 @@ html[lang="zh-CN"] h1 em{font-family:var(--sans);font-style:normal;letter-spacin
 @keyframes field-card-unfold{from{opacity:0;transform:translateY(7px) scale(.98);clip-path:inset(0 0 55% 0)}to{opacity:1;transform:none;clip-path:inset(0 -12px -12px 0)}}
 @media(max-width:619px){.field-card{width:min(312px,calc(100% - 24px))}.field-card-body{min-height:100px;padding:8px 10px;grid-template-columns:88px minmax(0,1fr)}#map-card-art{min-height:90px}#map-focus-title{font-size:22px}.field-card-actions{min-height:36px}}
 @media(prefers-reduced-motion:reduce){.field-card-arrive{animation:none}}
+
+/* A quiet map annotation: no cover illustration, masthead, shadow or filled button. */
+.field-card{width:min(200px,calc(100% - 16px));box-shadow:none;border:0;border-left:1px solid var(--blue);background:color-mix(in srgb,var(--paper) 94%,transparent);padding:0;isolation:auto}
+.field-card::before,.field-card::after{display:none}
+.field-card-body{display:block;min-height:0;padding:5px 8px 6px}
+.field-card-copy{display:block}
+.field-note-index{display:flex;align-items:center;gap:5px;min-width:0;color:var(--blue);font:9px/1.2 var(--mono)}
+#map-card-number{position:static;font:10px/1.2 var(--mono);letter-spacing:0;opacity:1;color:var(--hot)}
+#map-card-type{font:8px/1.2 var(--mono);flex:1;min-width:0}
+#map-card-close{width:20px;height:20px;flex:none;margin-left:auto;font:17px/1 var(--sans);color:var(--muted)}
+#map-focus-title{font:500 20px/1.05 var(--sans);letter-spacing:-.045em;margin:2px 0 4px;color:var(--blue)}
+#map-focus-summary{font:11px/1.35 var(--sans);color:var(--muted)}
+.field-card-actions{margin:0;border-top:1px solid var(--line);min-height:27px;gap:7px;padding:0 8px}
+.field-card-actions button,.field-card-actions a{padding:4px 0;font:10px/1.2 var(--sans);gap:3px;background:transparent;color:var(--blue);justify-content:flex-start}
+.field-card-actions button span:last-child,.field-card-actions a span:last-child{font-size:12px}
+.field-card-actions a:hover,.field-card-actions button:hover{background:transparent;color:var(--hot)}
+.field-card-arrive{animation:field-note-appear .18s ease-out both}
+@keyframes field-note-appear{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.map-leaders .field-card-leader{stroke-width:.8;stroke-dasharray:none;opacity:.8}
+.map-leaders .field-card-anchor{stroke-width:.7}
+.map-traveler{cursor:var(--map-cursor-target);pointer-events:all}
+.cube-ripple{opacity:0;transform-origin:0 0}
+.cube-hover .cube-ripple,.cube-parked .cube-ripple{opacity:.65}
+.cube-moving .cube-ripple{animation:cube-ripple 1.3s ease-out infinite}
+@keyframes cube-ripple{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.45);opacity:0}}
+.cube-near-scene{--map-strong:var(--blue);--map-fine:var(--blue)}
+.map-piece.cube-near-scene{opacity:.95}
+.cube-near-flower .map-mark-glyph{animation:cube-flower-sway .55s ease-in-out infinite alternate;transform-origin:0 9px}
+@keyframes cube-flower-sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){.field-card-arrive,.cube-moving .cube-ripple,.cube-near-flower .map-mark-glyph{animation:none}}

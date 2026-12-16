@@ -11,7 +11,7 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=festive-cube-20261216">
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=atlas-detail-20261216">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -30,7 +30,7 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-title-block">
         <p class="eyebrow" data-i18n="hero.identity">张蔚 · World Builder</p>
-        <h1 id="hero-title"><span data-i18n="hero.first">持续生长的</span><br><span data-i18n="hero.prefix"></span><span class="title-word"><em data-i18n="hero.last">世界</em><svg class="title-hat" aria-hidden="true" viewBox="0 0 80 60"><path d="M10 43Q13 5 43 5Q63 5 72 30L57 24L55 43Z" fill="#d84d3f" stroke="var(--blue)" stroke-width="1.2"/><path d="M13 40Q33 49 55 40" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round"/><path d="M13 40Q33 49 55 40" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="72" cy="30" r="8" fill="#fff" stroke="var(--blue)" stroke-width="1"/></svg><svg class="title-snow" aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 2V28M4 8L26 22M4 22L26 8M11 5L15 9L19 5M11 25L15 21L19 25"/></svg></span><span class="title-star" aria-hidden="true">✳</span></h1>
+        <h1 id="hero-title"><span data-i18n="hero.first">持续生长的</span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-ornament" aria-hidden="true"><span class="title-star">✳</span><svg class="title-hat" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span></h1>
       </div>
       <div class="hero-copy">
         <p class="hero-intro" data-i18n="hero.intro">这里记录我的个人项目、设计实践，以及在探索与验证过程中形成的思考。</p>
@@ -83,7 +83,7 @@
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=festive-cube-20261216').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=atlas-detail-20261216').catch(error => console.error(error));
     }
   </script>
 </body>

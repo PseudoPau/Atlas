@@ -40,12 +40,12 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   // Primary solids may reverse; broad terrain, platforms and water stay light.
   // Unlisted groups are context, including figures, trees and vehicles.
   const negativeScopes={
-    sitescout:{solid:['#balloon'],soft:['#field']},
+    sitescout:{solid:['#balloon > rect'],soft:['#balloon']},
     eveneedle:{soft:['#eveneedle-art']},
     'spatial-canvas':{solid:['#stage'],soft:['#tiered-seating']},
     createjunior:{solid:['#workbenches'],soft:['#workshop-floor']},
     aicad:{solid:['#dish','#antenna-support'],soft:['#foundation']},
-    graybox:{soft:['#quarry-terraces','#mountain-contours']},
+    graybox:{solid:['#tractor-copy-2'],soft:['#quarry-terraces','#mountain-contours']},
     'what-if':{solid:['#production-buildings']},
     spark:{solid:['#radial-ride ellipse[rx="12"]'],soft:['#radial-ride']},
     morphogenesis:{solid:['#waterfowl'],soft:['#pond']}
@@ -56,6 +56,21 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     if(!scene)return;
     for(const role of ['soft','solid'])for(const selector of scope[role]??[]){
       for(const node of scene.querySelectorAll(selector))node.dataset.negativeScope=role;
+    }
+    // SiteScout: leave the entire field on paper; the balloon is the focal point.
+    if(project.id==='sitescout'){
+      const envelope=scene.querySelector('#balloon > path[fill="var(--map-paper)"]');
+      envelope?.style.setProperty('--atlas-negative-fill','32%');
+    }
+    // Graybox: emphasize the five nested quarry terraces as distinct strata,
+    // rather than treating the whole excavation as a single flat tint.
+    if(project.id==='graybox'){
+      const tones=[20,53,27,70,43];
+      scene.querySelectorAll('#quarry-terraces > polygon').forEach((face,i)=>{
+        const tone=tones[i]??27;
+        face.style.setProperty('--atlas-negative-fill',tone+'%');
+        if(tone>=65)face.style.setProperty('--atlas-negative-stroke','var(--paper)');
+      });
     }
   });
   const information=[

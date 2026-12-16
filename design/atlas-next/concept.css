@@ -474,3 +474,11 @@ body.atlas-festive .hero-title-block .eyebrow{margin-bottom:21px}
 .title-first{position:relative;display:inline-block}
 body.atlas-festive .title-first .title-hat{display:block;position:absolute;width:.62em;height:auto;right:-.075em;left:auto;top:-.25em;transform:rotate(14deg);transform-origin:50% 78%;overflow:visible;z-index:1}
 @media(max-width:620px){body.atlas-festive .title-first .title-hat{width:.55em;right:-.045em;top:-.21em}}
+
+/* Small, quiet botanical marks. The ground contact stays fixed during sway. */
+.map-flower{stroke:color-mix(in srgb,var(--blue) 46%,var(--paper));stroke-width:1.15;fill:none;opacity:var(--flower-opacity,.82);pointer-events:none}
+.map-flower .flower-stem,.map-flower .flower-vein{stroke:color-mix(in srgb,var(--blue) 53%,var(--paper));fill:none}
+.map-flower .flower-petal{stroke:color-mix(in srgb,var(--blue) 43%,var(--paper));fill:color-mix(in srgb,var(--blue) 7%,var(--paper))}
+.map-flower[data-species="1"] .flower-petal,.map-flower[data-species="3"] .flower-petal{stroke:color-mix(in srgb,var(--hot) 42%,var(--paper));fill:color-mix(in srgb,var(--hot) 10%,var(--paper))}
+.map-flower .flower-heart{fill:color-mix(in srgb,var(--hot) 52%,var(--paper));stroke:none}
+.map-flower .map-mark-glyph,.cube-near-flower .map-mark-glyph{transform-origin:0 0}

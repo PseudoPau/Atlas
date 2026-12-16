@@ -80,7 +80,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
       <path d="M0 0 9-5V6L0 11Z" fill="color-mix(in srgb,var(--hot) 78%,var(--ink))"/>
       <path d="M-9-5 0-10 9-5V6L0 11-9 6Z M-9-5 0 0 9-5 M0 0v11" fill="none" stroke="var(--paper)" stroke-width=".6"/>
       <g class="cube-muscles" fill="none" stroke="var(--hot)" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 2Q-17 8-20 0L-17-9L-13-10 M8 2Q17 8 20 0L17-9L13-10" stroke-width="3.4"/><path d="M-16 1L-12-2 M16 1L12-2" stroke-width="5.5"/><path d="M-23-11l-3-3M23-11l3-3" stroke="var(--blue)" stroke-width=".85"/></g>
-      <g class="cube-hat"><path d="M-8-9Q-7-22 4-23Q12-23 15-14L8-17L7-9Z" fill="#d84d3f" stroke="var(--blue)" stroke-width=".55"/><path d="M-8-9Q0-5 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="-14" r="2.8" fill="#fff" stroke="var(--blue)" stroke-width=".45"/></g>
+      <g class="cube-hat" transform="translate(-13.2 -25.5) scale(.56)"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></g>
     </g>
     <g class="cube-sleep" fill="var(--blue)" font-family="monospace"><text x="12" y="-14" font-size="7">z</text><text x="19" y="-22" font-size="9">z</text></g>
     <g class="cube-sparks" fill="none" stroke="var(--hot)" stroke-width=".8"><path d="M-20-15h5m-2.5-2.5v5 M15-23h5m-2.5-2.5v5 M-22 6h4m-2-2v4 M18 1h4m-2-2v4"/></g>
@@ -116,15 +116,23 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   function clickMark(scene){
     if(reduced.matches)return;
     scene.classList.remove('map-clicked');void scene.getBoundingClientRect();scene.classList.add('map-clicked');
-    scene.addEventListener('animationend',()=>scene.classList.remove('map-clicked'),{once:true});
+    const done=event=>{if(event.target!==scene||event.animationName!=='atlas-object-ack')return;scene.classList.remove('map-clicked');scene.removeEventListener('animationend',done);};
+    scene.addEventListener('animationend',done,{signal:lifetime.signal});
   }
   function bindFeedback(scene,controls){
     scene.classList.add('map-interactive');
     const b=scene.getBBox(),hit=document.createElementNS(NS,'rect');
     for(const [k,v] of Object.entries({x:b.x,y:b.y,width:b.width,height:b.height,fill:'transparent',stroke:'none','pointer-events':'all'}))hit.setAttribute(k,v);
+    hit.classList.add('map-hit-area');hit.setAttribute('aria-hidden','true');hit.setAttribute('focusable','false');
     scene.insertBefore(hit,scene.firstChild);
-    const set=value=>{scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));};
-    [scene,...controls].forEach(el=>{el.addEventListener('pointerenter',()=>set(true));el.addEventListener('pointerleave',()=>set(false));el.addEventListener('focus',()=>set(true));el.addEventListener('blur',()=>set(false));});
+    const hovered=new Set(),focused=new Set();
+    const sync=()=>{const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));};
+    [scene,...controls].forEach(el=>{
+      listen(el,'pointerenter',()=>{hovered.add(el);sync();});
+      listen(el,'pointerleave',()=>{hovered.delete(el);sync();});
+      listen(el,'focus',()=>{if(el.matches(':focus-visible'))focused.add(el);sync();});
+      listen(el,'blur',()=>{focused.delete(el);sync();});
+    });
   }
   let active=null,visible=false,following=playing,progress=.13;
   let cube={mode:'river',running:playing};

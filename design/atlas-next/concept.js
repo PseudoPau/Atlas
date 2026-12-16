@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=what-if-20261215';
+import {createMasterplan} from './masterplan.js?v=interaction-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=proposition-20261215';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=interaction-20261216';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -78,6 +78,33 @@ function applyStatic() {
 const narrowWork = matchMedia('(max-width: 760px)');
 let lockedWork = 0;
 let mobileExpanded = true;
+let previewQuietUntil = 0;
+const mapMarks = {flowers:[],fire:false};
+function centerWork(item) {
+  previewQuietUntil = performance.now()+900;
+  const reader = $('#work-reader');
+  const vh = window.innerHeight;
+  const box = item.getBoundingClientRect();
+  if (!narrowWork.matches) {
+    const layout = $('#work-layout').getBoundingClientRect();
+    const gap = Math.max(18,(vh-reader.offsetHeight)/2);
+    reader.style.top = `${gap}px`;
+    const desired = box.top+box.height/2-vh/2;
+    const min = layout.top-gap;
+    const max = Math.max(min,layout.bottom-vh+gap);
+    window.scrollBy({top:Math.max(min,Math.min(max,desired)),behavior:motionQuery.matches?'instant':'smooth'});
+  } else {
+    reader.style.removeProperty('top');
+    window.scrollBy({top:box.top-Math.max(16,(vh-box.height)/2),behavior:motionQuery.matches?'instant':'smooth'});
+  }
+}
+const readerResize = new ResizeObserver(()=>{
+  const reader=$('#work-reader');
+  if(narrowWork.matches)reader.style.removeProperty('top');
+  else reader.style.top=`${Math.max(18,(innerHeight-reader.offsetHeight)/2)}px`;
+});
+readerResize.observe($('#work-reader'));
+window.addEventListener('resize',()=>{if(!narrowWork.matches)$('#work-reader').style.top=`${Math.max(18,(innerHeight-$('#work-reader').offsetHeight)/2)}px`;});
 
 function workURL(project) {
   return [project.case, ...(project.links ?? []).map(link => link.url)]
@@ -272,7 +299,7 @@ function renderWorkList() {
     text.append(meta,title,summary);
     entry.append(number,text,plus);
     entry.addEventListener('pointerenter', event => {
-      if (!narrowWork.matches && event.pointerType === 'mouse') preview(index);
+      if (!narrowWork.matches && event.pointerType === 'mouse' && performance.now()>previewQuietUntil) preview(index);
     });
     entry.addEventListener('focus', () => { if (!narrowWork.matches) preview(index); });
     entry.addEventListener('click', () => {
@@ -282,6 +309,7 @@ function renderWorkList() {
       if (index === projects.length) {
         lockedWork=index; mobileExpanded=true; preview(index); placeReader();
       } else select(index);
+      centerWork(item);
     });
     item.append(entry);
     list.append(item);
@@ -295,6 +323,7 @@ function renderWorkList() {
 }
 
 async function rebuildMasterplan() {
+  mapAPI?.destroy(); mapAPI=null;
   $('#masterplan-canvas').replaceChildren();
   $('#map-labels').replaceChildren();
   $('#map-projects').replaceChildren();
@@ -302,6 +331,7 @@ async function rebuildMasterplan() {
   try {
     mapAPI = await createMasterplan({
       projects,
+      marks:mapMarks,
       t,
       onSelect: select,
       onOpen: index => {

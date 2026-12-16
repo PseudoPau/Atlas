@@ -413,3 +413,21 @@ html[lang="zh-CN"] h1 em{font-family:var(--sans);font-style:normal;letter-spacin
 .cube-near-flower .map-mark-glyph{animation:cube-flower-sway .55s ease-in-out infinite alternate;transform-origin:0 9px}
 @keyframes cube-flower-sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @media(prefers-reduced-motion:reduce){.field-card-arrive,.cube-moving .cube-ripple,.cube-near-flower .map-mark-glyph{animation:none}}
+
+/* Living Cube: body, pose, temporary performance, accessories. */
+.cube-pose,.cube-boat,.cube-hat,.cube-muscles,.cube-sleep,.cube-sparks,.cube-warmth,.cube-wakes{pointer-events:none}
+.cube-boat,.cube-hat,.cube-muscles,.cube-sleep,.cube-sparks,.cube-warmth{display:none}
+.cube-water .cube-boat,.cube-festive .cube-hat,.cube-warm .cube-warmth,.map-traveler[data-show="flex"] .cube-muscles,.map-traveler[data-show="sleep"] .cube-sleep,.map-traveler[data-show="celebrate"] .cube-sparks{display:inline}
+.cube-water .cube-pose{transform-origin:0 0}
+.map-traveler{touch-action:none;user-select:none}
+.map-traveler:focus-visible .cube-touch{stroke:var(--blue);stroke-width:1;stroke-dasharray:2 2;outline:none}
+.cube-motion-paused .cube-near-flower .map-mark-glyph{animation-play-state:paused}
+.cube-wakes{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.cube-wakes{display:none}.cube-near-flower .map-mark-glyph{animation:none}}
+/* Seasonal editorial detail, no layout shift or site-wide theme. */
+.title-word{position:relative;display:inline-block}
+.title-hat,.title-snow{display:none;pointer-events:none}
+body.atlas-festive .title-hat{display:block;position:absolute;width:.56em;height:.43em;left:-.06em;top:-.27em;transform:rotate(-12deg);overflow:visible;z-index:1}
+body.atlas-festive .title-snow{display:block;position:absolute;width:.19em;height:.19em;right:-.2em;top:-.09em;color:var(--blue);opacity:.75}
+body.atlas-festive .hero-title-block .eyebrow{margin-bottom:30px}
+@media(max-width:620px){body.atlas-festive .hero-title-block .eyebrow{margin-bottom:24px}body.atlas-festive .title-hat{width:.48em;height:.37em;top:-.23em}}

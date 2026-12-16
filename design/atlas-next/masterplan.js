@@ -1,7 +1,7 @@
 const NS='http://www.w3.org/2000/svg';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
-export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,playing,t:translate}) {
+export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,playing,marks={flowers:[],fire:false},t:translate}) {
   const t=typeof translate==='function'?translate:(key,values={})=>key+JSON.stringify(values);
   const $=selector=>document.querySelector(selector);
   const host=$('#map-viewport');
@@ -39,7 +39,9 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     {id:'github',title:'GitHub',sceneID:'scene-20'},
     {id:'guestbook',title:'Guestbook',sceneID:'scene-23'}
   ].map(entry=>({...entry,scene:svg.querySelector(`#${entry.sceneID}`)}));
-  const labelScenes=[...scenes,...information.map(entry=>entry.scene)];
+  const campScene=svg.querySelector('#scene-11');
+  const camp=campScene?.querySelector('#camping');
+  const labelScenes=[...scenes,...information.map(entry=>entry.scene),...(camp?[campScene]:[])];
   const site=svg.querySelector('#site');
   site.setAttribute('fill','var(--paper)');
   site.setAttribute('stroke','var(--map-fine)');
@@ -62,6 +64,40 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
   traveler.innerHTML='<ellipse cx="0" cy="8" rx="12" ry="4" fill="var(--blue)" opacity=".1"/><path d="M-9-5 0-10 9-5 0 0Z" fill="var(--hot)"/><path d="M-9-5 0 0v11L-9 6Z" fill="var(--hot)"/><path d="M0 0 9-5V6L0 11Z" fill="var(--hot)"/><path d="M-9-5 0-10 9-5V6L0 11-9 6Z M-9-5 0 0 9-5 M0 0v11" fill="none" stroke="var(--paper)" stroke-width=".6"/>';
   svg.append(traveler);
   const total=river.getTotalLength();
+  const lifetime=new AbortController();
+  const listen=(node,event,fn)=>node.addEventListener(event,fn,{signal:lifetime.signal});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const fx=document.createElementNS(NS,'g');fx.classList.add('map-world-marks');svg.insertBefore(fx,traveler);
+  const riverSamples=Array.from({length:Math.ceil(total/8)+1},(_,n)=>river.getPointAtLength(Math.min(total,n*8)));
+  const rootPoint=(event)=>{const matrix=svg.getScreenCTM();return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;};
+  const canPlant=(p)=>{if(!p||p.x<0||p.x>1500||p.y<0||p.y>1120)return false;const matrix=site.getScreenCTM();if(!matrix)return false;const local=p.matrixTransform(svg.getScreenCTM()).matrixTransform(matrix.inverse());return site.isPointInFill(local)&&!riverSamples.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<14);};
+  function flower(p,animate=false){
+    const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${p.x} ${p.y})`);g.classList.add('map-flower');
+    g.innerHTML='<g class="map-mark-glyph"><path d="M0 1V10 M0 7Q-6 4-6 8 M0 8Q6 5 6 8"/><path d="M0 0C-11-2-7-11 0-5C7-11 11-2 0 0C7 6-7 6 0 0Z"/><circle cx="0" cy="-1" r="1.6" class="map-mark-accent"/></g>';
+    if(animate)g.classList.add('map-mark-new');fx.append(g);return g;
+  }
+  marks.flowers.forEach(p=>flower(p));
+  let fire=null,fireLabel=null,fireButton=null;
+  if(camp){
+    const p=new DOMPoint(148,170).matrixTransform(svg.getCTM().inverse().multiply(camp.getCTM()));
+    fire=document.createElementNS(NS,'g');fire.setAttribute('transform',`translate(${p.x} ${p.y})`);fire.classList.add('map-fire');
+    fire.innerHTML='<circle class="map-fire-aura" cy="-3" r="16"/><g class="map-fire-flame"><path d="M-7 3Q-11-5-3-14Q-1-5 3-11Q10-4 7 3Z"/><path d="M-3 3Q-4-2 0-7Q5-2 3 3Z" class="map-mark-accent"/></g><path class="map-fire-smoke" d="M0-17Q8-23 1-29Q-4-34 3-39"/>';
+    fx.append(fire);
+  }
+  function syncFire(){fire?.classList.toggle('is-lit',marks.fire);campScene?.classList.toggle('map-lit',marks.fire);[fireLabel,fireButton].forEach(el=>{if(el){el.setAttribute('aria-pressed',String(marks.fire));el.textContent=t(marks.fire?'map.fireOff':'map.fireOn');}});}
+  function toggleFire(){marks.fire=!marks.fire;syncFire();$('#map-hint').textContent=t(marks.fire?'map.fireLit':'map.fireOut');invalidate();}
+  function clickMark(scene){
+    scene.classList.remove('map-clicked');void scene.getBoundingClientRect();scene.classList.add('map-clicked');
+    scene.addEventListener('animationend',()=>scene.classList.remove('map-clicked'),{once:true});
+  }
+  function bindFeedback(scene,controls){
+    scene.classList.add('map-interactive');
+    const b=scene.getBBox(),hit=document.createElementNS(NS,'rect');
+    for(const [k,v] of Object.entries({x:b.x,y:b.y,width:b.width,height:b.height,fill:'transparent',stroke:'none','pointer-events':'all'}))hit.setAttribute(k,v);
+    scene.insertBefore(hit,scene.firstChild);
+    const set=value=>{scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));};
+    [scene,...controls].forEach(el=>{el.addEventListener('pointerenter',()=>set(true));el.addEventListener('pointerleave',()=>set(false));el.addEventListener('focus',()=>set(true));el.addEventListener('blur',()=>set(false));});
+  }
   let active=0,live=playing,visible=false,following=playing,progress=.13;
   let current={x:0,y:0,w:1500,h:1120},target={...current};
   let request,last=performance.now(),drag=null,suppressClick=false;
@@ -87,7 +123,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     return view;
   }
   function focus(index) {
-    stopRide();onSelect(index);
+    stopRide();onSelect(index);clickMark(scenes[index]);
     const scene=scenes[index],b=scene.getBBox();
     // getCTM includes the current viewBox transform. Convert through the root.
     const localToRoot=svg.getCTM().inverse().multiply(scene.getCTM());
@@ -112,51 +148,73 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     chip.textContent=projects[index].title;
     chip.addEventListener('click',()=>focus(index));
     $('#map-projects').append(chip);chips.push(chip);
+    bindFeedback(scene,[label,chip]);
   });
   information.forEach(entry=>{
     entry.scene.classList.add('map-information-piece');
-    entry.scene.addEventListener('click',()=>{if(!suppressClick)onInfo(entry.id);});
+    const open=()=>{clickMark(entry.scene);onInfo(entry.id);};
+    entry.scene.addEventListener('click',()=>{if(!suppressClick)open();});
     const label=document.createElement('button');
     label.className='map-label info-label';
     label.textContent=entry.title;
     label.hidden=true;
     label.setAttribute('aria-label',t('map.openLabel',{title:entry.title}));
-    label.addEventListener('click',()=>onInfo(entry.id));
+    label.addEventListener('click',open);
     $('#map-labels').append(label);labels.push(label);
     const leader=document.createElementNS(NS,'path');
     leaderLayer.append(leader);leaders.push(leader);
     const link=document.createElement('button');
     link.textContent=entry.title;
-    link.addEventListener('click',()=>onInfo(entry.id));
+    link.addEventListener('click',open);
     $('#map-information').append(link);
+    bindFeedback(entry.scene,[label,link]);
   });
-  $('#map-open').addEventListener('click',()=>onOpen(active));
+  if(camp){
+    fireLabel=document.createElement('button');fireLabel.className='map-label map-action-label';fireLabel.hidden=true;
+    fireLabel.addEventListener('click',toggleFire);$('#map-labels').append(fireLabel);labels.push(fireLabel);
+    const leader=document.createElementNS(NS,'path');leaderLayer.append(leader);leaders.push(leader);
+    fireButton=document.createElement('button');fireButton.type='button';fireButton.className='map-fire-button';
+    fireButton.addEventListener('click',toggleFire);$('#map-ride').before(fireButton);
+    campScene.addEventListener('click',()=>{if(!suppressClick)toggleFire();});
+    bindFeedback(campScene,[fireLabel,fireButton]);syncFire();
+  }
+  svg.addEventListener('click',event=>{
+    if(suppressClick||event.target.closest('[data-role],.map-traveler'))return;
+    const p=rootPoint(event);
+    if(!canPlant(p))return;
+    if(marks.flowers.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<8))return;
+    if(marks.flowers.length>=120){marks.flowers.shift();fx.querySelector('.map-flower')?.remove();}
+    const mark={x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
+    marks.flowers.push(mark);flower(mark,true);$('#map-hint').textContent=t('map.planted');invalidate();
+  });
+  listen($('#map-open'),'click',()=>onOpen(active));
   const setView=(w,cx=current.x+current.w/2,cy=current.y+current.h/2)=>{
     stopRide();const h=w*1120/1500;target=limit({x:cx-w/2,y:cy-h/2,w,h});invalidate();
   };
-  $('#map-plus').addEventListener('click',()=>setView(current.w*.72));
-  $('#map-minus').addEventListener('click',()=>setView(current.w/ .72));
-  $('#map-reset').addEventListener('click',()=>{
+  listen($('#map-plus'),'click',()=>setView(current.w*.72));
+  listen($('#map-minus'),'click',()=>setView(current.w/ .72));
+  listen($('#map-reset'),'click',()=>{
     stopRide();target={x:0,y:0,w:1500,h:1120};
     $('#map-hint').textContent=t('map.free');invalidate();
   });
-  $('#map-ride').addEventListener('click',()=>{
+  listen($('#map-ride'),'click',()=>{
     following=!following;
     $('#map-ride').setAttribute('aria-pressed',String(following));
     $('#map-hint').textContent=following?t('map.following'):t('map.stopped');
     if(following&&!live)onPlay?.();
     invalidate();
   });
-  host.addEventListener('pointerdown',event=>{
+  listen(host,'pointerdown',event=>{
     if(event.target.closest('button')||event.button!==0)return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,view:{...current},moved:false};
     suppressClick=false;
   });
-  host.addEventListener('pointermove',event=>{
-    if(!drag||event.pointerId!==drag.id)return;
+  listen(host,'pointermove',event=>{
+    if(!drag){const scene=event.target.closest('[data-role]');host.dataset.mapTool=scene?.classList.contains('map-interactive')||event.target.closest('.map-label')?'target':!scene&&!event.target.closest('.map-traveler')&&canPlant(rootPoint(event))?'plant':'pan';return;}
+    if(event.pointerId!==drag.id)return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if(!drag.moved&&Math.hypot(dx,dy)<5)return;
-    drag.moved=true;suppressClick=true;stopRide();
+    drag.moved=true;suppressClick=true;stopRide();host.classList.add('map-dragging');
     host.setPointerCapture(event.pointerId);
     const scale=Math.min(host.clientWidth/current.w,host.clientHeight/current.h);
     target=limit({...drag.view,x:drag.view.x-dx/scale,y:drag.view.y-dy/scale});
@@ -165,9 +223,11 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
   const release=event=>{
     if(!drag||event.pointerId!==drag.id)return;
     if(host.hasPointerCapture(event.pointerId))host.releasePointerCapture(event.pointerId);
-    drag=null;
+    drag=null;host.classList.remove('map-dragging');
+    if(suppressClick)requestAnimationFrame(()=>{suppressClick=false;});
   };
-  host.addEventListener('pointerup',release);host.addEventListener('pointercancel',release);
+  listen(host,'pointerup',release);listen(host,'pointercancel',release);
+  listen(host,'pointerleave',()=>{if(!drag)delete host.dataset.mapTool;});
   const artwork=[...svg.querySelectorAll('[data-role]'),traveler];
   const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
   function updateLabels() {
@@ -223,7 +283,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     const point=river.getPointAtLength(progress*total);
     traveler.setAttribute('transform',`translate(${point.x} ${point.y})`);
     if(following){const w=660;target=limit({x:point.x-w/2,y:point.y-w*1120/3000,w,h:w*1120/1500});}
-    const ease=live ? .13 : 1;
+    const ease=reduced.matches?1:.13;
     let unsettled=false;
     for(const key of ['x','y','w','h']){
       const delta=target[key]-current[key];
@@ -234,14 +294,14 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     if(visible&&!document.hidden&&(live||unsettled))request=requestAnimationFrame(frame);
   }
   function invalidate(){if(request===undefined){last=performance.now();request=requestAnimationFrame(frame);}}
-  new ResizeObserver(invalidate).observe(host);
-  new IntersectionObserver(entries=>{
+  const resizeObserver=new ResizeObserver(invalidate);resizeObserver.observe(host);
+  const intersectionObserver=new IntersectionObserver(entries=>{
     visible=entries[0].isIntersecting;
     if(visible)invalidate();else if(request!==undefined){cancelAnimationFrame(request);request=undefined;}
-  }).observe(host);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&visible)invalidate();});
+  });intersectionObserver.observe(host);
+  listen(document,'visibilitychange',()=>{if(!document.hidden&&visible)invalidate();});
   $('#map-ride').setAttribute('aria-pressed',String(following));
   $('#map-hint').textContent=following?t('map.roaming'):t('map.free');
   select(0);invalidate();
-  return{select,motion(value){live=value;invalidate();}};
+  return{select,motion(value){live=value;invalidate();},destroy(){lifetime.abort();resizeObserver.disconnect();intersectionObserver.disconnect();if(request!==undefined)cancelAnimationFrame(request);fireButton?.remove();delete host.dataset.mapTool;host.classList.remove('map-dragging');}};
 }

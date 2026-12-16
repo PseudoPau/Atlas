@@ -134,7 +134,7 @@ dialog h2{font-size:38px}
 .masterplan-canvas>svg{display:block;width:100%;height:100%;overflow:visible}
 .masterplan-canvas>svg>g{stroke-linecap:round;stroke-linejoin:round}
 .map-piece{cursor:pointer;opacity:.7;transition:opacity .25s}
-.map-piece:hover,.map-piece.map-active{opacity:1;--map-strong:var(--blue);--map-fine:color-mix(in srgb,var(--blue) 65%,var(--paper))}
+.map-piece:hover:not(.map-active){opacity:1;--map-strong:var(--blue);--map-fine:color-mix(in srgb,var(--blue) 65%,var(--paper))}
 .map-labels{position:absolute;inset:0;pointer-events:none;z-index:2}
 .map-label{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;white-space:nowrap;padding:5px 9px;background:var(--paper);border:1px solid var(--line);font:12px var(--mono);color:var(--blue);line-height:1.3}
 .map-label::before{content:"";display:inline-block;width:5px;height:5px;margin-right:7px;border:1px solid currentColor;vertical-align:1px}
@@ -325,7 +325,6 @@ html[lang="zh-CN"] h1 em{font-family:var(--sans);font-style:normal;letter-spacin
 .map-viewport.map-dragging,.map-viewport.map-dragging *{cursor:grabbing!important}
 .map-interactive{transition:opacity .18s,filter .18s}
 .map-interactive.map-hover,.map-interactive.map-lit{opacity:1;--map-strong:var(--blue);--map-fine:var(--blue);filter:drop-shadow(0 0 1px var(--blue))}
-.map-interactive.map-active{opacity:1;--map-strong:var(--hot);--map-fine:var(--blue)}
 .map-label.map-hover,.map-label.info-label.map-hover,.map-index button.map-hover{color:var(--paper);background:var(--blue);border-color:var(--blue)}
 .map-label[aria-pressed="true"],.map-action-label[aria-pressed="true"]{border-color:var(--hot);color:var(--hot);background:var(--paper)}
 .map-label[aria-pressed="true"]::before{background:var(--hot);border-color:var(--hot)}
@@ -439,7 +438,7 @@ body.atlas-festive .hero-title-block .eyebrow{margin-bottom:30px}
 .map-hit-area{fill:transparent!important;stroke:none!important;filter:none!important;outline:none!important;pointer-events:all}
 .map-interactive,.map-interactive.map-hover,.map-interactive.map-lit,.map-interactive.map-active{filter:none}
 .map-piece.map-hover,.map-information-piece.map-hover,.map-interactive.map-hover,.map-interactive.cube-near-scene{opacity:1;--map-strong:var(--blue);--map-fine:var(--blue)}
-.map-interactive.map-active,.map-interactive.map-lit{opacity:1;--map-strong:var(--hot);--map-fine:var(--hot)}
+.map-interactive.map-lit{opacity:1;--map-strong:var(--hot);--map-fine:var(--hot)}
 .map-interactive.map-clicked{animation:atlas-object-ack .32s ease-out}
 @keyframes atlas-object-ack{0%,35%{--map-strong:var(--hot);--map-fine:var(--hot);opacity:1}100%{opacity:1}}
 .map-label,.map-label.info-label,.map-label.map-action-label{border-color:transparent;color:var(--blue);background:color-mix(in srgb,var(--paper) 92%,transparent);outline:none;box-shadow:none}
@@ -459,11 +458,8 @@ body.atlas-festive .title-ornament .title-hat{display:block;width:.36em;height:a
 body.atlas-festive .hero-title-block .eyebrow{margin-bottom:21px}
 @media(max-width:620px){body.atlas-festive .hero-title-block .eyebrow{margin-bottom:18px}}
 
-/* Negative selection uses the original SVG surfaces and linework; never a box. */
+/* Map-local paper token; no selection inversion. */
 .map-shell{--map-paper:var(--paper)}
-.map-interactive.map-active,.map-interactive.map-active.map-hover,.map-interactive.map-active.cube-near-scene{opacity:1;--map-paper:var(--blue);--map-wash:var(--blue);--map-strong:var(--paper);--map-fine:var(--paper);filter:none}
-.map-interactive.map-active.map-clicked{animation:atlas-negative-ack .26s ease-out}
-@keyframes atlas-negative-ack{from{opacity:.72}to{opacity:1}}
 .map-label[aria-pressed="true"]:not(.map-action-label),.map-index .map-projects button[aria-pressed="true"]{color:var(--blue);background:transparent;border-color:transparent}
 .map-label[aria-pressed="true"]:not(.map-action-label)::before{background:var(--blue);border-color:var(--blue)}
 .field-card .field-note-index #map-card-number{color:var(--blue)}
@@ -482,3 +478,8 @@ body.atlas-festive .title-first .title-hat{display:block;position:absolute;width
 .map-flower[data-species="1"] .flower-petal,.map-flower[data-species="3"] .flower-petal{stroke:color-mix(in srgb,var(--hot) 42%,var(--paper));fill:color-mix(in srgb,var(--hot) 10%,var(--paper))}
 .map-flower .flower-heart{fill:color-mix(in srgb,var(--hot) 52%,var(--paper));stroke:none}
 .map-flower .map-mark-glyph,.cube-near-flower .map-mark-glyph{transform-origin:0 0}
+
+/* Selection is line weight only: preserve the idle palette and opacity. */
+.map-interactive.map-active,.map-interactive.map-active.map-hover,.map-interactive.map-active.cube-near-scene{--map-paper:var(--paper);--map-strong:color-mix(in srgb,var(--blue) 85%,var(--paper));--map-fine:color-mix(in srgb,var(--blue) 50%,var(--paper));--map-wash:color-mix(in srgb,var(--blue) 5%,var(--paper));opacity:.7;filter:none;animation:none}
+.map-interactive.map-active .map-weightable{stroke-width:var(--atlas-selected-width)!important}
+.map-label[aria-pressed="true"]:not(.map-action-label),.map-index .map-projects button[aria-pressed="true"]{font-weight:650;text-decoration:none}

@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=atlas-lineweight-20261216';
+import {createMasterplan} from './masterplan.js?v=atlas-scene-fix-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-lineweight-20261216';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-scene-fix-20261216';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -331,7 +331,7 @@ async function rebuildMasterplan() {
   $('#map-information').replaceChildren();
   try {
     mapAPI = await createMasterplan({
-      projects,
+      projects:[...projects,{id:'spark',title:'Spark',type:t('spark.type'),subtitle:t('spark.summary'),case:informationPage('spark').link}],
       marks:mapMarks,
       t,
       onSelect: select,

@@ -458,3 +458,19 @@ body.atlas-festive .title-ornament .title-star{margin-top:.42em}
 body.atlas-festive .title-ornament .title-hat{display:block;width:.36em;height:auto;left:-.045em;top:-.095em;transform:rotate(-9deg);overflow:visible}
 body.atlas-festive .hero-title-block .eyebrow{margin-bottom:21px}
 @media(max-width:620px){body.atlas-festive .hero-title-block .eyebrow{margin-bottom:18px}}
+
+/* Negative selection uses the original SVG surfaces and linework; never a box. */
+.map-shell{--map-paper:var(--paper)}
+.map-interactive.map-active,.map-interactive.map-active.map-hover,.map-interactive.map-active.cube-near-scene{opacity:1;--map-paper:var(--blue);--map-wash:var(--blue);--map-strong:var(--paper);--map-fine:var(--paper);filter:none}
+.map-interactive.map-active.map-clicked{animation:atlas-negative-ack .26s ease-out}
+@keyframes atlas-negative-ack{from{opacity:.72}to{opacity:1}}
+.map-label[aria-pressed="true"]:not(.map-action-label),.map-index .map-projects button[aria-pressed="true"]{color:var(--blue);background:transparent;border-color:transparent}
+.map-label[aria-pressed="true"]:not(.map-action-label)::before{background:var(--blue);border-color:var(--blue)}
+.field-card .field-note-index #map-card-number{color:var(--blue)}
+.map-leaders .field-card-leader{stroke:var(--blue)}
+.map-leaders .field-card-anchor{fill:var(--blue)}
+@media(prefers-reduced-motion:reduce){.map-interactive.map-active.map-clicked{animation:none}}
+/* Hat sits on the rightmost glyph of the first title line. */
+.title-first{position:relative;display:inline-block}
+body.atlas-festive .title-first .title-hat{display:block;position:absolute;width:.62em;height:auto;right:-.075em;left:auto;top:-.25em;transform:rotate(14deg);transform-origin:50% 78%;overflow:visible;z-index:1}
+@media(max-width:620px){body.atlas-festive .title-first .title-hat{width:.55em;right:-.045em;top:-.21em}}

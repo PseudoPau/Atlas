@@ -1,5 +1,5 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=atlas-poi-tone-20261216';
+import {createMasterplan} from './masterplan.js?v=atlas-graybox-two-tone-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-about-20261216';
 

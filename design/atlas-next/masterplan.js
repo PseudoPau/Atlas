@@ -62,14 +62,13 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
       const envelope=scene.querySelector('#balloon > path[fill="var(--map-paper)"]');
       envelope?.style.setProperty('--atlas-negative-fill','32%');
     }
-    // Graybox: emphasize the five nested quarry terraces as distinct strata,
-    // rather than treating the whole excavation as a single flat tint.
+    // Graybox: group the quarry into two broad tonal masses, preserving
+    // the nested geometry without making each terrace a separate color.
     if(project.id==='graybox'){
-      const tones=[20,53,27,70,43];
+      const tones=[18,18,44,44,44];
       scene.querySelectorAll('#quarry-terraces > polygon').forEach((face,i)=>{
-        const tone=tones[i]??27;
+        const tone=tones[i]??44;
         face.style.setProperty('--atlas-negative-fill',tone+'%');
-        if(tone>=65)face.style.setProperty('--atlas-negative-stroke','var(--paper)');
       });
     }
   });

@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=atlas-visitor-20261216';
+import {createMasterplan} from './masterplan.js?v=atlas-guest-invite-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-visitor-20261216';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-guest-invite-20261216';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -83,7 +83,10 @@ let previewQuietUntil = 0;
 const mapMarks = {flowers:[],fire:false};
 // Guestbook is a local visit receipt, not analytics. No identity or network requests.
 const visitRecord={flowers:0,projects:new Set(),visibleMs:0,started:document.hidden?null:performance.now()};
-function recordProject(index){const id=projects[index]?.id??(index===projects.length?'spark':null);if(id)visitRecord.projects.add(id);}
+let guestInvited=false;
+function inviteGuest(){if(guestInvited)return;guestInvited=true;const button=$('#guestbook-invite');if(!button)return;button.classList.add('guest-invited');button.addEventListener('animationend',()=>button.classList.remove('guest-invited'),{once:true});}
+function recordProject(index){const id=projects[index]?.id??(index===projects.length?'spark':null);if(id){visitRecord.projects.add(id);inviteGuest();}}
+$('#guestbook-invite').addEventListener('click',()=>{guestInvited=true;informationDetails('guestbook');});
 function visitSeconds(){return Math.floor((visitRecord.visibleMs+(visitRecord.started===null?0:performance.now()-visitRecord.started))/1000);}
 document.addEventListener('visibilitychange',()=>{
   const now=performance.now();
@@ -395,7 +398,7 @@ async function rebuildMasterplan() {
       marks:mapMarks,
       t,
       onSelect: index=>{recordProject(index);select(index);},
-      onPlant: ()=>{visitRecord.flowers++;},
+      onPlant: ()=>{visitRecord.flowers++;inviteGuest();},
       onReview: index => {
         select(index);
         const row = document.querySelector(`[data-work-index="${index}"]`);

@@ -11,7 +11,7 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=interaction-20261216">
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=field-card-20261216">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -43,11 +43,15 @@
         <div id="map-viewport" class="map-viewport" role="group" aria-label="Atlas 交互总平面，可拖拽或用缩放按钮浏览" data-i18n-aria="map.label">
           <div id="masterplan-canvas" class="masterplan-canvas"></div>
           <div id="map-labels" class="map-labels"></div>
+          <aside id="map-card" class="field-card" aria-labelledby="map-focus-title" hidden>
+            <div class="field-card-tab"><span class="field-card-dot" aria-hidden="true"></span><span>ATLAS / FIELD NOTE</span><button id="map-card-close" type="button" aria-label="关闭图签" data-i18n-aria="map.cardClose">×</button></div>
+            <div class="field-card-body">
+              <div class="field-card-figure" aria-hidden="true"><span id="map-card-number"></span><div id="map-card-art"></div><span class="field-card-scale">FIG. / AXON</span></div>
+              <div class="field-card-copy"><span id="map-card-type"></span><h3 id="map-focus-title"></h3><p id="map-focus-summary"></p><span id="map-card-stage"></span></div>
+            </div>
+            <div class="field-card-actions"><button id="map-review" type="button"><span data-i18n="map.cardReview">项目与复盘</span><span aria-hidden="true">↓</span></button><a id="map-open" target="_blank" rel="noopener noreferrer"><span id="map-card-visit"></span><span aria-hidden="true">↗</span></a></div>
+          </aside>
         </div>
-        <aside class="map-focus" aria-label="当前区域" data-i18n-aria="map.selected">
-          <div class="map-focus-identity"><span class="eyebrow" data-i18n="map.current">当前区域</span><b id="map-focus-title">Graybox</b></div>
-          <p id="map-focus-summary">观看、替身、表征与造世界</p><button id="map-open" data-i18n="map.read">阅读作品 ＋</button>
-        </aside>
         <div class="map-toolbar"><p id="map-hint" aria-live="polite" data-i18n="map.loading">正在展开地图……</p><div><button id="map-motion" aria-pressed="true" aria-label="暂停沿河动画">Ⅱ</button><button id="map-minus" aria-label="缩小场地" data-i18n-aria="map.out">−</button><button id="map-reset" data-i18n="map.overview">总览</button><button id="map-plus" aria-label="放大场地" data-i18n-aria="map.in">＋</button><button id="map-ride" aria-pressed="false" data-i18n="map.ride">沿河漫游</button><a href="./map.html" target="_blank" rel="noopener noreferrer" data-i18n="map.original">完整地图</a></div></div>
       </div>
       <div class="map-index"><div class="map-projects" id="map-projects" aria-label="选择要靠近的作品" data-i18n-aria="map.projects"></div><nav class="map-information" id="map-information" aria-label="笔记与个人信息" data-i18n-aria="map.information"></nav></div>
@@ -81,7 +85,7 @@
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=interaction-20261216').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=field-card-20261216').catch(error => console.error(error));
     }
   </script>
 </body>

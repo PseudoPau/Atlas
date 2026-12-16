@@ -120,17 +120,12 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     g.setAttribute('transform',`translate(${p.x} ${p.y})`);g.classList.add('map-flower');g.dataset.x=p.x;g.dataset.y=p.y;
     const seed=(Math.imul(Math.round(p.x*100),73856093)^Math.imul(Math.round(p.y*100),19349663))>>>0;
     const noise=n=>((Math.imul(seed^(n*2654435761),1597334677)>>>0)%10000)/10000;
-    const size=.34+Math.pow(noise(1),1.45)*.34;
-    const tilt=(noise(2)-.5)*23;
-    const kind=Math.floor(noise(3)*4);
-    const stems=[
-      '<path class="flower-stem" d="M0 0Q-1-5 0-11M0-4Q-4-8-4-4M0-7Q4-10 4-6"/><path class="flower-petal" d="M0-11C-5-11-5-16-1-15C-2-20 4-19 3-15C8-16 7-10 3-11C4-6-2-7 0-11Z"/><circle class="flower-heart" cx="1" cy="-13" r="1.05"/>',
-      '<path class="flower-stem" d="M0 0Q1-6-1-12M0-5Q-5-9-4-5M0-8Q4-12 4-7"/><path class="flower-petal" d="M-1-12Q-7-11-6-18Q-2-17-1-15Q0-19 2-18Q6-12-1-12Z"/><path class="flower-vein" d="M-1-12L-2-16"/>',
-      '<path class="flower-stem" d="M0 0Q0-8-1-15M0-5L-4-9M0-9L4-13"/><circle class="flower-petal" cx="-4" cy="-10" r="2.3"/><circle class="flower-petal" cx="4" cy="-14" r="2.1"/><circle class="flower-petal" cx="-1" cy="-17" r="2.6"/>',
-      '<path class="flower-stem" d="M0 0Q-1-7 0-12M0-3Q5-7 5-4M0-6Q-5-11-5-7"/><path class="flower-petal" d="M0-12Q-7-12-4-17Q-1-18 0-15Q3-19 5-16Q6-12 0-12Z"/><circle class="flower-heart" cx="0" cy="-14" r=".9"/>'
-    ];
-    g.dataset.species=String(kind);g.style.setProperty('--flower-opacity',String(.68+noise(4)*.22));
-    g.innerHTML=`<g transform="rotate(${tilt.toFixed(1)}) scale(${size.toFixed(3)})"><g class="map-mark-glyph">${stems[kind]}</g></g>`;
+    const size=.25+Math.pow(noise(1),1.45)*.29;
+    const tilt=(noise(2)-.5)*110;
+    const kind=noise(3)<.72?'0':'1';
+    g.dataset.species=kind;g.style.setProperty('--flower-opacity',String(.68+noise(4)*.22));
+    // Same geometry and centre as the planting cursor; no stems or leaves.
+    g.innerHTML=`<g transform="rotate(${tilt.toFixed(1)}) scale(${size.toFixed(3)})"><g class="map-mark-glyph"><g transform="translate(-14 -14)"><path class="flower-petal" d="M14 11 C8 8 8 3.5 12 3.5 Q16 3.5 16 10 C20 4 25 7 23 11 Q22 14 18 14 C25 15 25 21 21 22 Q17 23 14 17 C12 24 6 23 5 19 Q4 15 10 14 C3 13 4 7 8 7 Q11 7 14 11Z"/><circle class="flower-heart" cx="14" cy="14" r="1.7"/></g></g></g>`;
     if(animate)g.classList.add('map-mark-new');fx.append(g);return g;
   }
   marks.flowers.forEach(p=>flower(p));

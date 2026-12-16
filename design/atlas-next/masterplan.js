@@ -129,7 +129,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   function syncFire(){fire?.classList.toggle('is-lit',marks.fire);campScene?.classList.toggle('map-lit',marks.fire);[fireLabel,fireButton].forEach(el=>{if(el){el.setAttribute('aria-pressed',String(marks.fire));el.textContent=t(marks.fire?'map.fireOff':'map.fireOn');}});}
   function toggleFire(){stopRide();if(campScene)approachScene(campScene);marks.fire=!marks.fire;syncFire();$('#map-hint').textContent=t(marks.fire?'map.fireLit':'map.fireOut');invalidate();}
   function clickMark(scene){
-    if(reduced.matches)return;
+    if(reduced.matches||scene.classList.contains('map-active'))return;
     scene.classList.remove('map-clicked');void scene.getBoundingClientRect();scene.classList.add('map-clicked');
     const done=event=>{if(event.target!==scene||!['atlas-object-ack','atlas-negative-ack'].includes(event.animationName))return;scene.classList.remove('map-clicked');scene.removeEventListener('animationend',done);};
     scene.addEventListener('animationend',done,{signal:lifetime.signal});
@@ -140,6 +140,15 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     for(const [k,v] of Object.entries({x:b.x,y:b.y,width:b.width,height:b.height,fill:'transparent',stroke:'none','pointer-events':'all'}))hit.setAttribute(k,v);
     hit.classList.add('map-hit-area');hit.setAttribute('aria-hidden','true');hit.setAttribute('focusable','false');
     scene.insertBefore(hit,scene.firstChild);
+    // Preserve each stroke's existing hierarchy, including inherited SVG widths.
+    for(const shape of scene.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse,use')){
+      if(shape===hit)continue;
+      const style=getComputedStyle(shape);
+      const width=parseFloat(style.strokeWidth);
+      if(style.stroke==='none'||!Number.isFinite(width)||width<=0)continue;
+      shape.style.setProperty('--atlas-selected-width',String(Number((width*1.7).toFixed(3))));
+      shape.classList.add('map-weightable');
+    }
     const hovered=new Set(),focused=new Set();
     const sync=()=>{const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));};
     [scene,...controls].forEach(el=>{
@@ -249,7 +258,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   cardAnchor.classList.add('field-card-anchor');cardAnchor.setAttribute('r','3');cardAnchor.setAttribute('visibility','hidden');leaderLayer.append(cardAnchor);
   function setActive(index) {
     active=index;
-    scenes.forEach((scene,i)=>scene.classList.toggle('map-active',i===index));
+    scenes.forEach((scene,i)=>{scene.classList.toggle('map-active',i===index);if(i===index)scene.classList.remove('map-clicked');});
     labels.slice(0,projects.length).forEach((label,i)=>label.setAttribute('aria-pressed',String(i===index)));
     chips.forEach((chip,i)=>chip.setAttribute('aria-pressed',String(i===index)));
     if(index===null){

@@ -25,9 +25,9 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   svg.querySelectorAll('*').forEach(el=>{
     [...el.attributes].filter(attr=>attr.name.startsWith('on')).forEach(attr=>el.removeAttribute(attr.name));
     const stroke=el.getAttribute('stroke');
-    if(stroke&&stroke!=='none')el.setAttribute('stroke',stroke==='#ffffff'?'var(--paper)':stroke==='#353b3b'?'var(--map-strong)':'var(--map-fine)');
+    if(stroke&&stroke!=='none')el.setAttribute('stroke',stroke==='#ffffff'?'var(--map-paper)':stroke==='#353b3b'?'var(--map-strong)':'var(--map-fine)');
     const fill=el.getAttribute('fill');
-    if(fill&&fill!=='none')el.setAttribute('fill',/^(#ffffff|white|#fafbf9|#f8f9f7|#f6f7f4)$/.test(fill)?'var(--paper)':/^(#353b3b|#737c77|#626a66)$/.test(fill)?'var(--map-strong)':'var(--map-wash)');
+    if(fill&&fill!=='none')el.setAttribute('fill',/^(#ffffff|white|#fafbf9|#f8f9f7|#f6f7f4)$/.test(fill)?'var(--map-paper)':/^(#353b3b|#737c77|#626a66)$/.test(fill)?'var(--map-strong)':'var(--map-wash)');
   });
   const sceneIDs={graybox:'scene-13',createjunior:'scene-08','spatial-canvas':'scene-07',sitescout:'scene-01',aicad:'scene-12',eveneedle:'scene-02',morphogenesis:'scene-16','what-if':'scene-what-if'};
   if(projects.some(project=>project.id==='what-if')){
@@ -35,7 +35,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     scene.id='scene-what-if';
     scene.setAttribute('transform','translate(1350 455)');
     scene.setAttribute('data-role','project');
-    scene.setAttribute('fill','var(--paper)');
+    scene.setAttribute('fill','var(--map-paper)');
     scene.setAttribute('stroke','var(--map-strong)');
     scene.setAttribute('stroke-width','1.1');
     scene.innerHTML='<path d="M-48 -27H48V27H-48Z M-48 -27L0 5 48 -27 M-48 27L-16 -6 M48 27L16 -6"/><path d="M0 -8V-43 M0 -43Q-15 -54 -27 -45 M0 -43Q15 -54 27 -45" fill="none"/><circle cx="-27" cy="-45" r="4"/><circle cx="27" cy="-45" r="4"/>';
@@ -53,12 +53,12 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   const camp=campScene?.querySelector('#camping');
   const labelScenes=[...scenes,...information.map(entry=>entry.scene),...(camp?[campScene]:[])];
   const site=svg.querySelector('#site');
-  site.setAttribute('fill','var(--paper)');
+  site.setAttribute('fill','var(--map-paper)');
   site.setAttribute('stroke','var(--map-fine)');
   const route=svg.querySelector('#river-route');
   const routePaths=[...route.querySelectorAll('path')];
   routePaths[0].setAttribute('stroke','var(--map-route)');
-  routePaths[1].setAttribute('stroke','var(--paper)');
+  routePaths[1].setAttribute('stroke','var(--map-paper)');
   routePaths[2].setAttribute('stroke','var(--blue)');
   const river=routePaths[0];
   svg.querySelectorAll('[data-role="wip"],#scene-number-reference').forEach(el=>el.remove());
@@ -116,7 +116,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   function clickMark(scene){
     if(reduced.matches)return;
     scene.classList.remove('map-clicked');void scene.getBoundingClientRect();scene.classList.add('map-clicked');
-    const done=event=>{if(event.target!==scene||event.animationName!=='atlas-object-ack')return;scene.classList.remove('map-clicked');scene.removeEventListener('animationend',done);};
+    const done=event=>{if(event.target!==scene||!['atlas-object-ack','atlas-negative-ack'].includes(event.animationName))return;scene.classList.remove('map-clicked');scene.removeEventListener('animationend',done);};
     scene.addEventListener('animationend',done,{signal:lifetime.signal});
   }
   function bindFeedback(scene,controls){

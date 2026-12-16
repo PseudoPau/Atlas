@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=living-cube-20261216';
+import {createMasterplan} from './masterplan.js?v=festive-cube-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=living-cube-20261216';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=festive-cube-20261216';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -59,6 +59,7 @@ function informationPage(kind) {
 }
 
 function applyStatic() {
+  const today=new Date();document.body.classList.toggle('atlas-festive',today.getMonth()===11&&today.getDate()>=15&&today.getDate()<=26);
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   document.body.dataset.lang = lang;
   document.title = 'Atlas — ' + t('hero.title');

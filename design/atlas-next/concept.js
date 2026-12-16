@@ -86,23 +86,43 @@ const visitRecord={flowers:0,projects:new Set(),visibleMs:0,started:document.hid
 let guestInvited=false;
 let guestViewed=false;
 let exitSuppressedUntil=0;
-function suppressExitInvite(){exitSuppressedUntil=performance.now()+4000;}
+let exitTimer=null;
+let lastInteriorMouse=-Infinity;
+let lastMouseMove=-Infinity;
+function cancelExitInvite(){if(exitTimer!==null){clearTimeout(exitTimer);exitTimer=null;}}
+function suppressExitInvite(){cancelExitInvite();exitSuppressedUntil=performance.now()+6000;}
 function isExitInviteEligible({viewed,hidden,focused,dialogOpen,suppressed,flowers,projects,seconds}){
-  return !viewed&&!hidden&&focused&&!dialogOpen&&!suppressed&&(flowers>0||projects>0||seconds>=45);
+  const meaningful=(flowers>0||projects>0);
+  return !viewed&&!hidden&&focused&&!dialogOpen&&!suppressed&&(seconds>=120||(seconds>=60&&meaningful));
 }
-// Link navigation is an intentional continuation of the visit, not exit intent.
-// Cover normal clicks, keyboard activation, modified clicks and middle-clicks.
+function exitEligible(){
+  return isExitInviteEligible({viewed:guestViewed,hidden:document.hidden,focused:document.hasFocus(),dialogOpen:$('#project-dialog').open,suppressed:performance.now()<exitSuppressedUntil,flowers:visitRecord.flowers,projects:visitRecord.projects.size,seconds:visitSeconds()});
+}
+// Navigation is not departure. Never intercept closing, refreshing or opening a project.
 function suppressLinkExit(event){
   if(event.target instanceof Element&&event.target.closest('a[href]'))suppressExitInvite();
 }
 for(const type of ['pointerdown','click','auxclick','contextmenu'])document.addEventListener(type,suppressLinkExit,true);
-// Do not use beforeunload, pagehide, blur or visibilitychange as triggers.
-// Only a desktop mouse leaving the upper viewport can suggest departure.
+window.addEventListener('blur',cancelExitInvite);
+window.addEventListener('focus',()=>{exitSuppressedUntil=Math.max(exitSuppressedUntil,performance.now()+2000);});
+document.addEventListener('visibilitychange',()=>{cancelExitInvite();if(!document.hidden)exitSuppressedUntil=Math.max(exitSuppressedUntil,performance.now()+2000);});
+document.addEventListener('pointermove',event=>{
+  if(!event.isTrusted||event.pointerType!=='mouse')return;
+  cancelExitInvite();
+  const now=performance.now();lastMouseMove=now;
+  if(event.clientY>=32)lastInteriorMouse=now;
+},{passive:true});
+document.addEventListener('pointerover',event=>{if(event.pointerType==='mouse')cancelExitInvite();},{passive:true});
 document.addEventListener('pointerout',event=>{
   if(!event.isTrusted||event.pointerType!=='mouse'||event.relatedTarget!==null||event.clientY>2||event.buttons!==0)return;
-  const dialog=$('#project-dialog');
-  if(!isExitInviteEligible({viewed:guestViewed,hidden:document.hidden,focused:document.hasFocus(),dialogOpen:dialog.open,suppressed:performance.now()<exitSuppressedUntil,flowers:visitRecord.flowers,projects:visitRecord.projects.size,seconds:visitSeconds()}))return;
-  informationDetails('guestbook');
+  const now=performance.now();
+  // A fresh trajectory from the page interior, not a stray pointerout near a header.
+  if(now-lastInteriorMouse>900||now-lastMouseMove>400||!exitEligible()||exitTimer!==null)return;
+  exitTimer=setTimeout(()=>{
+    exitTimer=null;
+    // Cancel if the visitor came back, switched tabs, clicked a link, or opened a dialog.
+    if(exitEligible())informationDetails('guestbook');
+  },300);
 });
 function inviteGuest(){if(guestInvited)return;guestInvited=true;const button=$('#guestbook-invite');if(!button)return;button.classList.add('guest-invited');button.addEventListener('animationend',()=>button.classList.remove('guest-invited'),{once:true});}
 function recordProject(index){const id=projects[index]?.id??(index===projects.length?'spark':null);if(id){visitRecord.projects.add(id);inviteGuest();}}
@@ -285,7 +305,7 @@ function projectDetails(index) {
 function informationDetails(kind) {
   stopGuestTimer();
   if(kind==='guestbook'){
-    guestViewed=true;guestInvited=true;
+    cancelExitInvite();guestViewed=true;guestInvited=true;
     renderGuestbook($('#dialog-body'));
     const dialog=$('#project-dialog');if(!dialog.open)dialog.showModal();return;
   }

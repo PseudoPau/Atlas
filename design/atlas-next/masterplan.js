@@ -98,9 +98,24 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   const riverSamples=Array.from({length:Math.ceil(total/8)+1},(_,n)=>river.getPointAtLength(Math.min(total,n*8)));
   const rootPoint=(event)=>{const matrix=svg.getScreenCTM();return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;};
   const canPlant=(p)=>{if(!p||p.x<0||p.x>1500||p.y<0||p.y>1120)return false;const matrix=site.getScreenCTM();if(!matrix)return false;const local=p.matrixTransform(svg.getScreenCTM()).matrixTransform(matrix.inverse());return site.isPointInFill(local)&&!riverSamples.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<14);};
+  // Stable, coordinate-seeded wildflowers: re-rendering or switching languages
+  // does not change their size, species, colour or tilt.
   function flower(p,animate=false){
-    const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${p.x} ${p.y})`);g.classList.add('map-flower');g.dataset.x=p.x;g.dataset.y=p.y;
-    g.innerHTML='<g class="map-mark-glyph"><path d="M0 1V10 M0 7Q-6 4-6 8 M0 8Q6 5 6 8"/><path d="M0 0C-11-2-7-11 0-5C7-11 11-2 0 0C7 6-7 6 0 0Z"/><circle cx="0" cy="-1" r="1.6" class="map-mark-accent"/></g>';
+    const g=document.createElementNS(NS,'g');
+    g.setAttribute('transform',`translate(${p.x} ${p.y})`);g.classList.add('map-flower');g.dataset.x=p.x;g.dataset.y=p.y;
+    const seed=(Math.imul(Math.round(p.x*100),73856093)^Math.imul(Math.round(p.y*100),19349663))>>>0;
+    const noise=n=>((Math.imul(seed^(n*2654435761),1597334677)>>>0)%10000)/10000;
+    const size=.34+Math.pow(noise(1),1.45)*.34;
+    const tilt=(noise(2)-.5)*23;
+    const kind=Math.floor(noise(3)*4);
+    const stems=[
+      '<path class="flower-stem" d="M0 0Q-1-5 0-11M0-4Q-4-8-4-4M0-7Q4-10 4-6"/><path class="flower-petal" d="M0-11C-5-11-5-16-1-15C-2-20 4-19 3-15C8-16 7-10 3-11C4-6-2-7 0-11Z"/><circle class="flower-heart" cx="1" cy="-13" r="1.05"/>',
+      '<path class="flower-stem" d="M0 0Q1-6-1-12M0-5Q-5-9-4-5M0-8Q4-12 4-7"/><path class="flower-petal" d="M-1-12Q-7-11-6-18Q-2-17-1-15Q0-19 2-18Q6-12-1-12Z"/><path class="flower-vein" d="M-1-12L-2-16"/>',
+      '<path class="flower-stem" d="M0 0Q0-8-1-15M0-5L-4-9M0-9L4-13"/><circle class="flower-petal" cx="-4" cy="-10" r="2.3"/><circle class="flower-petal" cx="4" cy="-14" r="2.1"/><circle class="flower-petal" cx="-1" cy="-17" r="2.6"/>',
+      '<path class="flower-stem" d="M0 0Q-1-7 0-12M0-3Q5-7 5-4M0-6Q-5-11-5-7"/><path class="flower-petal" d="M0-12Q-7-12-4-17Q-1-18 0-15Q3-19 5-16Q6-12 0-12Z"/><circle class="flower-heart" cx="0" cy="-14" r=".9"/>'
+    ];
+    g.dataset.species=String(kind);g.style.setProperty('--flower-opacity',String(.68+noise(4)*.22));
+    g.innerHTML=`<g transform="rotate(${tilt.toFixed(1)}) scale(${size.toFixed(3)})"><g class="map-mark-glyph">${stems[kind]}</g></g>`;
     if(animate)g.classList.add('map-mark-new');fx.append(g);return g;
   }
   marks.flowers.forEach(p=>flower(p));
@@ -354,7 +369,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     if(suppressClick||event.target.closest('[data-role],.map-traveler'))return;
     const p=rootPoint(event);
     if(!canPlant(p))return;
-    if(marks.flowers.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<8))return;
+    if(marks.flowers.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<4))return;
     if(marks.flowers.length>=120){marks.flowers.shift();fx.querySelector('.map-flower')?.remove();}
     const mark={x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
     marks.flowers.push(mark);flower(mark,true);$('#map-hint').textContent=t('map.planted');invalidate();

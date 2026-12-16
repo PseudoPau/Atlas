@@ -11,7 +11,7 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=atlas-visitor-20261216">
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=atlas-guest-invite-20261216">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -50,7 +50,7 @@
             <div class="field-card-actions"><button id="map-review" type="button"><span data-i18n="map.cardReview">项目与复盘</span><span aria-hidden="true">↓</span></button><a id="map-open" target="_blank" rel="noopener noreferrer"><span id="map-card-visit"></span><span aria-hidden="true">↗</span></a></div>
           </aside>
         </div>
-        <div class="map-toolbar"><p id="map-hint" aria-live="polite" data-i18n="map.loading">正在展开地图……</p><div><button id="map-motion" aria-pressed="true" aria-label="暂停沿河动画">Ⅱ</button><button id="map-minus" aria-label="缩小场地" data-i18n-aria="map.out">−</button><button id="map-reset" data-i18n="map.overview">总览</button><button id="map-plus" aria-label="放大场地" data-i18n-aria="map.in">＋</button><button id="map-ride" aria-pressed="false" data-i18n="map.ride">沿河漫游</button><a href="./map.html" target="_blank" rel="noopener noreferrer" data-i18n="map.original">完整地图</a></div></div>
+        <div class="map-toolbar"><p id="map-hint" aria-live="polite" data-i18n="map.loading">正在展开地图……</p><div><button id="map-motion" aria-pressed="true" aria-label="暂停沿河动画">Ⅱ</button><button id="map-minus" aria-label="缩小场地" data-i18n-aria="map.out">−</button><button id="map-reset" data-i18n="map.overview">总览</button><button id="map-plus" aria-label="放大场地" data-i18n-aria="map.in">＋</button><button id="map-ride" aria-pressed="false" data-i18n="map.ride">沿河漫游</button><a href="./map.html" target="_blank" rel="noopener noreferrer" data-i18n="map.original">完整地图</a><button id="guestbook-invite" class="guestbook-invite" type="button" aria-haspopup="dialog"><span class="guestbook-invite-hearts" aria-hidden="true">♥♥♥♥♥</span><span data-i18n="guestbook.invite">你的来访记录</span><span aria-hidden="true">↗</span></button></div></div>
       </div>
       <div class="map-index"><div class="map-projects" id="map-projects" aria-label="选择要靠近的作品" data-i18n-aria="map.projects"></div><nav class="map-information" id="map-information" aria-label="笔记与个人信息" data-i18n-aria="map.information"></nav></div>
     </section>
@@ -83,7 +83,7 @@
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=atlas-visitor-20261216').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=atlas-guest-invite-20261216').catch(error => console.error(error));
     }
   </script>
 </body>

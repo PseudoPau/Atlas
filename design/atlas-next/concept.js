@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=field-card-20261216';
+import {createMasterplan} from './masterplan.js?v=living-cube-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=field-card-20261216';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=living-cube-20261216';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -334,7 +334,6 @@ async function rebuildMasterplan() {
       marks:mapMarks,
       t,
       onSelect: select,
-      cardArt: pieceSVG,
       onReview: index => {
         select(index);
         const row = document.querySelector(`[data-work-index="${index}"]`);
@@ -342,6 +341,7 @@ async function rebuildMasterplan() {
       },
       onInfo: informationDetails,
       onPlay: () => { playing = true; updateMotion(); },
+      onToggleMotion: () => { playing = !playing; updateMotion(); },
       playing
     });
     select(currentIndex);

@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
-import {createMasterplan} from './masterplan.js?v=atlas-cube-float-20261216';
+import {createMasterplan} from './masterplan.js?v=atlas-visitor-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-cube-float-20261216';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-visitor-20261216';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -81,6 +81,56 @@ let lockedWork = 0;
 let mobileExpanded = true;
 let previewQuietUntil = 0;
 const mapMarks = {flowers:[],fire:false};
+// Guestbook is a local visit receipt, not analytics. No identity or network requests.
+const visitRecord={flowers:0,projects:new Set(),visibleMs:0,started:document.hidden?null:performance.now()};
+function recordProject(index){const id=projects[index]?.id??(index===projects.length?'spark':null);if(id)visitRecord.projects.add(id);}
+function visitSeconds(){return Math.floor((visitRecord.visibleMs+(visitRecord.started===null?0:performance.now()-visitRecord.started))/1000);}
+document.addEventListener('visibilitychange',()=>{
+  const now=performance.now();
+  if(document.hidden){if(visitRecord.started!==null)visitRecord.visibleMs+=now-visitRecord.started;visitRecord.started=null;}
+  else if(visitRecord.started===null)visitRecord.started=now;
+});
+let guestTimer=null;
+function stopGuestTimer(){if(guestTimer!==null){clearInterval(guestTimer);guestTimer=null;}}
+function renderGuestbook(container){
+  const title=element('h2',t('guestbook.title'),'guest-title');title.id='dialog-title';
+  const hearts=element('p','♥ ♥ ♥ ♥ ♥','guest-hearts');hearts.setAttribute('aria-label',t('guestbook.hearts'));
+  const card=element('div','','guest-receipt');
+  const counters=element('dl','','guest-stats');
+  const add=(label,value)=>{const unit=element('div','','guest-stat');const dt=element('dt',label);const dd=element('dd',String(value));unit.append(dt,dd);counters.append(unit);return dd;};
+  add(t('guestbook.flowers'),visitRecord.flowers);
+  add(t('guestbook.projects'),visitRecord.projects.size);
+  const clock=add(t('guestbook.time'),'');
+  const update=()=>{const s=visitSeconds();clock.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+  update();
+  const list=element('div','','guest-visited');
+  list.append(element('p',t('guestbook.visited'),'guest-label'));
+  const names=[...visitRecord.projects].map(id=>id==='spark'?'Spark':projects.find(p=>p.id===id)?.title).filter(Boolean);
+  list.append(element('p',names.join(' · ')||t('guestbook.none')));
+  card.append(counters,list);
+  container.replaceChildren(element('p','GUESTBOOK / ATLAS','eyebrow'),title,hearts,card,element('p',t('guestbook.thanks'),'guest-thanks'),element('p',t('guestbook.local'),'guest-local'));
+  stopGuestTimer();guestTimer=setInterval(update,1000);
+}
+async function openCV(){
+  // Only open a real PDF once the published asset is available.
+  const url=new URL('../../assets/cv.pdf',import.meta.url);
+  const container=$('#dialog-body'),title=element('h2','CV');title.id='dialog-title';
+  container.replaceChildren(title,element('p',t('cv.loading')));
+  const dialog=$('#project-dialog');if(!dialog.open)dialog.showModal();
+  try{
+    const response=await fetch(url,{method:'HEAD',cache:'no-cache'});
+    if(!response.ok||!String(response.headers.get('content-type')).includes('application/pdf'))throw Error('PDF unavailable');
+    if(!dialog.open||container.firstChild!==title)return;
+    const actions=element('div','','dialog-links');
+    const view=element('a',t('cv.view')+' ↗');view.href=url.href;view.target='_blank';view.rel='noopener noreferrer';
+    const download=element('a',t('cv.download')+' ↓');download.href=url.href;download.download='ZhangWei_CV.pdf';
+    actions.append(view,download);
+    const embed=document.createElement('object');embed.type='application/pdf';embed.data=url.href;embed.className='cv-preview';embed.append(element('p',t('cv.view')));
+    container.replaceChildren(title,actions,embed);
+  }catch{
+    if(dialog.open&&container.firstChild===title)container.replaceChildren(title,element('p',t('cv.unavailable')));
+  }
+}
 function centerWork(item) {
   previewQuietUntil = performance.now()+900;
   const reader = $('#work-reader');
@@ -210,6 +260,16 @@ function projectDetails(index) {
 }
 
 function informationDetails(kind) {
+  stopGuestTimer();
+  if(kind==='guestbook'){
+    renderGuestbook($('#dialog-body'));
+    const dialog=$('#project-dialog');if(!dialog.open)dialog.showModal();return;
+  }
+  if(kind==='cv'){openCV();return;}
+  if(kind==='about'){
+    $('#about').scrollIntoView({behavior:motionQuery.matches?'instant':'smooth',block:'start'});
+    return;
+  }
   if (kind === 'github') {
     window.open('https://github.com/PseudoPau', '_blank', 'noopener,noreferrer');
     return;
@@ -237,6 +297,7 @@ function informationDetails(kind) {
 bindProjectView($('#dialog-body'));
 
 $('.dialog-close').addEventListener('click', () => $('#project-dialog').close());
+$('#project-dialog').addEventListener('close',stopGuestTimer);
 $('#project-dialog').addEventListener('click', event => {
   if (event.target !== event.currentTarget) return;
   const rect = event.currentTarget.getBoundingClientRect();
@@ -307,9 +368,8 @@ function renderWorkList() {
       if (narrowWork.matches && lockedWork === index && mobileExpanded) {
         mobileExpanded=false; preview(index); placeReader(); return;
       }
-      if (index === projects.length) {
-        lockedWork=index; mobileExpanded=true; preview(index); placeReader();
-      } else select(index);
+      recordProject(index);
+      select(index);
       centerWork(item);
     });
     item.append(entry);
@@ -334,7 +394,8 @@ async function rebuildMasterplan() {
       projects:[...projects,{id:'spark',title:'Spark',type:t('spark.type'),subtitle:t('spark.summary'),case:informationPage('spark').link}],
       marks:mapMarks,
       t,
-      onSelect: select,
+      onSelect: index=>{recordProject(index);select(index);},
+      onPlant: ()=>{visitRecord.flowers++;},
       onReview: index => {
         select(index);
         const row = document.querySelector(`[data-work-index="${index}"]`);
@@ -366,7 +427,7 @@ async function setLang(next) {
   updateMotion();
   updateTheme();
   updateMasterplanLanguage();
-  select(Math.min(currentIndex, projects.length - 1));
+  select(Math.min(currentIndex, projects.length));
 }
 
 function updateMasterplanLanguage() {

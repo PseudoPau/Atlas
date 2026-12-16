@@ -11,7 +11,7 @@ function transition(s,event){
 }
 function clickIntent(s){return s.mode==='parked'?'return':s.running?'pause':'resume';}
 
-export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay,onToggleMotion,playing,marks={flowers:[],fire:false},t:translate}) {
+export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay,onToggleMotion,onPlant,playing,marks={flowers:[],fire:false},t:translate}) {
   const t=typeof translate==='function'?translate:(key,values={})=>key+JSON.stringify(values);
   const $=selector=>document.querySelector(selector);
   const host=$('#map-viewport');
@@ -414,7 +414,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     if(marks.flowers.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<4))return;
     if(marks.flowers.length>=120){marks.flowers.shift();fx.querySelector('.map-flower')?.remove();}
     const mark={x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
-    marks.flowers.push(mark);flower(mark,true);$('#map-hint').textContent=t('map.planted');invalidate();
+    marks.flowers.push(mark);flower(mark,true);onPlant?.();$('#map-hint').textContent=t('map.planted');invalidate();
   });
   listen($('#map-card-close'),'click',()=>{clearSelection(true);$('#map-hint').textContent=t('map.free');});
   listen($('#map-review'),'click',()=>{if(active!==null)onReview(active);});

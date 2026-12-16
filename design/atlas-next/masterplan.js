@@ -88,7 +88,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   traveler.classList.add('map-traveler');
   traveler.innerHTML=`
     <ellipse class="cube-shadow" cx="0" cy="9" rx="12" ry="4" fill="var(--blue)" opacity=".12"/>
-    <g class="cube-boat"><path d="M-16 6H16L10 14H-10Z" fill="var(--paper)" stroke="var(--blue)" stroke-width=".8"/><path d="M-16 6L-10 10H10L16 6" fill="none" stroke="var(--blue)" stroke-width=".6"/></g>
+
     <g class="cube-pose">
       <path d="M-9-5 0-10 9-5 0 0Z" fill="var(--hot)"/>
       <path d="M-9-5 0 0v11L-9 6Z" fill="var(--hot)"/>

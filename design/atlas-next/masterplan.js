@@ -1,7 +1,7 @@
 const NS='http://www.w3.org/2000/svg';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 
-export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,playing,marks={flowers:[],fire:false},t:translate}) {
+export async function createMasterplan({projects,onSelect,onReview,cardArt,onInfo,onPlay,playing,marks={flowers:[],fire:false},t:translate}) {
   const t=typeof translate==='function'?translate:(key,values={})=>key+JSON.stringify(values);
   const $=selector=>document.querySelector(selector);
   const host=$('#map-viewport');
@@ -98,7 +98,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     const set=value=>{scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));};
     [scene,...controls].forEach(el=>{el.addEventListener('pointerenter',()=>set(true));el.addEventListener('pointerleave',()=>set(false));el.addEventListener('focus',()=>set(true));el.addEventListener('blur',()=>set(false));});
   }
-  let active=0,live=playing,visible=false,following=playing,progress=.13;
+  let active=null,live=playing,visible=false,following=playing,progress=.13;
   let current={x:0,y:0,w:1500,h:1120},target={...current};
   let request,last=performance.now(),drag=null,suppressClick=false;
   const labels=[],chips=[],leaders=[];
@@ -107,15 +107,62 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
   leaderLayer.setAttribute('aria-hidden','true');
   $('#map-labels').append(leaderLayer);
   function stopRide(){following=false;$('#map-ride').setAttribute('aria-pressed','false');}
-  function select(index) {
+  const card=$('#map-card'), visit=$('#map-open');
+  const cardLeader=document.createElementNS(NS,'path');
+  cardLeader.classList.add('field-card-leader');leaderLayer.append(cardLeader);
+  const cardAnchor=document.createElementNS(NS,'circle');
+  cardAnchor.classList.add('field-card-anchor');cardAnchor.setAttribute('r','3');cardAnchor.setAttribute('visibility','hidden');leaderLayer.append(cardAnchor);
+  function setActive(index) {
     active=index;
-    $('#map-open').textContent=projects[index].id==='morphogenesis'?t('work.open')+' ↗':t('map.read');
-    $('#map-focus-title').textContent=projects[index].title;
-    $('#map-focus-summary').textContent=projects[index].subtitle;
     scenes.forEach((scene,i)=>scene.classList.toggle('map-active',i===index));
     labels.slice(0,projects.length).forEach((label,i)=>label.setAttribute('aria-pressed',String(i===index)));
     chips.forEach((chip,i)=>chip.setAttribute('aria-pressed',String(i===index)));
+    if(index===null){
+      card.hidden=true;cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');
+    }else{
+      const p=projects[index];
+      $('#map-card-number').textContent=String(index+1).padStart(2,'0');
+      $('#map-card-art').innerHTML=cardArt(p.id);
+      $('#map-card-type').textContent=p.type||'';
+      $('#map-card-stage').textContent=p.stageLabel||'';
+      $('#map-focus-title').textContent=p.title;
+      $('#map-focus-summary').textContent=p.subtitle;
+      const url=[p.case,...(p.links??[]).map(link=>link.url)].find(value=>/^https:\/\//.test(value??''));
+      visit.hidden=!url;
+      if(url){visit.href=url;$('#map-card-visit').textContent=p.case?t('work.open'):t('map.cardSource');}else visit.removeAttribute('href');
+      card.hidden=false;
+      card.style.visibility='hidden';
+      card.classList.remove('field-card-arrive');void card.offsetWidth;card.classList.add('field-card-arrive');
+    }
     invalidate();
+  }
+  function clearSelection(restoreFocus=false){
+    if(active===null)return;
+    const index=active;setActive(null);
+    if(restoreFocus)chips[index]?.focus({preventScroll:true});
+  }
+  function select(index){if(active!==null&&active!==index)clearSelection();}
+  function positionCard(rect,box){
+    if(active===null)return null;
+    if(box.right<0||box.left>rect.width||box.bottom<0||box.top>rect.height){
+      card.style.visibility='hidden';cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');return null;
+    }
+    const w=card.offsetWidth,h=card.offsetHeight,narrow=rect.width<620;
+    let x,y;
+    if(narrow){x=clamp((box.left+box.right-w)/2,12,rect.width-w-12);y=rect.height-h-12;}
+    else{
+      const right=box.right+28,left=box.left-w-28;
+      x=right+w<rect.width-12?right:left>=12?left:rect.width-w-12;
+      y=clamp((box.top+box.bottom-h)/2,16,rect.height-h-16);
+    }
+    card.style.left=x+'px';card.style.top=y+'px';card.style.visibility='visible';
+    const startX=clamp(x+w/2,box.left,box.right),startY=clamp(y+h/2,box.top,box.bottom);
+    const endX=narrow?clamp(startX,x+12,x+w-12):x>startX?x:x+w;
+    const endY=narrow?y:clamp(startY,y+16,y+h-16);
+    const bendX=narrow?startX:(startX+endX)/2,bendY=narrow?(startY+endY)/2:startY;
+    cardLeader.setAttribute('d',narrow?`M${startX} ${startY}V${bendY}H${endX}V${endY}`:`M${startX} ${startY}H${bendX}V${endY}H${endX}`);
+    cardAnchor.setAttribute('cx',startX);cardAnchor.setAttribute('cy',startY);cardAnchor.setAttribute('visibility','visible');
+    return{left:x-6,right:x+w+6,top:y-6,bottom:y+h+6};
   }
   function limit(view) {
     view.w=clamp(view.w,360,1500);view.h=view.w*1120/1500;
@@ -123,13 +170,19 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     return view;
   }
   function focus(index) {
-    stopRide();onSelect(index);clickMark(scenes[index]);
+    if(active===index){clearSelection();$('#map-hint').textContent=t('map.free');return;}
+    stopRide();setActive(index);onSelect(index);clickMark(scenes[index]);
     const scene=scenes[index],b=scene.getBBox();
     // getCTM includes the current viewBox transform. Convert through the root.
     const localToRoot=svg.getCTM().inverse().multiply(scene.getCTM());
     const point=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(localToRoot);
     const w=700,h=w*1120/1500;
-    target=limit({x:point.x-w/2,y:point.y-h/2,w,h});
+    const scale=Math.min(host.clientWidth/w,host.clientHeight/h)||1;
+    const narrow=host.clientWidth<620;
+    // Frame the object and its note together, not just the geometry.
+    const dx=narrow?0:Math.min(110,host.clientWidth*.13)/scale;
+    const dy=narrow?Math.min(90,host.clientHeight*.18)/scale:0;
+    target=limit({x:point.x-w/2+dx,y:point.y-h/2+dy,w,h});
     $('#map-hint').textContent=t('map.focus',{title:projects[index].title});
     invalidate();
   }
@@ -152,7 +205,7 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
   });
   information.forEach(entry=>{
     entry.scene.classList.add('map-information-piece');
-    const open=()=>{clickMark(entry.scene);onInfo(entry.id);};
+    const open=()=>{clearSelection();clickMark(entry.scene);onInfo(entry.id);};
     entry.scene.addEventListener('click',()=>{if(!suppressClick)open();});
     const label=document.createElement('button');
     label.className='map-label info-label';
@@ -187,30 +240,34 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
     const mark={x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
     marks.flowers.push(mark);flower(mark,true);$('#map-hint').textContent=t('map.planted');invalidate();
   });
-  listen($('#map-open'),'click',()=>onOpen(active));
+  listen($('#map-card-close'),'click',()=>{clearSelection(true);$('#map-hint').textContent=t('map.free');});
+  listen($('#map-review'),'click',()=>{if(active!==null)onReview(active);});
+  listen(document,'keydown',event=>{
+    if(event.key==='Escape'&&active!==null&&!$('#project-dialog').open){clearSelection(card.contains(document.activeElement));$('#map-hint').textContent=t('map.free');}
+  });
   const setView=(w,cx=current.x+current.w/2,cy=current.y+current.h/2)=>{
     stopRide();const h=w*1120/1500;target=limit({x:cx-w/2,y:cy-h/2,w,h});invalidate();
   };
   listen($('#map-plus'),'click',()=>setView(current.w*.72));
   listen($('#map-minus'),'click',()=>setView(current.w/ .72));
   listen($('#map-reset'),'click',()=>{
-    stopRide();target={x:0,y:0,w:1500,h:1120};
+    stopRide();clearSelection();target={x:0,y:0,w:1500,h:1120};
     $('#map-hint').textContent=t('map.free');invalidate();
   });
   listen($('#map-ride'),'click',()=>{
-    following=!following;
+    following=!following;if(following)clearSelection();
     $('#map-ride').setAttribute('aria-pressed',String(following));
     $('#map-hint').textContent=following?t('map.following'):t('map.stopped');
     if(following&&!live)onPlay?.();
     invalidate();
   });
   listen(host,'pointerdown',event=>{
-    if(event.target.closest('button')||event.button!==0)return;
+    if(event.target.closest('button,.field-card')||event.button!==0)return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,view:{...current},moved:false};
     suppressClick=false;
   });
   listen(host,'pointermove',event=>{
-    if(!drag){const scene=event.target.closest('[data-role]');host.dataset.mapTool=scene?.classList.contains('map-interactive')||event.target.closest('.map-label')?'target':!scene&&!event.target.closest('.map-traveler')&&canPlant(rootPoint(event))?'plant':'pan';return;}
+    if(!drag){if(event.target.closest('.field-card')){delete host.dataset.mapTool;return;}const scene=event.target.closest('[data-role]');host.dataset.mapTool=scene?.classList.contains('map-interactive')||event.target.closest('.map-label')?'target':!scene&&!event.target.closest('.map-traveler')&&canPlant(rootPoint(event))?'plant':'pan';return;}
     if(event.pointerId!==drag.id)return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if(!drag.moved&&Math.hypot(dx,dy)<5)return;
@@ -239,7 +296,10 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
       return{left:b.left-rect.left-9,right:b.right-rect.left+9,top:b.top-rect.top-9,bottom:b.bottom-rect.top+9};
     };
     const obstacles=artwork.map(localBox);
+    const cardBounds=active===null?null:positionCard(rect,localBox(scenes[active]));
+    if(cardBounds)obstacles.push(cardBounds);
     labelScenes.forEach((scene,i)=>{
+      if(i===active&&cardBounds){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
       const box=localBox(scene);
       const x=(box.left+box.right)/2,y=box.top;
       labels[i].hidden=box.right<8||box.left>rect.width-8||box.bottom<55||box.top>rect.height-8;
@@ -302,6 +362,6 @@ export async function createMasterplan({projects,onSelect,onOpen,onInfo,onPlay,p
   listen(document,'visibilitychange',()=>{if(!document.hidden&&visible)invalidate();});
   $('#map-ride').setAttribute('aria-pressed',String(following));
   $('#map-hint').textContent=following?t('map.roaming'):t('map.free');
-  select(0);invalidate();
-  return{select,motion(value){live=value;invalidate();},destroy(){lifetime.abort();resizeObserver.disconnect();intersectionObserver.disconnect();if(request!==undefined)cancelAnimationFrame(request);fireButton?.remove();delete host.dataset.mapTool;host.classList.remove('map-dragging');}};
+  setActive(null);invalidate();
+  return{select,motion(value){live=value;invalidate();},destroy(){clearSelection();lifetime.abort();resizeObserver.disconnect();intersectionObserver.disconnect();if(request!==undefined)cancelAnimationFrame(request);fireButton?.remove();delete host.dataset.mapTool;host.classList.remove('map-dragging');}};
 }

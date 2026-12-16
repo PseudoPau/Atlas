@@ -414,9 +414,9 @@ html[lang="zh-CN"] h1 em{font-family:var(--sans);font-style:normal;letter-spacin
 @media(prefers-reduced-motion:reduce){.field-card-arrive,.cube-moving .cube-ripple,.cube-near-flower .map-mark-glyph{animation:none}}
 
 /* Living Cube: body, pose, temporary performance, accessories. */
-.cube-pose,.cube-boat,.cube-muscles,.cube-sleep,.cube-sparks,.cube-warmth,.cube-wakes{pointer-events:none}
-.cube-boat,.cube-muscles,.cube-sleep,.cube-sparks,.cube-warmth{display:none}
-.cube-water .cube-boat,.cube-warm .cube-warmth,.map-traveler[data-show="flex"] .cube-muscles,.map-traveler[data-show="sleep"] .cube-sleep,.map-traveler[data-show="celebrate"] .cube-sparks{display:inline}
+.cube-pose,.cube-muscles,.cube-sleep,.cube-sparks,.cube-warmth,.cube-wakes{pointer-events:none}
+.cube-muscles,.cube-sleep,.cube-sparks,.cube-warmth{display:none}
+.cube-warm .cube-warmth,.map-traveler[data-show="flex"] .cube-muscles,.map-traveler[data-show="sleep"] .cube-sleep,.map-traveler[data-show="celebrate"] .cube-sparks{display:inline}
 .cube-water .cube-pose{transform-origin:0 0}
 .map-traveler{touch-action:none;user-select:none}
 .map-traveler:focus-visible .cube-touch{stroke:var(--blue);stroke-width:1;stroke-dasharray:2 2;outline:none}

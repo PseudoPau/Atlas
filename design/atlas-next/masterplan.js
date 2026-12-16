@@ -36,6 +36,28 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   const sparkScene=svg.querySelector('#scene-15');
   if(sparkScene){sparkScene.dataset.role='project';sparkScene.dataset.project='Spark';}
   const scenes=projects.map(project=>svg.querySelector(`#${sceneIDs[project.id]}`));
+  // Selection is semantic, not a blanket inversion of every filled path.
+  // Primary solids may reverse; broad terrain, platforms and water stay light.
+  // Unlisted groups are context, including figures, trees and vehicles.
+  const negativeScopes={
+    sitescout:{solid:['#balloon'],soft:['#field']},
+    eveneedle:{soft:['#eveneedle-art']},
+    'spatial-canvas':{solid:['#stage'],soft:['#tiered-seating']},
+    createjunior:{solid:['#workbenches'],soft:['#workshop-floor']},
+    aicad:{solid:['#dish','#antenna-support'],soft:['#foundation']},
+    graybox:{soft:['#quarry-terraces','#mountain-contours']},
+    'what-if':{solid:['#production-buildings']},
+    spark:{solid:['#radial-ride ellipse[rx="12"]'],soft:['#radial-ride']},
+    morphogenesis:{solid:['#waterfowl'],soft:['#pond']}
+  };
+  // Record these roles before the original SVG IDs are namespaced.
+  projects.forEach((project,index)=>{
+    const scene=scenes[index],scope=negativeScopes[project.id]??{};
+    if(!scene)return;
+    for(const role of ['soft','solid'])for(const selector of scope[role]??[]){
+      for(const node of scene.querySelectorAll(selector))node.dataset.negativeScope=role;
+    }
+  });
   const information=[
     {id:'cv',title:'CV',sceneID:'scene-09'},
     {id:'about',title:'About',sceneID:'scene-18'},
@@ -135,29 +157,39 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     for(const [k,v] of Object.entries({x:b.x,y:b.y,width:b.width,height:b.height,fill:'transparent',stroke:'none','pointer-events':'all'}))hit.setAttribute(k,v);
     hit.classList.add('map-hit-area');hit.setAttribute('aria-hidden','true');hit.setAttribute('focusable','false');
     scene.insertBefore(hit,scene.firstChild);
-    // A negative drawing needs two roles: filled surfaces and freestanding
-    // lines. A fine contrasting under-stroke keeps both legible on either ground.
+    // Retain original alpha and the line hierarchy. Never create a filled
+    // area from an open path, a decorative outline, or a transparent hit area.
     const inherited=(shape,key)=>{for(let p=shape;p&&p!==svg;p=p.parentElement){if(p.hasAttribute(key))return p.getAttribute(key);}return null;};
     for(const shape of [...scene.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse,use')]){
-      if(shape===hit||shape.closest('[data-layer="scene-outline"]'))continue;
-      const style=getComputedStyle(shape),width=parseFloat(style.strokeWidth);
+      if(shape===hit||shape.closest('[data-layer]'))continue;
+      const scope=shape.closest('[data-negative-scope]')?.dataset.negativeScope;
+      if(!scope)continue;
+      const style=getComputedStyle(shape),width=parseFloat(style.strokeWidth),alpha=parseFloat(style.fillOpacity);
       const hasStroke=style.stroke!=='none'&&Number.isFinite(width)&&width>0&&parseFloat(style.strokeOpacity)>0;
       const fillRole=inherited(shape,'fill');
-      const hasFill=!['line','polyline'].includes(shape.localName)&&style.fill!=='none'&&parseFloat(style.fillOpacity)>0&&fillRole!=='transparent';
-      if(hasFill)shape.classList.add(fillRole==='var(--map-strong)'?'map-negative-dark':'map-negative-face');
+      const hasFill=!['line','polyline'].includes(shape.localName)&&Boolean(fillRole)&&fillRole!=='none'&&fillRole!=='transparent'&&style.fill!=='none'&&alpha>0;
+      // Closed or explicitly filled artwork only. The source already defines
+      // its actual face, so we never close a contour or add a background.
+      const dark=fillRole==='var(--map-strong)';
+      const solid=scope==='solid'&&hasFill&&alpha>=.7;
+      const soft=hasFill&&!dark&&!solid;
+      if(soft)shape.classList.add('map-negative-soft');
+      if(solid)shape.classList.add(dark?'map-negative-dark':'map-negative-face',...(fillRole==='var(--map-wash)'?['map-negative-shaded']:[]));
       if(hasStroke){
-        const lightFace=hasFill&&fillRole!=='var(--map-strong)';
-        shape.classList.add(lightFace?'map-negative-face-edge':'map-negative-line');
-        const casing=shape.cloneNode(false);
-        casing.removeAttribute('id');casing.removeAttribute('class');casing.removeAttribute('style');
-        casing.classList.add('map-negative-casing',lightFace?'map-negative-casing-blue':'map-negative-casing-paper');
-        casing.setAttribute('aria-hidden','true');casing.setAttribute('pointer-events','none');
-        casing.style.setProperty('--atlas-casing-width',String(Number((width*2.15).toFixed(3))));
-        casing.style.setProperty('--atlas-casing-dash',style.strokeDasharray);
-        shape.parentNode.insertBefore(casing,shape);
-      }else if(hasFill&&fillRole==='var(--map-strong)'){
-        shape.classList.add('map-negative-dark-dot');
-      }
+        shape.style.setProperty('--atlas-emphasis-width',String(Number((width*1.32).toFixed(3))));
+        shape.classList.add('map-negative-emphasis');
+        if(scope==='solid'){
+          const lightFace=solid&&!dark;
+          shape.classList.add(lightFace?'map-negative-face-edge':'map-negative-line');
+          const casing=shape.cloneNode(false);
+          casing.removeAttribute('id');casing.removeAttribute('class');casing.removeAttribute('style');
+          casing.classList.add('map-negative-casing',lightFace?'map-negative-casing-blue':'map-negative-casing-paper');
+          casing.setAttribute('aria-hidden','true');casing.setAttribute('pointer-events','none');
+          casing.style.setProperty('--atlas-casing-width',String(Number((width*1.95).toFixed(3))));
+          casing.style.setProperty('--atlas-casing-dash',style.strokeDasharray);
+          shape.parentNode.insertBefore(casing,shape);
+        }
+      }else if(solid&&dark)shape.classList.add('map-negative-dark-dot');
     }
     const hovered=new Set(),focused=new Set();
     const sync=()=>{const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));};

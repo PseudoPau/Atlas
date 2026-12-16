@@ -11,7 +11,7 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=field-card-20261216">
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=living-cube-20261216">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -44,10 +44,8 @@
           <div id="masterplan-canvas" class="masterplan-canvas"></div>
           <div id="map-labels" class="map-labels"></div>
           <aside id="map-card" class="field-card" aria-labelledby="map-focus-title" hidden>
-            <div class="field-card-tab"><span class="field-card-dot" aria-hidden="true"></span><span>ATLAS / FIELD NOTE</span><button id="map-card-close" type="button" aria-label="关闭图签" data-i18n-aria="map.cardClose">×</button></div>
             <div class="field-card-body">
-              <div class="field-card-figure" aria-hidden="true"><span id="map-card-number"></span><div id="map-card-art"></div><span class="field-card-scale">FIG. / AXON</span></div>
-              <div class="field-card-copy"><span id="map-card-type"></span><h3 id="map-focus-title"></h3><p id="map-focus-summary"></p><span id="map-card-stage"></span></div>
+              <div class="field-card-copy"><div class="field-note-index"><span id="map-card-number"></span><span id="map-card-type"></span><button id="map-card-close" type="button" aria-label="关闭图签" data-i18n-aria="map.cardClose">×</button></div><h3 id="map-focus-title"></h3><p id="map-focus-summary"></p></div>
             </div>
             <div class="field-card-actions"><button id="map-review" type="button"><span data-i18n="map.cardReview">项目与复盘</span><span aria-hidden="true">↓</span></button><a id="map-open" target="_blank" rel="noopener noreferrer"><span id="map-card-visit"></span><span aria-hidden="true">↗</span></a></div>
           </aside>
@@ -85,7 +83,7 @@
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=field-card-20261216').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=living-cube-20261216').catch(error => console.error(error));
     }
   </script>
 </body>

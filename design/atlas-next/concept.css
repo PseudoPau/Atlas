@@ -490,7 +490,10 @@ body.atlas-festive .title-first .title-hat{display:block;position:absolute;width
 .map-active .map-negative-casing{display:inline;fill:none!important;stroke-width:var(--atlas-casing-width)!important;stroke-dasharray:var(--atlas-casing-dash)!important;stroke-opacity:1!important}
 .map-active .map-negative-casing-blue{stroke:var(--blue)!important}
 .map-active .map-negative-casing-paper{stroke:var(--paper)!important}
-.map-active .map-negative-face{fill:var(--blue)!important;fill-opacity:.9!important}
+.map-active .map-negative-face{fill:color-mix(in srgb,var(--blue) 85%,var(--paper))!important}
+.map-active .map-negative-face.map-negative-shaded{fill:color-mix(in srgb,var(--blue) 64%,var(--paper))!important}
+.map-active .map-negative-soft{fill:color-mix(in srgb,var(--blue) 12%,var(--paper))!important}
+.map-active .map-negative-emphasis{stroke-width:var(--atlas-emphasis-width)!important;stroke:var(--blue)!important}
 .map-active .map-negative-dark{fill:var(--paper)!important}
 .map-active .map-negative-face-edge{stroke:var(--paper)!important}
 .map-active .map-negative-line{stroke:var(--blue)!important}

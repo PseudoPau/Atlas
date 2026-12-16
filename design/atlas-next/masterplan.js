@@ -29,21 +29,14 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     const fill=el.getAttribute('fill');
     if(fill&&fill!=='none')el.setAttribute('fill',/^(#ffffff|white|#fafbf9|#f8f9f7|#f6f7f4)$/.test(fill)?'var(--map-paper)':/^(#353b3b|#737c77|#626a66)$/.test(fill)?'var(--map-strong)':'var(--map-wash)');
   });
-  const sceneIDs={graybox:'scene-13',createjunior:'scene-08','spatial-canvas':'scene-07',sitescout:'scene-01',aicad:'scene-12',eveneedle:'scene-02',morphogenesis:'scene-16','what-if':'scene-what-if'};
-  if(projects.some(project=>project.id==='what-if')){
-    const scene=document.createElementNS(NS,'g');
-    scene.id='scene-what-if';
-    scene.setAttribute('transform','translate(1350 455)');
-    scene.setAttribute('data-role','project');
-    scene.setAttribute('fill','var(--map-paper)');
-    scene.setAttribute('stroke','var(--map-strong)');
-    scene.setAttribute('stroke-width','1.1');
-    scene.innerHTML='<path d="M-48 -27H48V27H-48Z M-48 -27L0 5 48 -27 M-48 27L-16 -6 M48 27L16 -6"/><path d="M0 -8V-43 M0 -43Q-15 -54 -27 -45 M0 -43Q15 -54 27 -45" fill="none"/><circle cx="-27" cy="-45" r="4"/><circle cx="27" cy="-45" r="4"/>';
-    svg.append(scene);
-  }
+  const sceneIDs={graybox:'scene-13',createjunior:'scene-08','spatial-canvas':'scene-07',sitescout:'scene-01',aicad:'scene-12',eveneedle:'scene-02',morphogenesis:'scene-16','what-if':'scene-14',spark:'scene-15'};
+  // Reuse the southeast production buildings; do not create another icon.
+  const warehouse=svg.querySelector('#scene-14');
+  if(warehouse){warehouse.dataset.project='What If';warehouse.dataset.name='What If';warehouse.dataset.interaction='Open What If';}
+  const sparkScene=svg.querySelector('#scene-15');
+  if(sparkScene){sparkScene.dataset.role='project';sparkScene.dataset.project='Spark';}
   const scenes=projects.map(project=>svg.querySelector(`#${sceneIDs[project.id]}`));
   const information=[
-    {id:'spark',title:'Spark',sceneID:'scene-15'},
     {id:'cv',title:'CV',sceneID:'scene-09'},
     {id:'about',title:'About',sceneID:'scene-18'},
     {id:'github',title:'GitHub',sceneID:'scene-20'},
@@ -51,7 +44,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   ].map(entry=>({...entry,scene:svg.querySelector(`#${entry.sceneID}`)}));
   const campScene=svg.querySelector('#scene-11');
   const camp=campScene?.querySelector('#camping');
-  const labelScenes=[...scenes,...information.map(entry=>entry.scene),...(camp?[campScene]:[])];
+  const labelScenes=[...scenes,...information.map(entry=>entry.scene)];
   const site=svg.querySelector('#site');
   site.setAttribute('fill','var(--map-paper)');
   site.setAttribute('stroke','var(--map-fine)');
@@ -119,15 +112,17 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     if(animate)g.classList.add('map-mark-new');fx.append(g);return g;
   }
   marks.flowers.forEach(p=>flower(p));
-  let fire=null,fireLabel=null,fireButton=null,firePoint=null;
+  let fire=null,firePoint=null;
   if(camp){
     const p=new DOMPoint(148,170).matrixTransform(svg.getCTM().inverse().multiply(camp.getCTM()));firePoint=p;
     fire=document.createElementNS(NS,'g');fire.setAttribute('transform',`translate(${p.x} ${p.y})`);fire.classList.add('map-fire');
     fire.innerHTML='<circle class="map-fire-aura" cy="-3" r="16"/><g class="map-fire-flame"><path d="M-7 3Q-11-5-3-14Q-1-5 3-11Q10-4 7 3Z"/><path d="M-3 3Q-4-2 0-7Q5-2 3 3Z" class="map-mark-accent"/></g><path class="map-fire-smoke" d="M0-17Q8-23 1-29Q-4-34 3-39"/>';
-    fx.append(fire);
+    fire.innerHTML='<g class="fire-off-symbol" fill="none"><path d="M-8 3L8 9M-8 9L8 3" stroke-width="1.4"/><path d="M-4 0Q-7-5 0-11Q-1-5 3-6Q7-2 4 0" stroke-width=".85" stroke-dasharray="1.5 2"/></g>'+fire.innerHTML+'<circle class="fire-touch" cy="0" r="16" fill="transparent" stroke="none" pointer-events="all"/>';
+    fire.setAttribute('role','button');fire.setAttribute('tabindex','0');
+    svg.insertBefore(fire,traveler);
   }
-  function syncFire(){fire?.classList.toggle('is-lit',marks.fire);campScene?.classList.toggle('map-lit',marks.fire);[fireLabel,fireButton].forEach(el=>{if(el){el.setAttribute('aria-pressed',String(marks.fire));el.textContent=t(marks.fire?'map.fireOff':'map.fireOn');}});}
-  function toggleFire(){stopRide();if(campScene)approachScene(campScene);marks.fire=!marks.fire;syncFire();$('#map-hint').textContent=t(marks.fire?'map.fireLit':'map.fireOut');invalidate();}
+  function syncFire(){if(!fire)return;fire.classList.toggle('is-lit',marks.fire);fire.setAttribute('aria-pressed',String(marks.fire));fire.setAttribute('aria-label',t(marks.fire?'map.fireOff':'map.fireOn'));}
+  function toggleFire(){stopRide();marks.fire=!marks.fire;syncFire();if(campScene)approachScene(campScene);invalidate();}
   function clickMark(scene){
     if(reduced.matches||scene.classList.contains('map-active'))return;
     scene.classList.remove('map-clicked');void scene.getBoundingClientRect();scene.classList.add('map-clicked');
@@ -140,14 +135,29 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     for(const [k,v] of Object.entries({x:b.x,y:b.y,width:b.width,height:b.height,fill:'transparent',stroke:'none','pointer-events':'all'}))hit.setAttribute(k,v);
     hit.classList.add('map-hit-area');hit.setAttribute('aria-hidden','true');hit.setAttribute('focusable','false');
     scene.insertBefore(hit,scene.firstChild);
-    // Preserve each stroke's existing hierarchy, including inherited SVG widths.
-    for(const shape of scene.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse,use')){
-      if(shape===hit)continue;
-      const style=getComputedStyle(shape);
-      const width=parseFloat(style.strokeWidth);
-      if(style.stroke==='none'||!Number.isFinite(width)||width<=0)continue;
-      shape.style.setProperty('--atlas-selected-width',String(Number((width*1.7).toFixed(3))));
-      shape.classList.add('map-weightable');
+    // A negative drawing needs two roles: filled surfaces and freestanding
+    // lines. A fine contrasting under-stroke keeps both legible on either ground.
+    const inherited=(shape,key)=>{for(let p=shape;p&&p!==svg;p=p.parentElement){if(p.hasAttribute(key))return p.getAttribute(key);}return null;};
+    for(const shape of [...scene.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse,use')]){
+      if(shape===hit||shape.closest('[data-layer="scene-outline"]'))continue;
+      const style=getComputedStyle(shape),width=parseFloat(style.strokeWidth);
+      const hasStroke=style.stroke!=='none'&&Number.isFinite(width)&&width>0&&parseFloat(style.strokeOpacity)>0;
+      const fillRole=inherited(shape,'fill');
+      const hasFill=!['line','polyline'].includes(shape.localName)&&style.fill!=='none'&&parseFloat(style.fillOpacity)>0&&fillRole!=='transparent';
+      if(hasFill)shape.classList.add(fillRole==='var(--map-strong)'?'map-negative-dark':'map-negative-face');
+      if(hasStroke){
+        const lightFace=hasFill&&fillRole!=='var(--map-strong)';
+        shape.classList.add(lightFace?'map-negative-face-edge':'map-negative-line');
+        const casing=shape.cloneNode(false);
+        casing.removeAttribute('id');casing.removeAttribute('class');casing.removeAttribute('style');
+        casing.classList.add('map-negative-casing',lightFace?'map-negative-casing-blue':'map-negative-casing-paper');
+        casing.setAttribute('aria-hidden','true');casing.setAttribute('pointer-events','none');
+        casing.style.setProperty('--atlas-casing-width',String(Number((width*2.15).toFixed(3))));
+        casing.style.setProperty('--atlas-casing-dash',style.strokeDasharray);
+        shape.parentNode.insertBefore(casing,shape);
+      }else if(hasFill&&fillRole==='var(--map-strong)'){
+        shape.classList.add('map-negative-dark-dot');
+      }
     }
     const hovered=new Set(),focused=new Set();
     const sync=()=>{const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));};
@@ -365,17 +375,13 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     $('#map-information').append(link);
     bindFeedback(entry.scene,[label,link]);
   });
-  if(camp){
-    fireLabel=document.createElement('button');fireLabel.className='map-label map-action-label';fireLabel.hidden=true;
-    fireLabel.addEventListener('click',toggleFire);$('#map-labels').append(fireLabel);labels.push(fireLabel);
-    const leader=document.createElementNS(NS,'path');leaderLayer.append(leader);leaders.push(leader);
-    fireButton=document.createElement('button');fireButton.type='button';fireButton.className='map-fire-button';
-    fireButton.addEventListener('click',toggleFire);$('#map-ride').before(fireButton);
-    campScene.addEventListener('click',()=>{if(!suppressClick)toggleFire();});
-    bindFeedback(campScene,[fireLabel,fireButton]);syncFire();
+  if(fire){
+    listen(fire,'click',event=>{event.stopPropagation();if(!suppressClick)toggleFire();});
+    listen(fire,'keydown',event=>{if(!event.repeat&&['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();toggleFire();}});
+    syncFire();
   }
   svg.addEventListener('click',event=>{
-    if(suppressClick||event.target.closest('[data-role],.map-traveler'))return;
+    if(suppressClick||event.target.closest('[data-role],.map-traveler,.map-fire'))return;
     const p=rootPoint(event);
     if(!canPlant(p))return;
     if(marks.flowers.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<4))return;
@@ -405,12 +411,12 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     invalidate();
   });
   listen(host,'pointerdown',event=>{
-    if(event.target.closest('button,.field-card,.map-traveler')||event.button!==0)return;
+    if(event.target.closest('button,.field-card,.map-traveler,.map-fire')||event.button!==0)return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,view:{...current},moved:false};
     suppressClick=false;
   });
   listen(host,'pointermove',event=>{
-    if(!drag){if(event.target.closest('.field-card')){delete host.dataset.mapTool;return;}const scene=event.target.closest('[data-role]');host.dataset.mapTool=scene?.classList.contains('map-interactive')||event.target.closest('.map-label,.map-traveler')?'target':!scene&&!event.target.closest('.map-traveler')&&canPlant(rootPoint(event))?'plant':'pan';return;}
+    if(!drag){if(event.target.closest('.field-card')){delete host.dataset.mapTool;return;}const scene=event.target.closest('[data-role]');host.dataset.mapTool=scene?.classList.contains('map-interactive')||event.target.closest('.map-label,.map-traveler,.map-fire')?'target':!scene&&!event.target.closest('.map-traveler,.map-fire')&&canPlant(rootPoint(event))?'plant':'pan';return;}
     if(event.pointerId!==drag.id)return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if(!drag.moved&&Math.hypot(dx,dy)<5)return;
@@ -506,5 +512,5 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   $('#map-ride').setAttribute('aria-pressed',String(following));
   $('#map-hint').textContent=following?t('map.roaming'):t('map.free');
   setActive(null);invalidate();
-  return{select,motion(value){cube=transition(cube,{type:'motion',value});if(!value)resetShow();invalidate();},destroy(){clearTimeout(holdTimer);clearSelection();lifetime.abort();resizeObserver.disconnect();intersectionObserver.disconnect();if(request!==undefined)cancelAnimationFrame(request);fireButton?.remove();delete host.dataset.mapTool;host.classList.remove('map-dragging');}};
+  return{select,motion(value){cube=transition(cube,{type:'motion',value});if(!value)resetShow();invalidate();},destroy(){clearTimeout(holdTimer);clearSelection();lifetime.abort();resizeObserver.disconnect();intersectionObserver.disconnect();if(request!==undefined)cancelAnimationFrame(request);delete host.dataset.mapTool;host.classList.remove('map-dragging');}};
 }

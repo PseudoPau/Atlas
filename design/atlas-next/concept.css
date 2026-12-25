@@ -545,7 +545,7 @@ body.atlas-festive .title-first .title-hat{display:block;position:absolute;width
 .hero-title-block,.work-layout>.work-reader,.about>div:first-child{grid-column:1 / span 7;min-width:0}
 .hero-copy,.work-layout>.work-index,.about-copy{grid-column:8 / -1;min-width:0}
 .hero-copy{padding:0 0 3px}
-.hero-intro{max-width:38ch;margin:0 0 var(--space-3);line-height:var(--body-line)}
+.hero-intro{max-width:34em;margin:0 0 var(--space-3);line-height:var(--body-line);text-wrap:balance}
 .hero-copy .explore{min-height:36px;align-items:center}
 .hero-title-block .eyebrow{margin-bottom:var(--space-3)}
 .hero-title-block h1{font-size:clamp(56px,7.7vw,120px)}
@@ -632,6 +632,7 @@ footer{padding:var(--space-4) var(--page-gutter) var(--space-3)}
 @media(max-width:360px){
   :root{--page-gutter:16px}
   .header nav{gap:8px}
+  .hero-title-block h1{font-size:40px}
   .header nav>a{font-size:12px}
   .map-toolbar button,.map-toolbar a{padding-inline:6px}
 }
@@ -661,3 +662,20 @@ footer{padding:var(--space-4) var(--page-gutter) var(--space-3)}
 @keyframes guest-invite{0%,100%{border-color:var(--line)}35%{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 9%,var(--paper))}}
 @media(max-width:760px){.map-toolbar #guestbook-invite{margin-inline-start:0}}
 @media(prefers-reduced-motion:reduce){#guestbook-invite.guest-invited{animation:none}}
+
+/* Two routes out of the opening: the field, and a line of thought. */
+.hero-paths{display:flex;align-items:center;gap:var(--space-3)}
+.hero-paths .notes-entry{padding-left:var(--space-3);border-left:1px solid var(--line)}
+.notes-entry{display:inline-flex;align-items:center;gap:10px;min-height:36px;font-size:14px;font-weight:500;color:var(--ink);transition:color .2s}
+.notes-entry-rule{width:20px;height:1px;flex:none;background:var(--hot);transition:width .25s,background .2s}
+.notes-entry-arrow{font:16px/1 var(--sans);color:var(--blue);transition:transform .25s}
+.notes-entry:hover,.notes-entry:focus-visible{color:var(--blue)}
+.notes-entry:hover .notes-entry-rule,.notes-entry:focus-visible .notes-entry-rule{width:30px;background:var(--blue)}
+.notes-entry:hover .notes-entry-arrow,.notes-entry:focus-visible .notes-entry-arrow{transform:translateX(4px)}
+@media(max-width:760px){
+  .hero-paths{gap:16px}
+  .hero-paths .notes-entry{padding-left:16px}
+  .hero-paths .explore,.notes-entry{font-size:13px;gap:8px}
+  .notes-entry-rule{width:16px}
+  .hero-paths .explore-symbol{height:29px;width:29px;font-size:19px}
+}

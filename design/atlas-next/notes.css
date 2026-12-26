@@ -14,7 +14,7 @@
 .notes-hero-copy{grid-column:8 / -1;min-width:0;padding-bottom:5px}
 .notes-hero .eyebrow{margin-bottom:var(--space-3);color:var(--blue)}
 .notes-hero h1{
-  margin:0;max-width:12em;font-size:clamp(42px,5.6vw,88px);font-weight:500;
+  margin:0;max-width:12em;font-size:clamp(34px,4.1vw,64px);font-weight:500;
   line-height:1.14;letter-spacing:-.055em;text-wrap:balance
 }
 html[lang="zh-CN"] .notes-hero h1{letter-spacing:-.035em}
@@ -59,7 +59,7 @@ html[lang="zh-CN"] .notes-hero h1{letter-spacing:-.035em}
 .note-header{padding:clamp(40px,6vw,84px) 0 clamp(32px,4vw,48px);border-bottom:1px solid var(--line)}
 .note-header .eyebrow{margin-bottom:var(--space-3);color:var(--blue)}
 .note-title{
-  margin:0 0 var(--space-4);max-width:15em;font-size:clamp(46px,6.2vw,96px);font-weight:500;
+  margin:0 0 var(--space-4);max-width:15em;font-size:clamp(34px,4.5vw,70px);font-weight:500;
   line-height:1.12;letter-spacing:-.06em;text-wrap:balance
 }
 .note-title[lang="zh-CN"]{letter-spacing:-.035em}
@@ -122,7 +122,7 @@ html[lang="zh-CN"] .notes-hero h1{letter-spacing:-.035em}
 }
 @media(max-width:760px){
   .notes-hero{padding:var(--space-5) 0 var(--space-4)}
-  .notes-hero h1{font-size:clamp(36px,10.8vw,56px);line-height:1.16}
+  .notes-hero h1{line-height:1.16}
   .notes-intro{font-size:15px;line-height:1.8}
   .notes-list{margin-inline:-12px}
   .note-row{grid-template-columns:34px minmax(0,1fr) 24px;column-gap:12px;padding:22px 12px}
@@ -134,7 +134,7 @@ html[lang="zh-CN"] .notes-hero h1{letter-spacing:-.035em}
   .notes-return{padding:var(--space-3) 0 var(--space-8);gap:var(--space-2)}
   .note-breadcrumb{padding-top:var(--space-3)}
   .note-header{padding:var(--space-5) 0 var(--space-4)}
-  .note-title{font-size:clamp(36px,10.8vw,58px);line-height:1.15;margin-bottom:var(--space-3)}
+  .note-title{line-height:1.15;margin-bottom:var(--space-3)}
   .note-meta{font-size:11px}
   .note-body{padding-top:var(--space-5)}
   .note-body p,.note-body li{font-size:17px;line-height:1.9}

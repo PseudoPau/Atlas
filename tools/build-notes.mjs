@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { parseNoteSource, renderMarkdown } from './notes-content.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = 'notes-20261226';
+const VERSION = 'notes-20261226-title';
 const SPARK = 'https://pseudopau.github.io/Spark/editorial-preview/';
 
 const escape = value => String(value)

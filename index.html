@@ -11,7 +11,7 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=notes-20261226">
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=atlas-20261226">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -20,7 +20,6 @@
     <nav aria-label="主导航" data-i18n-aria="nav.label">
       <a href="#masterplan" data-i18n="nav.field">探索</a>
       <a href="#work" data-i18n="nav.work">作品</a>
-      <a href="./notes/" data-i18n="nav.notes">Notes</a>
       <a id="spark-entry" href="https://pseudopau.github.io/Spark/editorial-preview/" target="_blank" rel="noopener noreferrer">Spark</a>
       <a href="#about" data-i18n="nav.about">关于</a>
       <button id="language" type="button" aria-label="Switch to English" data-i18n-aria="language.switch"><span>EN</span></button>
@@ -35,10 +34,7 @@
       </div>
       <div class="hero-copy">
         <p class="hero-intro" data-i18n="hero.intro">关于设计、技术，以及我们如何创造和理解世界。</p>
-        <div class="hero-paths">
-          <a class="explore" href="#masterplan"><span class="explore-symbol" aria-hidden="true">＋</span><span data-i18n="hero.enter">进入 Atlas</span></a>
-          <a class="notes-entry" href="./notes/"><span class="notes-entry-rule" aria-hidden="true"></span><span data-i18n="hero.notes">阅读笔记</span><span class="notes-entry-arrow" aria-hidden="true">→</span></a>
-        </div>
+        <a class="explore" href="#masterplan"><span class="explore-symbol" aria-hidden="true">＋</span><span data-i18n="hero.enter">进入 Atlas</span></a>
       </div>
     </section>
     <section class="masterplan-section" id="masterplan" aria-labelledby="masterplan-title">
@@ -87,7 +83,7 @@
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=notes-20261226').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=atlas-20261226').catch(error => console.error(error));
     }
   </script>
 </body>

@@ -686,3 +686,8 @@ footer{padding:var(--space-4) var(--page-gutter) var(--space-3)}
 .journal-article .note-section-mark{color:var(--blue);font-size:.7em;margin-right:.4em}
 .journal-article .article-back{display:inline-block;color:var(--blue);font:13px var(--mono);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){.editorial-section{display:block}.editorial-heading{margin-bottom:var(--space-3)}.editorial-row{grid-template-columns:82px minmax(0,1fr) 16px;gap:10px;padding:16px 0}.editorial-row time,.editorial-status{white-space:normal}.journal-article{font-size:16px}}
+
+.section-heading h2,.editorial-heading h2,.about h2{font-size:var(--section-title-size);font-weight:500;letter-spacing:-.04em;line-height:1.15;margin:0}
+.editorial-heading .eyebrow{line-height:var(--section-kicker-line);margin:0 0 var(--space-2)}
+.about-star{font-size:.62em;margin-left:.3em}
+.about-copy .social .person{font-size:1rem;font-weight:500;letter-spacing:normal}

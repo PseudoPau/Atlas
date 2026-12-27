@@ -207,8 +207,8 @@ export const messages = {
 // Editorial homepage sections; legacy map remains compatible.
 const presenceMessages = {
   "zh": {
-    "about.section": "关于我",
-    "about.heading": "张蔚 · Wei Zhang",
+    "about.section": "About",
+    "about.heading": "关于我",
     "about.proposition": "创造是我认识世界的方式。",
     "about.first": "我关心工具如何拓展人的能力，也警惕它如何限制人的想象。",
     "about.second": "AI 正在改变我们创造世界的方式。但我更期待的是，人与 AI 的共同创造，能够拓展彼此认识世界的能力。",
@@ -219,12 +219,12 @@ const presenceMessages = {
     "work.title": "精选作品",
     "work.eyebrow": "Selected Work",
     "map.cardReview": "查看详情",
-    "journal.title": "Journal",
-    "journal.eyebrow": "文字与研究",
+    "journal.title": "文字与研究",
+    "journal.eyebrow": "Journal",
     "journal.cu.title": "Computer Use 的一些思考",
     "journal.cu.note": "关于应用团队的建设边界，以及 AI 自己建设工具的可能性。",
-    "workshop.title": "Workshop",
-    "workshop.eyebrow": "探索与制作",
+    "workshop.title": "探索与制作",
+    "workshop.eyebrow": "Workshop",
     "workshop.archive": "历史档案",
     "work.card.graybox": "始于 2022 年的数字艺术与空间研究。通过创造世界，探索观看、表征、时间与尺度。",
     "work.card.createjunior": "家具 DIY 设计交付实验。支持可编辑方案、加工图纸和清单，曾有两名试用者进入实际制作。",
@@ -252,11 +252,12 @@ const presenceMessages = {
     "work.type.graybox": "数字艺术",
     "work.type.createjunior": "设计工具",
     "work.type.eveneedle": "互动装置",
-    "work.type.morphogenesis": "交互玩具"
+    "work.type.morphogenesis": "交互玩具",
+    "about.signature": "张蔚 · Wei Zhang"
   },
   "en": {
-    "about.section": "About",
-    "about.heading": "Wei Zhang · 张蔚",
+    "about.section": "关于我",
+    "about.heading": "About",
     "about.proposition": "Making things is how I come to understand the world.",
     "about.first": "I care about how tools extend what we can do. I’m also wary of how they can limit what we imagine.",
     "about.second": "AI is changing how we create the world around us. What I hope for most is that by making things together, people and AI can expand each other’s capacity to understand it.",
@@ -265,14 +266,14 @@ const presenceMessages = {
     "nav.journal": "Journal",
     "nav.workshop": "Workshop",
     "work.title": "Selected Work",
-    "work.eyebrow": "Projects",
+    "work.eyebrow": "精选作品",
     "map.cardReview": "Details",
     "journal.title": "Journal",
-    "journal.eyebrow": "Writing & research",
+    "journal.eyebrow": "文字与研究",
     "journal.cu.title": "Computer Use 的一些思考",
     "journal.cu.note": "On the boundaries of application development and the possibility of AI building its own tools. (Chinese)",
     "workshop.title": "Workshop",
-    "workshop.eyebrow": "Experiments & making",
+    "workshop.eyebrow": "探索与制作",
     "workshop.archive": "Archive",
     "work.card.graybox": "An ongoing digital art and spatial practice since 2022, exploring perception, representation, time and scale through worldbuilding.",
     "work.card.createjunior": "A furniture DIY design-to-fabrication experiment with editable designs, drawings and parts lists. Two trial users proceeded to fabrication.",
@@ -300,7 +301,8 @@ const presenceMessages = {
     "work.type.graybox": "Digital art",
     "work.type.createjunior": "Design tool",
     "work.type.eveneedle": "Interactive installation",
-    "work.type.morphogenesis": "Interactive toy"
+    "work.type.morphogenesis": "Interactive toy",
+    "about.signature": "Wei Zhang · 张蔚"
   }
 };
 for (const locale of ["zh","en"]) Object.assign(messages[locale], presenceMessages[locale]);

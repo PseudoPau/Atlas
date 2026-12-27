@@ -6,11 +6,11 @@
 
 ## 最终交付与当前状态
 
-当前首页是 **Living Atlas**：以原有场地为基础的 SVG 漫游、八件作品与独立出版物 Spark 的索引、中文 / English、日夜配色与 About。项目与复盘采用不对称双栏：左侧图形与正文、右侧紧凑索引；桌面悬停预览、点击锁定，窄屏在对应条目下展开。首页不需要 WebGL、模型服务或后端数据库。
+当前首页是 **Living Atlas**：以原有场地为基础的 SVG 漫游、精选作品、Journal、Workshop、About、中文 / English 及日夜配色。Spark 暂不进入首页及 Journal；旧地图和独立仓库仍保留。项目与复盘采用不对称双栏：左侧图形与正文、右侧紧凑索引；桌面悬停预览、点击锁定，窄屏在对应条目下展开。首页不需要 WebGL、模型服务或后端数据库。
 
 Atlas 维护作品的入口、简介、阶段和边界；产品功能、案例证据与安装说明由各项目自己的仓库维护。作品的“已上线”与“WIP”不能替代真实能力说明。Spark 是独立写作出版物，Graybox 是独立数字艺术作品。
 
-关联阅读：[What If](https://pseudopau.github.io/WhatIF/) · [Morphogenesis 形态发生](https://pseudopau.github.io/Atlas/morphogenesis/) · [Eveneedle 时间装置](https://pseudopau.github.io/Eveneedle/) · [Junior 项目介绍](https://pseudopau.github.io/create-junior/) · [Spark 出版物](https://pseudopau.github.io/Spark/editorial-preview/) · [Graybox 文集目录](https://pseudopau.github.io/Spark/editorial-preview/#contents) · [Sparks 档案](https://pseudopau.github.io/Spark/editorial-preview/#sparks) · [图像与出处](https://github.com/PseudoPau/Spark/blob/main/docs/FIGURE-SOURCES.md)。
+关联阅读：[What If](https://pseudopau.github.io/WhatIF/) · [Morphogenesis 形态发生](https://pseudopau.github.io/Atlas/morphogenesis/) · [Eveneedle 时间装置](https://pseudopau.github.io/Eveneedle/) · [Junior 项目介绍](https://pseudopau.github.io/create-junior/)。
 
 | 入口 | 用途 |
 | --- | --- |
@@ -39,7 +39,7 @@ npm run dev
 - [design/atlas-next/](design/atlas-next/)：首页样式、地图交互、矢量作品预览与设计说明。
 - `assets/`：实际使用的场地、截图与 favicon；`vendor/`：旧展场所需 Three.js 及许可证。
 
-About 联系方式保留邮箱直连。
+Journal 仅收录已审定正文。Computer Use 正文源文件保留在 `content/journal/computer-use.md`，阅读页为 `journal/computer-use/index.html`。Workshop 收录实验、预览及历史档案。About 介绍作者经历、实践及关注方向，保留邮箱与 GitHub。
 
 ## 下一步与边界
 

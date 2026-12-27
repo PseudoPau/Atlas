@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
 import {createMasterplan} from './masterplan.js?v=atlas-graybox-two-tone-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=atlas-20261226';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=presence-20261227';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -231,11 +231,13 @@ function preview(index) {
     : pieceSVG(project.id);
   $('#preview-name').textContent = name;
   $('#preview-type').textContent = type;
-  $('#reader-subtitle').textContent = subtitle;
+  $('#reader-subtitle').textContent = !spark && isSelected(index) ? t('work.summary.'+project.id) : subtitle;
   const target = $('#reader-case');
   target.replaceChildren();
   const section = spark ? {title:lang === 'en' ? 'Authorship · Knowledge production' : 'Authorship · 作者性与知识生产', text:info.text} : homepageCase(project);
-  if (section) {
+  if (!spark && isSelected(index)) {
+    target.append(element('p',t('work.card.'+project.id),'work-case-copy'));
+  } else if (section) {
     const copy = spark || ['createjunior','graybox','sitescout'].includes(project.id)
       ? section.text : [project.description, section.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
     if (project?.id === 'what-if') {
@@ -254,7 +256,8 @@ function preview(index) {
   $('#reader-actions').replaceChildren(open);
   document.querySelectorAll('#work-list .work-item').forEach((row,i) => {
     const button = row.querySelector('.work-button');
-    const active = i === index, locked = i === lockedWork;
+    const rowIndex=Number(row.dataset.workIndex);
+    const active = rowIndex === index, locked = rowIndex === lockedWork;
     row.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(locked));
     button.setAttribute('aria-expanded', String(locked && (!narrowWork.matches || mobileExpanded)));
@@ -383,24 +386,27 @@ function workCase(theme, copy) {
   return block;
 }
 
+const selectedIds = new Set(["graybox","createjunior","eveneedle","morphogenesis"]);
+const isSelected = index => selectedIds.has(projects[index]?.id);
+
 function renderWorkList() {
   const list = $('#work-list'), layout = $('#work-layout'), reader = $('#work-reader');
   // Move the shared reading desk out before replacing its mobile host.
   if (reader.parentElement !== layout) layout.insertBefore(reader,layout.firstChild);
   list.replaceChildren();
-  const entries = [...projects, {title:'Spark',type:t('spark.type'),subtitle:t('spark.summary')}];
-  for (const [index, project] of entries.entries()) {
+  const entries = projects.map((project,index)=>[index,project]).filter(([,project])=>selectedIds.has(project.id));
+  for (const [position, [index, project]] of entries.entries()) {
     const item = element('article','','work-item');
     item.dataset.workIndex = String(index);
     const entry = element('button','','work-button');
     entry.type='button';
     entry.setAttribute('aria-controls','work-reader');
     entry.setAttribute('aria-pressed','false');
-    const number = element('span', String(index+1).padStart(2,'0'), 'work-number');
+    const number = element('span', String(position+1).padStart(2,'0'), 'work-number');
     const text = document.createElement('span');
     const meta = element('small', [project.type,project.stageLabel].filter(Boolean).join(' · '));
     const title = element('strong',project.title);
-    const summary = element('span',project.subtitle,'work-subtitle');
+    const summary = element('span',t('work.summary.'+project.id),'work-subtitle');
     const plus = element('span','+','work-plus');
     plus.setAttribute('aria-hidden','true');
     text.append(meta,title,summary);
@@ -436,12 +442,17 @@ async function rebuildMasterplan() {
   $('#map-information').replaceChildren();
   try {
     mapAPI = await createMasterplan({
-      projects:[...projects,{id:'spark',title:'Spark',type:t('spark.type'),subtitle:t('spark.summary'),case:informationPage('spark').link}],
+      projects,
       marks:mapMarks,
       t,
-      onSelect: index=>{recordProject(index);select(index);},
+      onSelect: index=>{recordProject(index);if(isSelected(index))select(index);},
       onPlant: ()=>{visitRecord.flowers++;inviteGuest();},
       onReview: index => {
+        if(!isSelected(index)){
+          const target = document.getElementById('workshop-'+projects[index]?.id) || $('#workshop');
+          target?.scrollIntoView({behavior:motionQuery.matches?'instant':'smooth',block:'center'});
+          return;
+        }
         select(index);
         const row = document.querySelector(`[data-work-index="${index}"]`);
         if(row) centerWork(row);

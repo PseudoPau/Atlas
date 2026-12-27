@@ -1,7 +1,7 @@
 import {pieceSVG} from './pieces.js?v=what-if-20261215';
 import {createMasterplan} from './masterplan.js?v=atlas-graybox-two-tone-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=presence-20261227';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=presence-20261227b';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -29,7 +29,11 @@ let dark = false;
 
 function localizeProjectList() {
   return projectsRaw.map(project => {
-    const localized=localizeProject(project, lang, english.projects);
+    const localized={...localizeProject(project, lang, english.projects)};
+    if(selectedIds.has(project.id)){
+      localized.type=t('work.type.'+project.id);
+      localized.subtitle=t('work.summary.'+project.id);
+    } else localized.subtitle=t('shop.'+project.id+'.copy');
     if(project.id==='morphogenesis' && lang==='en')return {...localized,case:project.case+'?lang=en'};
     return localized;
   });
@@ -312,7 +316,7 @@ function informationDetails(kind) {
     renderGuestbook($('#dialog-body'));
     const dialog=$('#project-dialog');if(!dialog.open)dialog.showModal();return;
   }
-  if(kind==='cv'){openCV();return;}
+  if(kind==='cv'){ $('#contact').scrollIntoView({block:'center'});return;}
   if(kind==='about'){
     $('#about').scrollIntoView({behavior:motionQuery.matches?'instant':'smooth',block:'start'});
     return;
@@ -442,14 +446,14 @@ async function rebuildMasterplan() {
   $('#map-information').replaceChildren();
   try {
     mapAPI = await createMasterplan({
-      projects,
+      projects:[...projects,{id:'spark',title:'Spark',type:t('shop.spark.status'),subtitle:t('shop.spark.copy'),case:informationPage('spark').link}],
       marks:mapMarks,
       t,
       onSelect: index=>{recordProject(index);if(isSelected(index))select(index);},
       onPlant: ()=>{visitRecord.flowers++;inviteGuest();},
       onReview: index => {
         if(!isSelected(index)){
-          const target = document.getElementById('workshop-'+projects[index]?.id) || $('#workshop');
+          const target = document.getElementById('workshop-'+(projects[index]?.id ?? 'spark')) || $('#workshop');
           target?.scrollIntoView({behavior:motionQuery.matches?'instant':'smooth',block:'center'});
           return;
         }

@@ -1,7 +1,7 @@
-import {pieceSVG} from './pieces.js?v=what-if-20261215';
+import {pieceSVG} from './pieces.js?v=workshop-1228a';
 import {createMasterplan} from './masterplan.js?v=atlas-graybox-two-tone-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=headers-1227c';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=workshop-1228a';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -26,11 +26,13 @@ let currentIndex = 0;
 let mapAPI = null;
 let playing = !motionQuery.matches;
 let dark = false;
+let workEntries = [];
+const curatedIds = new Set(['graybox','createjunior','eveneedle','morphogenesis']);
 
 function localizeProjectList() {
   return projectsRaw.map(project => {
     const localized={...localizeProject(project, lang, english.projects)};
-    if(selectedIds.has(project.id)){
+    if(curatedIds.has(project.id)){
       localized.type=t('work.type.'+project.id);
       localized.subtitle=t('work.summary.'+project.id);
     } else localized.subtitle=t('shop.'+project.id+'.copy');
@@ -60,6 +62,26 @@ function informationPage(kind) {
   if (!base) return null;
   if (lang !== 'en') return base;
   return {...base, ...(english.information?.[kind] ?? {})};
+}
+
+function buildWorkEntries() {
+  const stageOverrides={
+    'spatial-canvas':'shop.spatial-canvas.status',
+    sitescout:'shop.sitescout.status',
+    aicad:'shop.aicad.status',
+    'what-if':'shop.what-if.status'
+  };
+  const projectEntries=projects.map(project=>{
+    const stageKey=stageOverrides[project.id];
+    return {...project,kind:'project',...(stageKey?{stageLabel:t(stageKey)}:{})};
+  });
+  const sparkInfo=informationPage('spark');
+  workEntries=[
+    ...projectEntries,
+    {kind:'spark',id:'spark',title:'Spark',type:t('shop.spark.status'),stageLabel:'',subtitle:t('shop.spark.copy'),description:t('shop.spark.copy'),case:sparkInfo.link,links:[]},
+    {kind:'experiment',id:'snow-walk',title:'雪地里的散步 / Snow Walk',type:t('shop.snow-walk.status'),stageLabel:'',subtitle:t('shop.snow-walk.copy'),description:t('shop.snow-walk.copy'),case:'https://pseudopau.github.io/WhatIF/experience/snow-walk.html',links:[]},
+    {kind:'experiment',id:'tandem',title:'Tandem',type:t('shop.tandem.status'),stageLabel:'',subtitle:t('shop.tandem.copy'),description:t('shop.tandem.copy'),case:'https://pseudopau.github.io/WhatIF/experience/tandem.html',links:[]}
+  ];
 }
 
 function applyStatic() {
@@ -129,7 +151,7 @@ document.addEventListener('pointerout',event=>{
   },300);
 });
 function inviteGuest(){if(guestInvited)return;guestInvited=true;const button=$('#guestbook-invite');if(!button)return;button.classList.add('guest-invited');button.addEventListener('animationend',()=>button.classList.remove('guest-invited'),{once:true});}
-function recordProject(index){const id=projects[index]?.id??(index===projects.length?'spark':null);if(id){visitRecord.projects.add(id);inviteGuest();}}
+function recordProject(index){const id=workEntries[index]?.id;if(id){visitRecord.projects.add(id);inviteGuest();}}
 $('#guestbook-invite').addEventListener('click',()=>{guestInvited=true;informationDetails('guestbook');});
 function visitSeconds(){return Math.floor((visitRecord.visibleMs+(visitRecord.started===null?0:performance.now()-visitRecord.started))/1000);}
 document.addEventListener('visibilitychange',()=>{
@@ -152,7 +174,7 @@ function renderGuestbook(container){
   update();
   const list=element('div','','guest-visited');
   list.append(element('p',t('guestbook.visited'),'guest-label'));
-  const names=[...visitRecord.projects].map(id=>id==='spark'?'Spark':projects.find(p=>p.id===id)?.title).filter(Boolean);
+  const names=[...visitRecord.projects].map(id=>workEntries.find(entry=>entry.id===id)?.title).filter(Boolean);
   list.append(element('p',names.join(' · ')||t('guestbook.none')));
   card.append(counters,list);
   container.replaceChildren(element('p','GUESTBOOK / ATLAS','eyebrow'),title,hearts,card,element('p',t('guestbook.thanks'),'guest-thanks'),element('p',t('guestbook.local'),'guest-local'));
@@ -221,30 +243,32 @@ function placeReader() {
   }
 }
 function preview(index) {
-  const spark = index === projects.length;
-  const project = spark ? null : projects[index];
-  if (!spark && !project) return;
+  const work = workEntries[index];
+  if (!work) return;
+  const project = work.kind === 'project' ? work : null;
+  const spark = work.kind === 'spark';
   const info = spark ? informationPage('spark') : null;
-  const name = spark ? 'Spark' : project.title;
-  const type = spark ? t('spark.type') : project.type;
-  const subtitle = spark ? t('spark.summary') : project.subtitle;
   const graphic = $('#object-preview');
-  // Spark is a publication; its new symbol is a small stack of folded pages.
+  // Spark is a publication; its symbol is a small stack of folded pages.
   graphic.innerHTML = spark
     ? '<svg viewBox="0 0 480 420" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><g stroke-width="1.2"><path d="M240 107 104 150v140l136-43 136 43V150L240 107v140M104 290l136 30 136-30M240 121 118 160v112l122-39 122 39V160L240 121"/><path d="m137 176 78-25m-78 47 78-25m-78 47 78-25m-78 47 78-25m50-66 78 25m-78-3 78 25m-78-3 78 25m-78-3 78 25" opacity=".55"/></g></svg>'
-    : pieceSVG(project.id);
-  $('#preview-name').textContent = name;
-  $('#preview-type').textContent = type;
-  $('#reader-subtitle').textContent = !spark && isSelected(index) ? t('work.summary.'+project.id) : subtitle;
+    : pieceSVG(work.id);
+  $('#preview-name').textContent = work.title;
+  $('#preview-type').textContent = work.type;
+  $('#reader-subtitle').textContent = work.subtitle;
   const target = $('#reader-case');
   target.replaceChildren();
-  const section = spark ? {title:lang === 'en' ? 'Authorship · Knowledge production' : 'Authorship · 作者性与知识生产', text:info.text} : homepageCase(project);
-  if (!spark && isSelected(index)) {
+  const section = spark
+    ? {title:lang === 'en' ? 'Authorship · Knowledge production' : 'Authorship · 作者性与知识生产', text:info.text}
+    : project ? homepageCase(project) : null;
+  if (project && curatedIds.has(project.id)) {
     target.append(element('p',t('work.card.'+project.id),'work-case-copy'));
+  } else if (spark) {
+    target.append(workCase(section.title, section.text));
   } else if (section) {
-    const copy = spark || ['createjunior','graybox','sitescout'].includes(project.id)
+    const copy = ['createjunior','graybox','sitescout'].includes(project.id)
       ? section.text : [project.description, section.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
-    if (project?.id === 'what-if') {
+    if (project.id === 'what-if') {
       const block = element('div', '', 'work-case');
       const first = element('p', project.description, 'work-case-copy');
       first.style.margin = '0 0 12px';
@@ -253,12 +277,12 @@ function preview(index) {
       block.append(first, second); target.append(block);
     } else target.append(workCase(section.title, copy));
   }
-  const url = spark ? info.link : workURL(project);
+  const url = workURL(work);
   const open = element(url ? 'a' : 'button', t('work.open') + ' ↗');
   if (url) { open.href=url; open.target='_blank'; open.rel='noopener noreferrer'; }
-  else { open.type='button'; open.addEventListener('click', () => projectDetails(index)); }
+  else { open.type='button'; open.addEventListener('click', () => projectDetails(work)); }
   $('#reader-actions').replaceChildren(open);
-  document.querySelectorAll('#work-list .work-item').forEach((row,i) => {
+  document.querySelectorAll('#work-list .work-item').forEach(row => {
     const button = row.querySelector('.work-button');
     const rowIndex=Number(row.dataset.workIndex);
     const active = rowIndex === index, locked = rowIndex === lockedWork;
@@ -269,6 +293,7 @@ function preview(index) {
   });
 }
 function select(index) {
+  if (!workEntries[index]) return;
   currentIndex = index;
   lockedWork = index;
   mobileExpanded = true;
@@ -278,8 +303,7 @@ function select(index) {
 }
 narrowWork.addEventListener('change', () => { preview(lockedWork); placeReader(); });
 
-function projectDetails(index) {
-  const project = projects[index];
+function projectDetails(project) {
   const container = $('#dialog-body');
   container.replaceChildren();
   container.append(element('p', `${project.type} / ${project.stageLabel}`, 'eyebrow'));
@@ -390,27 +414,23 @@ function workCase(theme, copy) {
   return block;
 }
 
-const selectedIds = new Set(["graybox","createjunior","eveneedle","morphogenesis"]);
-const isSelected = index => selectedIds.has(projects[index]?.id);
-
 function renderWorkList() {
   const list = $('#work-list'), layout = $('#work-layout'), reader = $('#work-reader');
   // Move the shared reading desk out before replacing its mobile host.
   if (reader.parentElement !== layout) layout.insertBefore(reader,layout.firstChild);
   list.replaceChildren();
-  const entries = projects.map((project,index)=>[index,project]).filter(([,project])=>selectedIds.has(project.id));
-  for (const [position, [index, project]] of entries.entries()) {
+  for (const [index, work] of workEntries.entries()) {
     const item = element('article','','work-item');
     item.dataset.workIndex = String(index);
     const entry = element('button','','work-button');
     entry.type='button';
     entry.setAttribute('aria-controls','work-reader');
     entry.setAttribute('aria-pressed','false');
-    const number = element('span', String(position+1).padStart(2,'0'), 'work-number');
+    const number = element('span', String(index+1).padStart(2,'0'), 'work-number');
     const text = document.createElement('span');
-    const meta = element('small', [project.type,project.stageLabel].filter(Boolean).join(' · '));
-    const title = element('strong',project.title);
-    const summary = element('span',t('work.summary.'+project.id),'work-subtitle');
+    const meta = element('small', [work.type,work.stageLabel].filter(Boolean).join(' · '));
+    const title = element('strong',work.title);
+    const summary = element('span',work.subtitle,'work-subtitle');
     const plus = element('span','+','work-plus');
     plus.setAttribute('aria-hidden','true');
     text.append(meta,title,summary);
@@ -434,7 +454,7 @@ function renderWorkList() {
   list.onfocusout = event => {
     if (!narrowWork.matches && !list.contains(event.relatedTarget)) preview(lockedWork);
   };
-  preview(Math.min(lockedWork,projects.length));
+  preview(Math.min(lockedWork,workEntries.length-1));
   placeReader();
 }
 
@@ -446,17 +466,12 @@ async function rebuildMasterplan() {
   $('#map-information').replaceChildren();
   try {
     mapAPI = await createMasterplan({
-      projects:[...projects,{id:'spark',title:'Spark',type:t('shop.spark.status'),subtitle:t('shop.spark.copy'),case:informationPage('spark').link}],
+      projects:workEntries.slice(0,projects.length+1),
       marks:mapMarks,
       t,
-      onSelect: index=>{recordProject(index);if(isSelected(index))select(index);},
+      onSelect: index=>{recordProject(index);select(index);},
       onPlant: ()=>{visitRecord.flowers++;inviteGuest();},
       onReview: index => {
-        if(!isSelected(index)){
-          const target = document.getElementById('workshop-'+(projects[index]?.id ?? 'spark')) || $('#workshop');
-          target?.scrollIntoView({behavior:motionQuery.matches?'instant':'smooth',block:'center'});
-          return;
-        }
         select(index);
         const row = document.querySelector(`[data-work-index="${index}"]`);
         if(row) centerWork(row);
@@ -482,12 +497,13 @@ async function setLang(next) {
   url.searchParams.set('lang', lang === 'en' ? 'en' : 'zh');
   history.replaceState(null, '', url);
   projects = localizeProjectList();
+  buildWorkEntries();
   applyStatic();
   renderWorkList();
   updateMotion();
   updateTheme();
   updateMasterplanLanguage();
-  select(Math.min(currentIndex, projects.length));
+  select(Math.min(currentIndex, workEntries.length-1));
 }
 
 function updateMasterplanLanguage() {
@@ -507,6 +523,7 @@ async function init() {
   projectsRaw = registry.projects.filter(project => project.visibility === 'published');
   if (responses[1].ok) english = await responses[1].json();
   projects = localizeProjectList();
+  buildWorkEntries();
   applyStatic();
   renderWorkList();
   updateTheme();

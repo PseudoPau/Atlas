@@ -6,7 +6,7 @@
 
 ## 最终交付与当前状态
 
-当前首页是 **Living Atlas**：以原有场地为基础的 SVG 漫游、精选作品、Journal、Workshop、About、中文 / English 及日夜配色。Spark 仅作为 Workshop 的出版交互实验及地图坐标，不进入 Journal；旧地图和独立仓库仍保留。项目与复盘采用不对称双栏：左侧图形与正文、右侧紧凑索引；桌面悬停预览、点击锁定，窄屏在对应条目下展开。首页不需要 WebGL、模型服务或后端数据库。
+当前首页是 **Living Atlas**：以原有场地为基础的 SVG 漫游、Workshop、Journal、About、中文 / English 及日夜配色。Workshop 合并作品与实验，采用不对称双栏：左侧图形与正文、右侧紧凑索引；桌面悬停预览、点击锁定，窄屏在对应条目下展开。Spark 作为 Workshop 的出版交互实验及地图坐标保留。首页不需要 WebGL、模型服务或后端数据库。
 
 Atlas 维护作品的入口、简介、阶段和边界；产品功能、案例证据与安装说明由各项目自己的仓库维护。作品的“已上线”与“WIP”不能替代真实能力说明。Spark 是独立写作出版物，Graybox 是独立数字艺术作品。
 
@@ -14,7 +14,7 @@ Atlas 维护作品的入口、简介、阶段和边界；产品功能、案例�
 
 | 入口 | 用途 |
 | --- | --- |
-| `index.html` | 当前首页，场地、作品目录和作者介绍 |
+| `index.html` | 当前首页，场地、Workshop、Journal 和作者介绍 |
 | `map.html` | 保留的完整地图，含行走、种花、车站、飞行与作者排布工具 |
 | `field.html` | 保留的 Three.js 立体展场 |
 | `design/atlas-next/index.html` | 兼容旧预览地址，保留查询参数和锚点后转到首页 |
@@ -39,7 +39,7 @@ npm run dev
 - [design/atlas-next/](design/atlas-next/)：首页样式、地图交互、矢量作品预览与设计说明。
 - `assets/`：实际使用的场地、截图与 favicon；`vendor/`：旧展场所需 Three.js 及许可证。
 
-Journal 仅收录已审定正文。Computer Use 正文源文件保留在 `content/journal/computer-use.md`，阅读页为 `journal/computer-use/index.html`。Workshop 收录实验、预览及历史档案。About 介绍作者经历、实践及关注方向，保留邮箱与 GitHub。
+Workshop 收录项目、实验、预览及历史档案，统一用阅读台和索引呈现；Journal 仅收录已审定正文，Computer Use 正文源文件保留在 `content/journal/computer-use.md`，阅读页为 `journal/computer-use/index.html`。About 介绍作者经历、实践及关注方向，保留邮箱与 GitHub。
 
 ## 下一步与边界
 

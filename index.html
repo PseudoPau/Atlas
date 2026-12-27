@@ -11,7 +11,7 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=headers-1227c">
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=workshop-1228a">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -19,9 +19,8 @@
     <a class="brand" href="#top" aria-label="Atlas 首页" data-i18n-aria="home"><span class="brand-mark" aria-hidden="true">✳</span><span data-i18n="brand">欢迎来到 Atlas</span></a>
     <nav aria-label="主导航" data-i18n-aria="nav.label">
       <a href="#masterplan" data-i18n="nav.field">探索</a>
-      <a href="#work" data-i18n="nav.work">作品</a>
+      <a href="#work" data-i18n="nav.workshop">Workshop</a>
       <a href="#journal" data-i18n="nav.journal">Journal</a>
-      <a href="#workshop" data-i18n="nav.workshop">Workshop</a>
       <a href="#about" data-i18n="nav.about">关于</a>
       <button id="language" type="button" aria-label="Switch to English" data-i18n-aria="language.switch"><span>EN</span></button>
       <button id="theme" aria-pressed="false" aria-label="切换夜间配色"><i aria-hidden="true"></i><span>夜间</span></button>
@@ -56,7 +55,7 @@
       <div class="map-index"><div class="map-projects" id="map-projects" aria-label="选择要靠近的作品" data-i18n-aria="map.projects"></div><nav class="map-information" id="map-information" aria-label="笔记与个人信息" data-i18n-aria="map.information"></nav></div>
     </section>
     <section class="work-section" id="work" aria-labelledby="work-title">
-      <div class="section-heading"><div><p class="eyebrow" data-i18n="work.eyebrow">Selected Work</p><h2 id="work-title" data-i18n="work.title">精选作品</h2></div></div>
+      <div class="section-heading"><div><h2 id="work-title" data-i18n="work.title">Workshop</h2></div></div>
       <div class="work-layout" id="work-layout">
         <div class="work-reader" id="work-reader">
           <div class="work-preview" aria-hidden="true">
@@ -81,19 +80,6 @@
         <a class="editorial-row" href="./journal/computer-use/" id="journal-computer-use"><time datetime="2026-12-26">2026.12.26</time><span><strong data-i18n="journal.cu.title">Computer Use 的一些思考</strong><span class="editorial-desc" data-i18n="journal.cu.note">关于应用团队的建设边界，以及 AI 自己建设工具的可能性。</span></span><span aria-hidden="true">↗</span></a>
       </div>
     </section>
-    <section class="editorial-section" id="workshop" aria-labelledby="workshop-title">
-      <div class="editorial-heading"><p class="eyebrow" data-i18n="workshop.eyebrow">Workshop</p><h2 id="workshop-title" data-i18n="workshop.title">探索与制作</h2></div>
-      <div class="editorial-list">
-        <a class="editorial-row" id="workshop-spatial-canvas" href="https://pseudopau.github.io/spatial-canvas/" target="_blank" rel="noopener noreferrer"><span class="editorial-status" data-i18n="shop.spatial-canvas.status">预览版</span><span><strong>Spatial Canvas</strong><span class="editorial-desc" data-i18n="shop.spatial-canvas.copy">将网页探索的来源、跳转与分支保存为可编辑的研究路径。</span></span><span aria-hidden="true">↗</span></a>
-        <a class="editorial-row" id="workshop-what-if" href="https://pseudopau.github.io/WhatIF/" target="_blank" rel="noopener noreferrer"><span class="editorial-status" data-i18n="shop.what-if.status">实验</span><span><strong>What If</strong><span class="editorial-desc" data-i18n="shop.what-if.copy">如果上一次的回应能改变下一件作品，AI 会带回怎样的礼物？</span></span><span aria-hidden="true">↗</span></a>
-        <a class="editorial-row" id="workshop-sitescout" href="https://pseudopau.github.io/Sitescout/" target="_blank" rel="noopener noreferrer"><span class="editorial-status" data-i18n="shop.sitescout.status">已发布实验</span><span><strong>SiteScout</strong><span class="editorial-desc" data-i18n="shop.sitescout.copy">选一个铺位，改一改租金与销量，看看每天要卖出多少单才能保本。</span></span><span aria-hidden="true">↗</span></a>
-        <a class="editorial-row" id="workshop-spark" href="https://pseudopau.github.io/Spark/editorial-preview/" target="_blank" rel="noopener noreferrer"><span class="editorial-status" data-i18n="shop.spark.status">出版实验</span><span><strong>Spark</strong><span class="editorial-desc" data-i18n="shop.spark.copy">用一枚可拖动的透镜读一份数字刊物。早期交互原型。</span></span><span aria-hidden="true">↗</span></a>
-        <a class="editorial-row" id="workshop-snow-walk" href="https://pseudopau.github.io/WhatIF/experience/snow-walk.html" target="_blank" rel="noopener noreferrer"><span class="editorial-status" data-i18n="shop.snow-walk.status">小实验</span><span><strong>雪地里的散步 / Snow Walk</strong><span class="editorial-desc" data-i18n="shop.snow-walk.copy">移动指针，看看小猫如何跟上你。</span></span><span aria-hidden="true">↗</span></a>
-        <a class="editorial-row" id="workshop-tandem" href="https://pseudopau.github.io/WhatIF/experience/tandem.html" target="_blank" rel="noopener noreferrer"><span class="editorial-status" data-i18n="shop.tandem.status">小实验</span><span><strong>Tandem</strong><span class="editorial-desc" data-i18n="shop.tandem.copy">移动指针，点击呼唤同伴。</span></span><span aria-hidden="true">↗</span></a>
-        <h3 class="editorial-archive" data-i18n="workshop.archive">历史档案</h3>
-        <a class="editorial-row" id="workshop-aicad" href="https://github.com/PseudoPau/aicad" target="_blank" rel="noopener noreferrer"><span class="editorial-status" data-i18n="shop.aicad.status">历史档案</span><span><strong>AICAD</strong><span class="editorial-desc" data-i18n="shop.aicad.copy">工业仓储方案中的视觉 AI、参数化计算与人工确认实验。</span></span><span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
     <section class="about" id="about" aria-labelledby="about-title">
       <div><p class="eyebrow" data-i18n="about.section">About</p><h2 id="about-title"><span data-i18n="about.heading">关于我</span><span class="about-star" aria-hidden="true">✳</span></h2></div>
       <div class="about-copy">
@@ -110,7 +96,7 @@
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=headers-1227c').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=workshop-1228a').catch(error => console.error(error));
     }
   </script>
 </body>

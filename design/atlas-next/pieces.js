@@ -6,7 +6,7 @@ const sample = (count, fn) => Array.from({length:count+1}, (_,i) => fn(i/count))
 const bezier = (a,b,c,d,t) => a.map((v,i) => (1-t)**3*v+3*(1-t)**2*t*b[i]+3*(1-t)*t*t*c[i]+t**3*d[i]);
 const cache = new Map();
 
-const pieceIndices={createjunior:0,'spatial-canvas':1,graybox:2,aicad:3,sitescout:4,eveneedle:5,morphogenesis:6,'what-if':8};
+const pieceIndices={createjunior:0,'spatial-canvas':1,graybox:2,aicad:3,sitescout:4,eveneedle:5,morphogenesis:6,'what-if':8,'snow-walk':9,tandem:10};
 
 export function pieceGeometry(projectId) {
   const index=pieceIndices[projectId];
@@ -139,6 +139,33 @@ export function pieceGeometry(projectId) {
       line(circle(side*.38,.77,-.12,.095,'xy'),true);
     }
     line(circle(0,.12,-.12,.09,'xz'),true);
+  } else if(index===9) {
+    // Snow Walk: a lightly ruled snowfield crossed by paired footprints.
+    for(const x of [-.8,-.4,0,.4,.8])line([[x,-.62,-.62],[x,-.62,.62]],x===0);
+    for(const z of [-.62,-.31,0,.31,.62])line([[-.8,-.62,z],[.8,-.62,z]],z===0);
+    for(let step=0;step<7;step++){
+      const t=step/6,x=mix(-.68,.56,t),z=mix(-.52,.5,t)+.18*Math.sin(t*Math.PI*2),y=-.58+.035*Math.sin(t*Math.PI*3);
+      for(const side of [-1,1])line(circle(x+side*.07,y,z+side*.035,.045-.01*t,'xz'),true);
+    }
+    const snowflake=(x,y,z,r)=>{
+      line([[x-r,y,z],[x+r,y,z]],true);
+      line([[x,y-r,z],[x,y+r,z]],true);
+    };
+    snowflake(-.7,.52,.05,.1);
+    snowflake(.66,.4,.2,.08);
+    snowflake(.28,.24,-.2,.06);
+  } else if(index===10) {
+    // Tandem: two linked orbits and two points answering each other.
+    line(circle(0,0,0,.78,'xz'),true);
+    line(sample(80,t=>{
+      const a=t*TAU;
+      return [.55*Math.cos(a),.55*Math.sin(a),0];
+    }),true);
+    line([[-.55,0,0],[.55,0,0]],true);
+    line(circle(-.55,0,0,.08,'xz'),true);
+    line(circle(.55,0,0,.08,'xy'),true);
+    line(circle(0,0,0,.14,'xz'),true);
+    line(circle(0,0,0,.32,'xy'),false);
   } else {
     // Equal-radius time slices: a slanted cylinder with a calibrated year-zero dial.
     const R=.7;
@@ -165,7 +192,8 @@ export function pieceGeometry(projectId) {
 export function pieceSVG(projectId) {
   const lines=pieceGeometry(projectId);
   // A fixed orthographic view keeps scales, angles, and line weights consistent.
-  const project=([x,y,z])=>[240+(x*.83-z*.56)*128,215+(-y*.89+x*.26+z*.38)*128];
+  const fit=(projectId==='snow-walk'||projectId==='tandem')?1.15:1;
+  const project=([x,y,z])=>[240+(x*.83-z*.56)*128*fit,215+(-y*.89+x*.26+z*.38)*128*fit];
   const paths=lines.map(({points,primary})=>{
     const d=points.map((p,i)=>{const [x,y]=project(p);return`${i?'L':'M'}${x.toFixed(2)} ${y.toFixed(2)}`;}).join('');
     return `<path d="${d}" stroke-width="${primary?1.15:.66}" opacity="${primary ? .88 : .43}"/>`;

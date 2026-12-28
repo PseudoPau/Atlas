@@ -1,4 +1,3 @@
-import {pieceSVG} from './pieces.js?v=workshop-1228a';
 import {createMasterplan} from './masterplan.js?v=atlas-graybox-two-tone-20261216';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=workshop-1228a';
@@ -102,10 +101,10 @@ function applyStatic() {
   if (themeButton) themeButton.setAttribute('aria-label', t(dark ? 'theme.light' : 'theme.dark'));
 }
 
-const narrowWork = matchMedia('(max-width: 760px)');
-let lockedWork = 0;
-let mobileExpanded = true;
-let previewQuietUntil = 0;
+
+
+
+
 const mapMarks = {flowers:[],fire:false};
 // Guestbook is a local visit receipt, not analytics. No identity or network requests.
 const visitRecord={flowers:0,projects:new Set(),visibleMs:0,started:document.hidden?null:performance.now()};
@@ -200,109 +199,15 @@ async function openCV(){
     if(dialog.open&&container.firstChild===title)container.replaceChildren(title,element('p',t('cv.unavailable')));
   }
 }
-function centerWork(item) {
-  previewQuietUntil = performance.now()+900;
-  const reader = $('#work-reader');
-  const vh = window.innerHeight;
-  const box = item.getBoundingClientRect();
-  if (!narrowWork.matches) {
-    const layout = $('#work-layout').getBoundingClientRect();
-    const gap = Math.max(18,(vh-reader.offsetHeight)/2);
-    reader.style.top = `${gap}px`;
-    const desired = box.top+box.height/2-vh/2;
-    const min = layout.top-gap;
-    const max = Math.max(min,layout.bottom-vh+gap);
-    window.scrollBy({top:Math.max(min,Math.min(max,desired)),behavior:motionQuery.matches?'instant':'smooth'});
-  } else {
-    reader.style.removeProperty('top');
-    window.scrollBy({top:box.top-Math.max(16,(vh-box.height)/2),behavior:motionQuery.matches?'instant':'smooth'});
-  }
-}
-const readerResize = new ResizeObserver(()=>{
-  const reader=$('#work-reader');
-  if(narrowWork.matches)reader.style.removeProperty('top');
-  else reader.style.top=`${Math.max(18,(innerHeight-reader.offsetHeight)/2)}px`;
-});
-readerResize.observe($('#work-reader'));
-window.addEventListener('resize',()=>{if(!narrowWork.matches)$('#work-reader').style.top=`${Math.max(18,(innerHeight-$('#work-reader').offsetHeight)/2)}px`;});
-
 function workURL(project) {
   return [project.case, ...(project.links ?? []).map(link => link.url)]
     .find(value => /^https:\/\//.test(value ?? ''));
 }
-function placeReader() {
-  const reader = $('#work-reader'), layout = $('#work-layout'), list = $('#work-list');
-  if (!reader || !layout || !list) return;
-  const row = list.querySelector(`[data-work-index="${lockedWork}"]`);
-  if (narrowWork.matches && row) {
-    if (reader.parentElement !== row) row.append(reader);
-    reader.hidden = !mobileExpanded;
-  } else {
-    if (reader.parentElement !== layout) layout.insertBefore(reader, layout.firstChild);
-    reader.hidden = false;
-  }
+function centerWork(row){
+ row.scrollIntoView({block:'center',behavior:motionQuery.matches?'instant':'smooth'});
+ row.focus({preventScroll:true});
 }
-function preview(index) {
-  const work = workEntries[index];
-  if (!work) return;
-  const project = work.kind === 'project' ? work : null;
-  const spark = work.kind === 'spark';
-  const info = spark ? informationPage('spark') : null;
-  const graphic = $('#object-preview');
-  // Spark is a publication; its symbol is a small stack of folded pages.
-  graphic.innerHTML = spark
-    ? '<svg viewBox="0 0 480 420" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><g stroke-width="1.2"><path d="M240 107 104 150v140l136-43 136 43V150L240 107v140M104 290l136 30 136-30M240 121 118 160v112l122-39 122 39V160L240 121"/><path d="m137 176 78-25m-78 47 78-25m-78 47 78-25m-78 47 78-25m50-66 78 25m-78-3 78 25m-78-3 78 25m-78-3 78 25" opacity=".55"/></g></svg>'
-    : pieceSVG(work.id);
-  $('#preview-name').textContent = work.title;
-  $('#preview-type').textContent = work.type;
-  $('#reader-subtitle').textContent = work.subtitle;
-  const target = $('#reader-case');
-  target.replaceChildren();
-  const section = spark
-    ? {title:lang === 'en' ? 'Authorship · Knowledge production' : 'Authorship · 作者性与知识生产', text:info.text}
-    : project ? homepageCase(project) : null;
-  if (project && curatedIds.has(project.id)) {
-    target.append(element('p',t('work.card.'+project.id),'work-case-copy'));
-  } else if (spark) {
-    target.append(workCase(section.title, section.text));
-  } else if (section) {
-    const copy = ['createjunior','graybox','sitescout'].includes(project.id)
-      ? section.text : [project.description, section.text].filter(Boolean).join(lang === 'en' ? ' ' : '');
-    if (project.id === 'what-if') {
-      const block = element('div', '', 'work-case');
-      const first = element('p', project.description, 'work-case-copy');
-      first.style.margin = '0 0 12px';
-      const second = element('p', section.text, 'work-case-copy');
-      second.style.margin = '0'; second.style.fontWeight = '600';
-      block.append(first, second); target.append(block);
-    } else target.append(workCase(section.title, copy));
-  }
-  const url = workURL(work);
-  const open = element(url ? 'a' : 'button', t('work.open') + ' ↗');
-  if (url) { open.href=url; open.target='_blank'; open.rel='noopener noreferrer'; }
-  else { open.type='button'; open.addEventListener('click', () => projectDetails(work)); }
-  $('#reader-actions').replaceChildren(open);
-  document.querySelectorAll('#work-list .work-item').forEach(row => {
-    const button = row.querySelector('.work-button');
-    const rowIndex=Number(row.dataset.workIndex);
-    const active = rowIndex === index, locked = rowIndex === lockedWork;
-    row.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', String(locked));
-    button.setAttribute('aria-expanded', String(locked && (!narrowWork.matches || mobileExpanded)));
-    row.querySelector('.work-plus').textContent = active ? (narrowWork.matches && !mobileExpanded ? '+' : '←') : '+';
-  });
-}
-function select(index) {
-  if (!workEntries[index]) return;
-  currentIndex = index;
-  lockedWork = index;
-  mobileExpanded = true;
-  preview(index);
-  placeReader();
-  mapAPI?.select(index);
-}
-narrowWork.addEventListener('change', () => { preview(lockedWork); placeReader(); });
-
+function select(index){if(workEntries[index]){currentIndex=index;mapAPI?.select(index)}}
 function projectDetails(project) {
   const container = $('#dialog-body');
   container.replaceChildren();
@@ -399,65 +304,91 @@ function updateTheme() {
 $('#theme').addEventListener('click', () => { dark = !dark; updateTheme(); });
 
 
-// Only display author-approved case narratives. Junior foregrounds its market validation.
-const onMakingProjects = new Set(['aicad', 'morphogenesis', 'spatial-canvas']);
-function homepageCase(project) {
-  if (project.id === 'createjunior') return project.sections?.find(section => section.title === 'Market Validation');
-  if (project.id === 'graybox') return project.sections?.find(section => section.title.startsWith('Creation ·'));
-  if (project.id === 'sitescout') return project.sections?.find(section => section.title.startsWith('Decision ·'));
-  if (project.id === 'what-if') return project.sections?.[0];
-  return onMakingProjects.has(project.id) ? project.sections?.[0] : undefined;
-}
-function workCase(theme, copy) {
-  const block = element('span', '', 'work-case');
-  block.append(element('span', theme, 'work-case-theme'), element('span', copy, 'work-case-copy'));
-  return block;
-}
+function renderWorkList(){
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),line=(d,c='#d8dddf',w=1)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>',dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,box=(w,h,c)=>`<rect width="${w}" height="${h}" fill="${c}"/>`,txt=(x,y,s,z,c='#192729',f='Arial')=>`<text x="${x}" y="${y}" font-family="${f}, Noto Sans CJK SC" font-size="${z}" fill="${c}">${s}</text>`,o='#ff602e';
+let art=[
+[85,246,254,115,box(254,115,'#263338')+rep(10,i=>'<path fill="'+(i===5?o:'#c9d3d4')+'" fill-opacity="'+(.18+i*.08)+'" fill-rule="evenodd" d="M'+(9+i*17)+' 8h82v99h-82z m9 9v81h64v-81z"/>')+line('M0 115L125 56 254 115M0 0L125 56 254 0','#fff',.8)],
+[382,155,98,162,'<path fill="#dfab6c" d="M15 26L64 6l29 15-50 21zM5 83l50-20 38 19-51 22zM8 135l48-19 34 15-47 22z"/><path fill="#936238" d="M15 26l28 16 50-21v6L43 48 15 32zM5 83l37 21 51-22v6l-51 22L5 89zM8 135l35 18 47-22v6l-47 22-35-18z"/>'+line('M15 35v99M43 48v103M90 29v104','#98724e',1)],
+[575,206,237,144,line('M36 72H85V27H190M85 72V119H190M85 72H190','#5661ac',2)+rep(5,i=>'<g transform="translate('+[0,100,100,175,175][i]+' '+[51,6,98,6,51][i]+')">'+box(60,40,['#a6b4fc','#313f7e','#a6b4fc','#f29972','#bac8f8'][i])+line('M6 9H54M6 17H35M6 23H43','#fff',2)+'</g>')+dot(85,72,5,o)],
+[912,168,158,115,box(158,115,'#e0ebdd')+line('M32 0L0 64M74 0L16 115M116 0L58 115M158 0L100 115M158 84L142 115M0 56L158 7M0 88L158 39M16 115L158 71M113 115L158 102','white',5)+dot(79,52,21,'#fcaf81')+dot(79,52,6,o)+box(0,0,'white')+txt(8,98,lang==='zh'?'36 单 / 日':'36 / DAY',16)],
+[1086,325,160,166,box(160,166,'#111320')+rep(130,i=>dot(80+Math.sin(i*45)*i*.58,83+Math.cos(i*33)*i*.6,i%5*.32,'#dad6ff'))+rep(36,i=>line('M80 83l'+Math.sin(i)*57+' '+Math.cos(i)*57,'#786e91',.5))+line('M80 83L104 15','#ffc375',2)+dot(80,83,5,'white')],
+[292,410,180,120,rep(5,i=>line('M'+i*38+' 110v-90l26 -18v85l-26 23M'+i*38+' 20h-0','#285586',2))+rep(4,i=>line('M0 '+(20+i*30)+'h152l26 -18h-152z','#ec8038',2))],
+[540,402,164,164,rep(90,i=>`<ellipse cx="82" cy="82" rx="${23+16*Math.cos(i*.21)}" ry="${71+10*Math.sin(i*.42)}" transform="rotate(${i*2} 82 82)" fill="none" stroke="#134f43" stroke-width=".8"/>`)],
+[805,362,145,113,box(145,113,'#f6d9ae')+dot(103,32,18,'#ff7041')+rep(15,i=>line('M0 '+(68+i*3)+'q35 -13 73 0t72 0','#2c6370',2))+dot(51,61,13,'#172629')+'<path d="M38 61V41l12 11 13 -11v20M35 85q10 -45 31 0" fill="#172629"/>'+dot(47,60,1.6,'white')+dot(56,60,1.6,'white')],
+[101,458,117,150,box(117,150,'#ff6839')+txt(6,42,'Spark',40)+rep(17,i=>line('M58 97l'+Math.cos(i*.37)*41+' '+Math.sin(i*.37)*41,'#192729',2))],
+[746,543,182,87,box(182,87,'#e2eaf3')+rep(15,i=>dot(10+i*8,50+10*Math.sin(i*.34)+i%2*6,2,'#afbfce'))+dot(137,32,9,'#253342')+dot(132,42,10,'#253342')+'<path d="M128 31v-12l10 8 8 -7v12"/>'+line('M130 47q-22 2 -15 -15','#253342',4)],
+[1010,538,200,80,line('M0 46Q50 -13 104 43T195 20','#98a3aa',1)+dot(52,17,15,o)+dot(146,58,18,'#5867cb')+dot(57,15,3,'white')+dot(139,55,3,'white')]]
 
-function renderWorkList() {
-  const list = $('#work-list'), layout = $('#work-layout'), reader = $('#work-reader');
-  // Move the shared reading desk out before replacing its mobile host.
-  if (reader.parentElement !== layout) layout.insertBefore(reader,layout.firstChild);
-  list.replaceChildren();
-  for (const [index, work] of workEntries.entries()) {
-    const item = element('article','','work-item');
-    item.dataset.workIndex = String(index);
-    const entry = element('button','','work-button');
-    entry.type='button';
-    entry.setAttribute('aria-controls','work-reader');
-    entry.setAttribute('aria-pressed','false');
-    const number = element('span', String(index+1).padStart(2,'0'), 'work-number');
-    const text = document.createElement('span');
-    const meta = element('small', [work.type,work.stageLabel].filter(Boolean).join(' · '));
-    const title = element('strong',work.title);
-    const summary = element('span',work.subtitle,'work-subtitle');
-    const plus = element('span','+','work-plus');
-    plus.setAttribute('aria-hidden','true');
-    text.append(meta,title,summary);
-    entry.append(number,text,plus);
-    entry.addEventListener('pointerenter', event => {
-      if (!narrowWork.matches && event.pointerType === 'mouse' && performance.now()>previewQuietUntil) preview(index);
-    });
-    entry.addEventListener('focus', () => { if (!narrowWork.matches) preview(index); });
-    entry.addEventListener('click', () => {
-      if (narrowWork.matches && lockedWork === index && mobileExpanded) {
-        mobileExpanded=false; preview(index); placeReader(); return;
-      }
-      recordProject(index);
-      select(index);
-      centerWork(item);
-    });
-    item.append(entry);
-    list.append(item);
-  }
-  list.onpointerleave = () => { if (!narrowWork.matches) preview(lockedWork); };
-  list.onfocusout = event => {
-    if (!narrowWork.matches && !list.contains(event.relatedTarget)) preview(lockedWork);
+ const ids='graybox createjunior spatial-canvas sitescout eveneedle aicad morphogenesis what-if spark snow-walk tandem'.split(' ');
+ const descriptions=(lang==='zh'?'空间与数字艺术|家具设计与加工|网页研究路径|店铺选址测算|时间与观察者|仓储布局设计|模拟物质生长|AI 主动馈赠|数字出版|雪地漫步|双人互动':'Spatial studies|Furniture design|Research paths|Store planning|Time & perception|Storage layouts|Growth simulation|AI gifts|Digital publishing|A winter walk|Paired motion').split('|');
+ const board=element('div','','plates'),legend=element('div','','plate-index');
+ const host=$('#work-list');
+ const layout=$('#work-layout');
+ if(layout)layout.replaceWith(host);
+ if(!$('#folio-style')){
+  const style=element('style',`#work .section-heading{display:block;text-align:center;margin:0 0 3vw}
+#work-title:after{content:' ✳';color:#f66936;font-size:.5em;vertical-align:top}
+#work .folio{width:94%;margin:auto;--rule:color-mix(in srgb,currentColor 15%,transparent)}
+.plates{position:relative;aspect-ratio:1184/511;border:1px solid var(--rule);background:linear-gradient(90deg,transparent calc(50% - .5px),var(--rule) 50%,transparent calc(50% + .5px))}
+.plates:before,.plates:after{content:'+';position:absolute;left:50%;transform:translate(-50%,-50%);opacity:.55;font:18px monospace}
+.plates:after{top:100%}
+#work .plate,#work .plate-key{color:inherit;cursor:pointer;text-decoration:none;text-align:left;padding:0;background:none;border:0;font:inherit}
+.plate{position:absolute;display:block}
+.plate svg{display:block;width:100%;overflow:hidden}
+.plate i{position:absolute;left:100%;top:0;margin-left:4px}
+.folio i{font:12px monospace}
+.plate b,.plate small{display:none}
+.plate-index{display:grid;grid-template-columns:repeat(4,1fr);gap:0 1em;margin:2.4vw auto 0}
+#work .plate-key{display:flex;align-items:baseline;gap:8px;min-height:36px;flex-wrap:wrap;align-content:center}
+.folio b{font:500 clamp(13px,1.1vw,17px) Arial,sans-serif}
+.folio small{font-size:12px;opacity:.75}
+#work .lit,#work .plate:focus-visible{color:#f26939}
+.plate.lit{z-index:2}
+.plate.lit svg{transform:scale(1.07)}
+@media(prefers-reduced-motion:no-preference){.plate svg{transition:transform .22s}}
+@media(max-width:1150px){.plate-index{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:850px){.plate-index{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+#work .folio{width:100%}
+.plate-index,.plates:before,.plates:after{display:none}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));aspect-ratio:auto;background:none;border:0;gap:24px 18px}
+#work .plate{position:static;width:100%!important;border-top:1px solid var(--rule);padding-top:12px}
+.plate svg{height:clamp(98px,29vw,148px);margin-bottom:10px}
+.plate i{position:static;margin:0 5px 0 0;font-size:10px}
+.plate b{display:inline}.plate small{display:block;margin-top:4px}
+}
+.plates.auto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));aspect-ratio:auto;gap:24px}
+.plates.auto .plate{position:relative;inset:auto!important;width:90%!important}
+.plates.auto svg{height:120px}`);
+  style.id='folio-style';document.head.append(style);
+ }
+ host.className='folio';
+ host.replaceChildren(board,legend);
+ workEntries.forEach((work,i)=>{
+  const j=ids.indexOf(work.id),url=workURL(work),name=work.id==='snow-walk'?'Snow Walk':work.title;
+  const label=descriptions[j]||work.subtitle,num=String(i+1).padStart(2,'0')+'.';
+  const link=cls=>{
+    const a=element(url?'a':'button','',cls);
+    if(url){a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+    a.setAttribute('aria-label',name+' · '+label);
+    a.addEventListener('click',()=>{recordProject(i);if(!url)projectDetails(work)});
+    return a;
   };
-  preview(Math.min(lockedWork,workEntries.length-1));
-  placeReader();
+  const plate=link('plate'),key=link('plate-key');
+  plate.dataset.workIndex=i;
+  const [x,y,w,h,svg]=art[j]||[0,0,100,80,''];
+  if(j<0)board.classList.add('auto');
+  plate.style.cssText='left:'+((x-78)/1184*100)+'%;top:'+((y-145)/511*100)+'%;width:'+w/1184*100+'%';
+  plate.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'">'+svg+'</svg>';
+  for(const a of [plate,key]){
+   a.append(element('i',num),element('b',name),element('small',label));
+   for(const ev of ['pointerenter','pointerleave','focus','blur'])a.addEventListener(ev,()=>{
+    for(const el of [plate,key])el.classList.toggle('lit',ev==='pointerenter'||ev==='focus');
+   });
+  }
+  board.append(plate);legend.append(key);
+ });
 }
-
 async function rebuildMasterplan() {
   mapAPI?.destroy(); mapAPI=null;
   $('#masterplan-canvas').replaceChildren();

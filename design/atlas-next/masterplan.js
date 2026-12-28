@@ -185,6 +185,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const done=event=>{if(event.target!==scene||!['atlas-object-ack','atlas-negative-ack'].includes(event.animationName))return;scene.classList.remove('map-clicked');scene.removeEventListener('animationend',done);};
     scene.addEventListener('animationend',done,{signal:lifetime.signal});
   }
+  const indicatedScenes=new Set();
   function bindFeedback(scene,controls){
     scene.classList.add('map-interactive');
     const b=scene.getBBox(),hit=document.createElementNS(NS,'rect');
@@ -227,7 +228,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     }
     let leaveTimer;
     const hovered=new Set(),focused=new Set();
-    const sync=()=>{labelLayoutDirty=true;const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));invalidate();};
+    const sync=()=>{labelLayoutDirty=true;const value=hovered.size>0||focused.size>0;if(value)indicatedScenes.add(scene);else indicatedScenes.delete(scene);scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));invalidate();};
     [scene,...controls].forEach(el=>{
       listen(el,'pointerenter',()=>{clearTimeout(leaveTimer);hovered.add(el);sync();});
       listen(el,'pointerleave',()=>{hovered.delete(el);clearTimeout(leaveTimer);leaveTimer=setTimeout(()=>{if(!lifetime.signal.aborted)sync()},140);});
@@ -586,8 +587,9 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const obstacles=artwork.slice(0,-1).map(localBox);
     const cardBounds=active===null?null:positionCard(rect,localBox(scenes[active]),obstacles);
     if(cardBounds)obstacles.push(cardBounds);
+    const indicated=Array.from(indicatedScenes).pop();
     labelScenes.forEach((scene,i)=>{
-      if(i===active&&cardBounds){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
+      if(scene!==indicated || (i===active&&cardBounds)){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
       const box=localBox(scene);
       const x=(box.left+box.right)/2,y=box.top;
       labels[i].hidden=box.right<8||box.left>rect.width-8||box.bottom<55||box.top>rect.height-8;

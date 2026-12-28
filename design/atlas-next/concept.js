@@ -1,6 +1,6 @@
 import {createMasterplan} from './masterplan.js?v=hover-only-1228';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=workshop-1228a';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=quiet-1228';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -95,6 +95,7 @@ function applyStatic() {
   for (const node of document.querySelectorAll('[data-i18n-aria]')) node.setAttribute('aria-label', t(node.dataset.i18nAria));
   const description = document.querySelector('meta[name="description"]');
   if (description) description.setAttribute('content', t('meta.description'));
+  for(const b of document.querySelectorAll('.map-toolbar>div>button,.footer-top a')) b.title=b.getAttribute('aria-label')||b.textContent.trim().replace('♥','');
   const languageButton = $('#language');
   if (languageButton) {
     languageButton.querySelector('span').textContent = t('language.target');
@@ -305,6 +306,7 @@ function updateMotion() {
   $('#map-motion').textContent = playing ? 'Ⅱ' : '▷';
   $('#map-motion').setAttribute('aria-pressed', String(playing));
   $('#map-motion').setAttribute('aria-label', t(playing ? 'map.pause' : 'map.play'));
+  $('#map-motion').title=$('#map-motion').getAttribute('aria-label');
   mapAPI?.motion(playing);
 }
 $('#map-motion').addEventListener('click', () => { playing = !playing; updateMotion(); });
@@ -447,3 +449,25 @@ init().catch(error => {
   console.error(error);
   $('#work-list').innerHTML = `<p class="load-error">${t('work.error')}</p><a class="text-link" href="./map.html">${t('work.back')}</a>`;
 });
+
+{
+ const directory=$('.place-directory'),hint=$('#map-hint');
+ document.addEventListener('pointerdown',e=>{if(!directory.contains(e.target))directory.open=false});
+ directory.addEventListener('keydown',e=>{if(e.key==='Escape'){directory.open=false;directory.querySelector('summary').focus()}});
+ directory.addEventListener('focusout',e=>{if(e.relatedTarget&&!directory.contains(e.relatedTarget))directory.open=false});
+ let timer,visible=false,introduced=false;
+ const announce=()=>{
+   clearTimeout(timer);
+   hint.classList.remove('show-tip');
+   if(!visible)return;
+   const msg=hint.textContent;
+   if(!msg||msg===t('map.loading'))return;
+   const intro=msg===t('map.free')||msg===t('map.roaming');
+   if(intro&&introduced)return;
+   if(intro)introduced=true;
+   hint.classList.add('show-tip');
+   if(msg!==t('map.unavailable'))timer=setTimeout(()=>hint.classList.remove('show-tip'),intro?4300:2400);
+ };
+ new MutationObserver(announce).observe(hint,{childList:true,subtree:true,characterData:true});
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!introduced||!visible||hint.textContent===t('map.unavailable'))announce()},{threshold:0.15}).observe($('#map-viewport'));
+}

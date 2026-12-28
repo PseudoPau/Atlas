@@ -341,43 +341,7 @@ let art=[
  const host=$('#work-list');
  const layout=$('#work-layout');
  if(layout)layout.replaceWith(host);
- if(!$('#folio-style')){
-  const style=element('style',`#work .section-heading{display:block;text-align:left;margin:0 0 var(--space-4)}
-#work-title:after{content:' ✳';color:#f66936;font-size:.5em;vertical-align:top}
-#work .folio{width:100%;margin:auto;--rule:color-mix(in srgb,currentColor 15%,transparent)}
-.plates{position:relative;aspect-ratio:1184/511;border:1px solid var(--rule);background:linear-gradient(90deg,transparent calc(50% - .5px),var(--rule) 50%,transparent calc(50% + .5px))}
-.plates:before,.plates:after{content:'+';position:absolute;left:50%;transform:translate(-50%,-50%);opacity:.55;font:18px monospace}
-.plates:after{top:100%}
-#work .plate,#work .plate-key{color:inherit;cursor:pointer;text-decoration:none;text-align:left;padding:0;background:none;border:0;font:inherit}
-.plate{position:absolute;display:block}
-.plate svg{display:block;width:100%;overflow:hidden}
-.plate i{position:absolute;left:100%;top:0;margin-left:4px}
-.folio i{font:12px monospace}
-.plate b,.plate small{display:none}
-.plate-index{display:grid;grid-template-columns:repeat(4,1fr);gap:0 var(--grid-gap);margin:var(--space-3) auto 0}
-#work .plate-key{display:flex;align-items:baseline;gap:8px;min-height:36px;flex-wrap:wrap;align-content:center}
-.folio b{font:500 clamp(13px,1.1vw,17px) Arial,sans-serif}
-.folio small{font-size:12px;opacity:.75}
-#work .lit,#work .plate:focus-visible{color:#f26939}
-.plate.lit{z-index:2}
-.plate.lit svg{transform:scale(1.07)}
-@media(prefers-reduced-motion:no-preference){.plate svg{transition:transform .22s}}
-@media(max-width:1150px){.plate-index{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:850px){.plate-index{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:760px){
-#work .folio{width:100%}
-.plate-index,.plates:before,.plates:after{display:none}
-.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));aspect-ratio:auto;background:none;border:0;gap:24px var(--grid-gap)}
-#work .plate{position:static;width:100%!important;border-top:1px solid var(--rule);padding-top:12px}
-.plate svg{height:clamp(98px,29vw,148px);margin-bottom:10px}
-.plate i{position:static;margin:0 5px 0 0;font-size:10px}
-.plate b{display:inline}.plate small{display:block;margin-top:4px}
-}
-.plates.auto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));aspect-ratio:auto;gap:24px}
-.plates.auto .plate{position:relative;inset:auto!important;width:90%!important}
-.plates.auto svg{height:120px}`);
-  style.id='folio-style';document.head.append(style);
- }
+
  host.className='folio';
  host.replaceChildren(board,legend);
  workEntries.forEach((work,i)=>{

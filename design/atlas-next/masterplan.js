@@ -217,8 +217,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const hovered=new Set(),focused=new Set();
     const sync=()=>{const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));invalidate();};
     [scene,...controls].forEach(el=>{
-      listen(el,'pointerenter',e=>{if(e.pointerType==='touch')return;clearTimeout(leaveTimer);hovered.add(el);sync();});
-      listen(el,'pointerleave',()=>{hovered.delete(el);clearTimeout(leaveTimer);leaveTimer=setTimeout(()=>{if(!lifetime.signal.aborted)sync()},90);});
+      listen(el,'pointerenter',()=>{clearTimeout(leaveTimer);hovered.add(el);sync();});
+      listen(el,'pointerleave',()=>{hovered.delete(el);clearTimeout(leaveTimer);leaveTimer=setTimeout(()=>{if(!lifetime.signal.aborted)sync()},140);});
       listen(el,'focus',()=>{if(el.matches(':focus-visible'))focused.add(el);sync();});
       listen(el,'blur',()=>{focused.delete(el);sync();});
     });
@@ -305,20 +305,29 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     for(const w of wakes){w.age+=dt;w.el.setAttribute('rx',String(5+w.age*14));w.el.setAttribute('ry',String(2+w.age*5));w.el.setAttribute('opacity',String(Math.max(0,.5*(1-w.age/1.5))));}
     wakes=wakes.filter(w=>{if(w.age>=1.5){w.el.remove();return false;}return true;});
     for(const el of flowerElements()){const p=el.dataset;el.classList.toggle('cube-near-flower',Math.hypot(Number(p.x)-cubePoint.x,Number(p.y)-cubePoint.y)<36);}
-    let closest=null,best=nearbyScene?62:50;for(const item of sceneCenters){const d=Math.hypot(item.x-cubePoint.x,item.y-cubePoint.y);if(d<best&&(d<50||item.scene===nearbyScene)){best=d;closest=item.scene;}}
+    let closest=null,best=50;for(const item of sceneCenters){const d=Math.hypot(item.x-cubePoint.x,item.y-cubePoint.y);if(d<best){best=d;closest=item.scene;}}
     if(closest!==nearbyScene){nearbyScene?.classList.remove('cube-near-scene');closest?.classList.add('cube-near-scene');nearbyScene=closest;}
   }
   let current={x:0,y:0,w:1500,h:1120},target={...current};
   let request,last=performance.now(),drag=null,suppressClick=false;
-  const labels=[],chips=[];
+  const labels=[],chips=[],leaders=[];
+  const leaderLayer=document.createElementNS(NS,'svg');
+  leaderLayer.classList.add('map-leaders');
+  leaderLayer.setAttribute('aria-hidden','true');
+  $('#map-labels').append(leaderLayer);
+  function stopRide(){following=false;$('#map-ride').setAttribute('aria-pressed','false');}
   const card=$('#map-card');
+  const cardLeader=document.createElementNS(NS,'path');
+  cardLeader.classList.add('field-card-leader');leaderLayer.append(cardLeader);
+  const cardAnchor=document.createElementNS(NS,'circle');
+  cardAnchor.classList.add('field-card-anchor');cardAnchor.setAttribute('r','3');cardAnchor.setAttribute('visibility','hidden');leaderLayer.append(cardAnchor);
   function setActive(index) {
     active=index;
     scenes.forEach((scene,i)=>{scene.classList.toggle('map-active',i===index);if(i===index)scene.classList.remove('map-clicked');});
     labels.slice(0,projects.length).forEach((label,i)=>label.setAttribute('aria-pressed',String(i===index)));
     chips.forEach((chip,i)=>chip.setAttribute('aria-pressed',String(i===index)));
     if(index===null){
-      card.hidden=true;
+      card.hidden=true;cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');
     }else{
       const stop=stops[index];
       $('#map-card-number').textContent='';
@@ -338,7 +347,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
         actions.append(link);
       }
       card.hidden=false;
-      card.style.visibility='visible';
+      card.style.visibility='hidden';
       card.classList.remove('field-card-arrive');void card.offsetWidth;card.classList.add('field-card-arrive');
     }
     invalidate();
@@ -349,6 +358,33 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     if(restoreFocus)($('#masterplan summary')||chips[index])?.focus({preventScroll:true});
   }
   function select(index){if(active!==null&&active!==index)clearSelection();}
+  function positionCard(rect,box,obstacles){
+    if(active===null)return null;
+    if(box.right<0||box.left>rect.width||box.bottom<0||box.top>rect.height){
+      card.style.visibility='hidden';cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');return null;
+    }
+    const w=card.offsetWidth,h=card.offsetHeight;
+    const cx=(box.left+box.right)/2,cy=(box.top+box.bottom)/2;
+    const candidates=[];
+    const area=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+    const xs=[box.right+14,box.left-w-14,cx-w/2,8,rect.width-w-8];
+    const ys=[cy-h/2,box.top-h-14,box.bottom+14,8,rect.height-h-8];
+    for(const rawX of xs)for(const rawY of ys){
+      const x=clamp(rawX,8,Math.max(8,rect.width-w-8)),y=clamp(rawY,8,Math.max(8,rect.height-h-8));
+      const b={left:x,right:x+w,top:y,bottom:y+h};
+      const own=area(b,box),cover=obstacles.reduce((sum,o)=>sum+area(b,o),0);
+      candidates.push({x,y,score:own*80+cover*8+Math.hypot(cx-x-w/2,cy-y-h/2)});
+    }
+    candidates.sort((a,b)=>a.score-b.score);
+    const {x,y}=candidates[0];
+    card.style.left=x+'px';card.style.top=y+'px';card.style.visibility='visible';
+    const startX=clamp(x+w/2,box.left,box.right),startY=clamp(y+h/2,box.top,box.bottom);
+    const endX=clamp(startX,x,x+w),endY=clamp(startY,y,y+h);
+    const bendX=(startX+endX)/2;
+    cardLeader.setAttribute('d',`M${startX} ${startY}H${bendX}V${endY}H${endX}`);
+    cardAnchor.setAttribute('cx',startX);cardAnchor.setAttribute('cy',startY);cardAnchor.setAttribute('visibility','visible');
+    return{left:x-6,right:x+w+6,top:y-6,bottom:y+h+6};
+  }
   function limit(view) {
     view.w=clamp(view.w,360,1500);view.h=view.w*1120/1500;
     view.x=clamp(view.x,-100,1600-view.w);view.y=clamp(view.y,-80,1200-view.h);
@@ -371,11 +407,13 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     scene.classList.add('map-piece');
     scene.addEventListener('click',()=>{if(!suppressClick)focus(index);});
     const label=document.createElement('button');
-    label.className='map-label';label.style.pointerEvents='none';label.textContent=placeName(index);
-    label.hidden=true;label.tabIndex=-1;label.setAttribute('aria-hidden','true');
+    label.className='map-label';label.textContent=placeName(index);
+    label.hidden=true;
     label.setAttribute('aria-label',t('map.focusLabel',{title:placeName(index)}));
     label.addEventListener('click',()=>focus(index));
     $('#map-labels').append(label);labels.push(label);
+    const leader=document.createElementNS(NS,'path');
+    leaderLayer.append(leader);leaders.push(leader);
     const chip=document.createElement('button');
     chip.textContent=placeName(index);
     chip.addEventListener('click',()=>{
@@ -452,21 +490,64 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   listen(host,'pointerleave',()=>{if(!drag)delete host.dataset.mapTool;});
   const artwork=[...svg.querySelectorAll('[data-role]'),traveler];
   const sceneCenters=artwork.filter(el=>el!==traveler).map(scene=>{const b=scene.getBBox(),p=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(svg.getCTM().inverse().multiply(scene.getCTM()));return{scene,x:p.x,y:p.y};});
-  // Passive labels never receive the pointer. Only the scene owns hover.
-  function updateLabels(){
+  const priorSlots=new Map();
+  const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  function updateLabels() {
     const rect=host.getBoundingClientRect();
-    const hovered=labelScenes.findIndex(scene=>scene.classList.contains('map-hover'));
-    const chosen=active!==null||drag?-1:hovered>=0?hovered:following?labelScenes.indexOf(nearbyScene):-1;
-    labels.forEach((label,i)=>{
-      if(i!==chosen){if(!label.hidden)label.hidden=true;return;}
-      const b=labelScenes[i].getBoundingClientRect();
-      const x=(b.left+b.right)/2-rect.left;
-      const y=b.top-rect.top;
-      if(x<0||x>rect.width||b.bottom<rect.top||y>rect.height){label.hidden=true;return;}
-      label.hidden=false;
-      const pad=label.offsetWidth/2+8;
-      label.style.left=Math.round(clamp(x,pad,rect.width-pad))+'px';
-      label.style.top=Math.round(clamp(y-8,label.offsetHeight+10,rect.height-10))+'px';
+    const placed=[];
+    const candidates=[];
+    const localBox=element=>{
+      const b=element.getBoundingClientRect();
+      return{left:b.left-rect.left-9,right:b.right-rect.left+9,top:b.top-rect.top-9,bottom:b.bottom-rect.top+9};
+    };
+    const obstacles=artwork.slice(0,-1).map(localBox);
+    const walker=localBox(traveler);
+    const wx=(walker.left+walker.right)/2,wy=(walker.top+walker.bottom)/2;
+    const cardBounds=active===null?null:positionCard(rect,localBox(scenes[active]),obstacles);
+    if(cardBounds)obstacles.push(cardBounds);
+    labelScenes.forEach((scene,i)=>{
+      if(i===active&&cardBounds){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
+      const box=localBox(scene);
+      const x=(box.left+box.right)/2,y=box.top;
+      const distance=Math.hypot(Math.max(0,box.left-wx,wx-box.right),Math.max(0,box.top-wy,wy-box.bottom));
+      if(distance>Math.min(180,rect.width*.22)+(labels[i].hidden?0:28)&&!scene.classList.contains('map-hover')&&document.activeElement!==labels[i]){
+        labels[i].hidden=true;leaders[i].setAttribute('d','');return;
+      }
+      labels[i].hidden=box.right<8||box.left>rect.width-8||box.bottom<55||box.top>rect.height-8;
+      if(labels[i].hidden){leaders[i].setAttribute('d','');return;}
+      const w=labels[i].offsetWidth,h=labels[i].offsetHeight;
+      candidates.push({i,anchorX:x,anchorY:y,w,h,box});
+    });
+    // Reserve the artwork itself, not just neighbouring text. If the viewport
+    // is too crowded, the permanent navigation below remains available.
+    const priority=i=>labelScenes[i].classList.contains('map-hover')?0:labels[i].style.left?1:2;
+    candidates.sort((a,b)=>priority(a.i)-priority(b.i)||a.i-b.i);
+    candidates.forEach(candidate=>{
+      const {i,w,h,anchorX,anchorY,box}=candidate;
+      const positions=[];
+      // Object edges and nearby open rows provide stable attachment points.
+      const xs=[anchorX,box.left-w/2-4,box.right+w/2+4];
+      const ys=[anchorY-4,box.bottom+h+4];
+      ys.push(anchorY-h-12,box.bottom+2*h+16);
+      for(const rawX of xs)for(const rawY of ys){
+        const x=clamp(Math.round(rawX/8)*8,w/2+12,rect.width-w/2-12);
+        const y=clamp(Math.round(rawY/8)*8,58+h,rect.height-12);
+        const bounds={left:x-w/2-4,right:x+w/2+4,top:y-h-4,bottom:y+4};
+        const slot=xs.indexOf(rawX)*ys.length+ys.indexOf(rawY);
+        const blocked=[...obstacles,...placed].some(other=>overlaps(bounds,other));
+        if(!blocked||priority(i)===0)positions.push({x,y,bounds,slot,score:Math.hypot(x-anchorX,y-anchorY)+(blocked?150:0)-(priorSlots.get(i)===slot?90:0)});
+      }
+      positions.sort((a,b)=>a.score-b.score);
+      const position=positions[0];
+      labels[i].hidden=!position;
+      if(!position){leaders[i].setAttribute('d','');return;}
+      const {x,y,bounds}=position;
+      priorSlots.set(i,position.slot);placed.push(bounds);
+      labels[i].style.left=`${x}px`;
+      labels[i].style.top=`${y}px`;
+      const endX=clamp(x,box.left,box.right),endY=y>box.bottom?box.bottom:box.top;
+      const startY=y>box.bottom?y-h:y;
+      leaders[i].setAttribute('d',Math.hypot(x-endX,startY-endY)>12?`M${x} ${startY}L${endX} ${endY}`:'');
     });
   }
   function frame(now) {

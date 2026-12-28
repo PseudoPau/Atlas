@@ -12,7 +12,12 @@
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
   <link rel="stylesheet" href="./design/atlas-next/concept.css?v=map-restore-1228f">
-</head>
+<style>
+#journal .editorial-row{grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline}
+#journal strong{line-height:1.48;text-wrap:pretty}
+#journal .editorial-desc{margin-top:8px}
+html:lang(en) #journal .zh,html:lang(zh) #journal .en{display:none}
+</style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
   <header class="header">
@@ -59,12 +64,11 @@
       <div id="work-list"><p data-i18n="work.loading">正在展开作品坐标……</p></div>
     </section>
     <section class="editorial-section" id="journal" aria-labelledby="journal-title">
-      <div class="editorial-heading"><p class="eyebrow" data-i18n="journal.eyebrow">Journal</p><h2 id="journal-title" data-i18n="journal.title">文字与研究</h2></div>
+      <div class="editorial-heading"><p class="eyebrow" data-i18n="journal.eyebrow">Journal</p><h2 id="journal-title" ><span class="zh">最近在想</span><span class="en">Open Questions</span></h2></div>
       <div class="editorial-list">
-        <a class="editorial-row" href="./journal/gui/" id="journal-gui" lang="zh-CN"><time datetime="2026-12">2026.12</time><span><strong>「GUI 已死」大半年之后</strong><span class="editorial-desc">相比 AI 如何执行，我更关心它能否与我达成共识。</span></span><span aria-hidden="true">↗</span></a>
-        <a class="editorial-row" href="./journal/self/" id="journal-self" lang="zh-CN"><time datetime="2026-12">2026.12</time><span><strong>我们究竟将什么交给了 AI？</strong><span class="editorial-desc">我们以使用工具的方式与 AI 相处，却在经历一段长期关系对我们的塑造。</span></span><span aria-hidden="true">↗</span></a>
-        <a class="editorial-row" href="./journal/ai-2027/" id="journal-ai-2027" lang="zh-CN"><time datetime="2026-12">2026.12</time><span><strong>斗胆预测 2027 年 AI 及应用的演进</strong><span class="editorial-desc">未来，即使需求缺口长期存在，也未必会留下相应的产品机会。</span></span><span aria-hidden="true">↗</span></a>
-        <a class="editorial-row" href="./journal/computer-use/" id="journal-computer-use"><time datetime="2026-12-26">2026.12.26</time><span><strong data-i18n="journal.cu.title">Computer Use 的一些思考</strong><span class="editorial-desc" data-i18n="journal.cu.note">关于应用团队的建设边界，以及 AI 自己建设工具的可能性。</span></span><span aria-hidden="true">↗</span></a>
+        <a class="editorial-row" href="./journal/gui/" id="journal-gui" lang="zh-CN"><span><strong>挪一把椅子，为什么要跟 AI 说一大段话？</strong><span class="editorial-desc">「GUI 已死」大半年之后</span></span><span aria-hidden="true">↗</span></a>
+        <a class="editorial-row" href="./journal/self/" id="journal-self" lang="zh-CN"><span><strong>如果明天 AI 永久消失，我还会想做今天想做的事吗？</strong><span class="editorial-desc">我们究竟将什么交给了 AI？</span></span><span aria-hidden="true">↗</span></a>
+        <a class="editorial-row" href="./journal/ai-2027/" id="journal-ai-2027" lang="zh-CN"><span><strong>什么时候，重新做一个软件比复用它更划算？</strong><span class="editorial-desc">斗胆预测 2027 年 AI 及应用的演进</span></span><span aria-hidden="true">↗</span></a>
       </div>
     </section>
     <section class="about" id="about" aria-labelledby="about-title">

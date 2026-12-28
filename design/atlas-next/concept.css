@@ -723,27 +723,12 @@ footer{padding:var(--space-4) var(--page-gutter) var(--space-3)}
  #about .about-copy{padding-top:0;margin-top:var(--space-3)}
 }
 
-/* Hover captions are visual only, never pointer targets. */
-#map-labels .map-label{pointer-events:none;transform:translate(-50%,-100%);padding:6px 11px;background:var(--ink);color:var(--paper);border:0;border-radius:3px;font:500 13px/1.4 var(--sans);letter-spacing:.025em;text-decoration:none;white-space:nowrap;transition:none;animation:none}
-#map-labels .map-label::before,#map-card-number{display:none}
-#map-card{inset:16px 16px auto auto;width:min(276px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 24px #102b3810;animation:none;transform:none}
-#map-card[hidden]{display:none}
-#map-card .field-card-body{padding:16px 18px 14px}
-#map-card .field-note-index{min-height:20px;align-items:center}
-#map-card-type{font:11px/1.4 var(--mono);letter-spacing:.07em;color:var(--muted)}
-#map-card-close{width:32px;height:32px;margin:-6px -8px -6px auto;font:20px/1 var(--sans);color:var(--ink)}
-#map-focus-title{margin:8px 0;font:500 23px/1.25 var(--sans);letter-spacing:-.02em;color:var(--ink)}
-#map-focus-summary{margin:0;font:14px/1.6 var(--sans);color:var(--muted)}
-#map-card .field-card-actions{display:grid;grid-template-columns:1fr;margin:0 18px;padding:5px 0 8px;gap:0}
-#map-card .field-card-actions>*{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:34px;padding:6px 0;font:500 14px/1.35 var(--sans);color:var(--ink);background:none;text-decoration:none}
-#map-card .field-card-actions>*::after{content:'→';color:var(--hot)}
-#map-card .field-card-actions>[target]::after{content:'↗'}
+
+/* Keep the map's animated callout and leader attached to the selection. */
+#map-card{max-height:calc(100% - 16px);overflow:auto}
+#map-card .field-card-actions>*{flex:0 0 auto;white-space:nowrap}
+#map-card .field-card-actions a[target]::after{content:'↗';margin-left:3px}
 #map-card .field-card-actions>*:hover{color:var(--hot)}
-@media(max-width:620px){
- #map-card{inset:auto 10px 10px;width:auto;max-height:52%}
- #map-card .field-card-body{padding:10px 14px}
- #map-focus-title{font-size:19px;margin:4px 0}
- #map-focus-summary{font-size:13px}
- #map-card .field-card-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin:0 14px}
- #map-card .field-card-actions>*{font-size:13px;min-height:38px}
-}
+#map-card-type{font-size:10px;letter-spacing:.05em}
+#map-focus-title{margin:5px 0 7px}
+#map-labels .map-label{pointer-events:auto}

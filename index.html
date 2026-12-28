@@ -11,34 +11,8 @@
     // The original field map owns the exhibition's return route.
     if (location.hash === '#return-graybox') location.replace('./map.html#return-graybox');
   </script>
-  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=map-restore-1228f">
-<style>
-#journal .editorial-heading{grid-column:1/-1}
-#journal .editorial-list{grid-column:7/-1;display:grid;grid-template-rows:repeat(3,1fr)}
-#journal .editorial-row{grid-template-columns:1fr auto;align-items:center;gap:12px}
-#journal strong{line-height:1.5;text-wrap:pretty}
-#journal small,.jp-bar{display:flex;justify-content:space-between;font:13px/1.6 var(--mono);color:var(--muted);margin-bottom:10px}
-#journal i,#journal .selected,#journal .selected small,.jp-bar a,.jp-bar button{color:var(--blue);font-style:normal}
-#journal .editorial-row i{font-size:23px}
-.jp-preview{grid-column:1/7;border:1px solid var(--line);background:linear-gradient(90deg,transparent 31px,var(--line) 32px),linear-gradient(transparent 31px,var(--line) 32px);background-size:32px 32px;display:grid;position:relative}
-.jp-preview:before,.jp-preview:after{content:'+';color:var(--muted);position:absolute;font:18px/1 monospace;top:-10px;left:-6px}
-.jp-preview:after{inset:auto -6px -9px auto}
-.jp-preview a,.jp-preview a[hidden]{display:flex;flex-direction:column;grid-area:1/1;padding:clamp(16px,2vw,32px);transition:opacity .18s}
-.jp-preview a[hidden]{visibility:hidden;opacity:0;pointer-events:none}
-.jp-preview svg{width:100%;height:clamp(160px,17vw,245px);color:var(--blue);margin-bottom:14px}
-.jp-preview strong{display:block;font-size:clamp(18px,1.55vw,24px);margin-bottom:16px}
-.jp-preview i{margin-top:auto;font-size:14px}
-#jp-reader{inset:0;margin:auto;width:100%;height:100dvh;max-height:none;max-width:none;border:0;padding:0 5%;overscroll-behavior:contain}
-body:has(#jp-reader[open]){overflow:hidden}
-#jp-reader .journal-article{width:100%;max-width:700px;margin:auto;padding:20px 0 80px}
-#jp-reader h2{font-size:1.25em;line-height:1.6;font-weight:600;letter-spacing:0}
-#jp-reader mark{color:inherit;background:linear-gradient(transparent 48%,#f9d94c52 48%);font-weight:650}
-#jp-reader blockquote{border-left:2px solid var(--line);padding-left:1em;margin:1em 0;color:var(--muted)}
-#jp-reader .jp-bar{position:sticky;top:0;padding:18px 0;background:var(--paper);border-bottom:1px solid var(--line)}
-@media(max-width:760px){#journal{display:block}.jp-preview svg{height:120px;margin-bottom:8px}.jp-preview{margin-bottom:18px}#journal .editorial-row{padding:12px 0}#journal small{margin-bottom:4px}.jp-preview strong{font-size:17px;margin-bottom:10px}}
-@media(prefers-reduced-motion:reduce){.jp-preview a{transition:none}}
-html:lang(en) #journal .zh,html:lang(zh) #journal .en,html:lang(en) #work-title .zh,html:lang(zh) #work-title .en{display:none}
-</style></head>
+  <link rel="stylesheet" href="./design/atlas-next/concept.css?v=system-1228">
+</head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
   <header class="header">
@@ -149,7 +123,7 @@ select(0)
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=hover-only-1228').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=system-1228').catch(error => console.error(error));
     }
   </script>
 </body>

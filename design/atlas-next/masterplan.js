@@ -227,7 +227,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     }
     let leaveTimer;
     const hovered=new Set(),focused=new Set();
-    const sync=()=>{const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));invalidate();};
+    const sync=()=>{labelLayoutDirty=true;const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));invalidate();};
     [scene,...controls].forEach(el=>{
       listen(el,'pointerenter',()=>{clearTimeout(leaveTimer);hovered.add(el);sync();});
       listen(el,'pointerleave',()=>{hovered.delete(el);clearTimeout(leaveTimer);leaveTimer=setTimeout(()=>{if(!lifetime.signal.aborted)sync()},140);});
@@ -333,7 +333,9 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   cardLeader.classList.add('field-card-leader');leaderLayer.append(cardLeader);
   const cardAnchor=document.createElementNS(NS,'circle');
   cardAnchor.classList.add('field-card-anchor');cardAnchor.setAttribute('r','3');cardAnchor.setAttribute('visibility','hidden');leaderLayer.append(cardAnchor);
+  let labelLayoutDirty=true;
   function setActive(index) {
+    labelLayoutDirty=true;
     active=index;
     scenes.forEach((scene,i)=>{scene.classList.toggle('map-active',i===index);if(i===index)scene.classList.remove('map-clicked');});
     labels.slice(0,projects.length).forEach((label,i)=>label.setAttribute('aria-pressed',String(i===index)));
@@ -555,27 +557,39 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   const sceneCenters=artwork.filter(el=>el!==traveler).map(scene=>{const b=scene.getBBox(),p=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(svg.getCTM().inverse().multiply(scene.getCTM()));return{scene,x:p.x,y:p.y};});
   const priorSlots=new Map();
   const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  // Freeze artwork geometry in map coordinates before any local animations.
+  const anchors=new Map();
+  function captureAnchors(){
+    const root=svg.getScreenCTM();
+    if(!root || !root.a || !root.d || !host.clientWidth)return;
+    for(const el of new Set([...artwork.slice(0,-1),...labelScenes])){
+      const b=el.getBoundingClientRect();
+      anchors.set(el,[(b.left-root.e)/root.a,(b.right-root.e)/root.a,(b.top-root.f)/root.d,(b.bottom-root.f)/root.d]);
+    }
+  }
+  captureAnchors();
+  let previousView='';
   function updateLabels() {
+    const view=svg.getAttribute('viewBox');
+    if(!labelLayoutDirty && previousView===view)return;
+    if(!anchors.size)captureAnchors();
+    const m=svg.getScreenCTM();
+    if(!anchors.size||!m||!host.clientWidth)return;
+    previousView=view;labelLayoutDirty=false;
     const rect=host.getBoundingClientRect();
-    const placed=[];
-    const candidates=[];
+    const placed=[],candidates=[];
     const localBox=element=>{
-      const b=element.getBoundingClientRect();
-      return{left:b.left-rect.left-9,right:b.right-rect.left+9,top:b.top-rect.top-9,bottom:b.bottom-rect.top+9};
+      const [l,r,t,b]=anchors.get(element);
+      const x=m.e-rect.left,y=m.f-rect.top;
+      return {left:x+l*m.a-9,right:x+r*m.a+9,top:y+t*m.d-9,bottom:y+b*m.d+9};
     };
     const obstacles=artwork.slice(0,-1).map(localBox);
-    const walker=localBox(traveler);
-    const wx=(walker.left+walker.right)/2,wy=(walker.top+walker.bottom)/2;
     const cardBounds=active===null?null:positionCard(rect,localBox(scenes[active]),obstacles);
     if(cardBounds)obstacles.push(cardBounds);
     labelScenes.forEach((scene,i)=>{
       if(i===active&&cardBounds){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
       const box=localBox(scene);
       const x=(box.left+box.right)/2,y=box.top;
-      const distance=Math.hypot(Math.max(0,box.left-wx,wx-box.right),Math.max(0,box.top-wy,wy-box.bottom));
-      if(distance>Math.min(180,rect.width*.22)+(labels[i].hidden?0:28)&&!scene.classList.contains('map-hover')&&document.activeElement!==labels[i]){
-        labels[i].hidden=true;leaders[i].setAttribute('d','');return;
-      }
       labels[i].hidden=box.right<8||box.left>rect.width-8||box.bottom<55||box.top>rect.height-8;
       if(labels[i].hidden){leaders[i].setAttribute('d','');return;}
       const w=labels[i].offsetWidth,h=labels[i].offsetHeight;
@@ -583,7 +597,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     });
     // Reserve the artwork itself, not just neighbouring text. If the viewport
     // is too crowded, the permanent navigation below remains available.
-    const priority=i=>labelScenes[i].classList.contains('map-hover')?0:labels[i].style.left?1:2;
+    const priority=i=>labelScenes[i].classList.contains('map-hover')?0:1;
     candidates.sort((a,b)=>priority(a.i)-priority(b.i)||a.i-b.i);
     candidates.forEach(candidate=>{
       const {i,w,h,anchorX,anchorY,box}=candidate;
@@ -630,7 +644,9 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     if(visible&&!document.hidden&&(cube.running||press||(show&&show!=='sleep')||wakes.length||unsettled))request=requestAnimationFrame(frame);
   }
   function invalidate(){if(request===undefined){last=performance.now();request=requestAnimationFrame(frame);}}
-  const resizeObserver=new ResizeObserver(invalidate);resizeObserver.observe(host);
+  const relayout=()=>{if(!lifetime.signal.aborted){labelLayoutDirty=true;invalidate();}};
+  const resizeObserver=new ResizeObserver(relayout);resizeObserver.observe(host);resizeObserver.observe(card);
+  document.fonts?.ready.then(relayout);
   const intersectionObserver=new IntersectionObserver(entries=>{
     visible=entries[0].isIntersecting;
     if(visible)invalidate();else if(request!==undefined){cancelAnimationFrame(request);request=undefined;}

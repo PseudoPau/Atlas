@@ -11,7 +11,7 @@ function transition(s,event){
 }
 function clickIntent(s){return s.mode==='parked'?'return':s.running?'pause':'resume';}
 
-export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay,onToggleMotion,onPlant,playing,marks={flowers:[],fire:false},t:translate}) {
+export async function createMasterplan({projects,works=projects,onVisit=()=>{},onSelect,onReview,onInfo,onPlay,onToggleMotion,onPlant,playing,marks={flowers:[],fire:false},t:translate}) {
   const t=typeof translate==='function'?translate:(key,values={})=>key+JSON.stringify(values);
   const $=selector=>document.querySelector(selector);
   const host=$('#map-viewport');
@@ -72,11 +72,24 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
       });
     }
   });
+  const en=document.documentElement.lang==='en';
+  const tr=(zh,english)=>en?english:zh;
+  // Locations follow the drawings. Their collections can overlap.
+  const places={
+    graybox:['采石场','Quarry','从地形的切面，看一座虚构城市如何成形。','Look through the terrain into an imagined city.',['graybox','morphogenesis']],
+    createjunior:['木工坊','Woodshop','从一块板材到一整排货架，看看构件如何拼装。','From a single board to a row of shelves.',['createjunior','aicad']],
+    'spatial-canvas':['图书馆','Library','沿着一篇文章的线索，走进另一篇。','Follow a thread from one reading to the next.',['journal','spatial-canvas','spark']],
+    sitescout:['热气球站','Balloon Dock','从空中看街区，再挑一处落脚开店。','Survey the streets and pick a spot for a shop.',['sitescout']],
+    eveneedle:['观测站','Observatory','换一个观察位置，时间的刻度会变吗？','Does time look different from another viewpoint?',['eveneedle','graybox']],
+    aicad:['调度站','Control Room','把货架排进仓库，给人和货物留出通道。','Arrange shelves and leave room for circulation.',['aicad','sitescout']],
+    morphogenesis:['水边花园','Water Garden','看形态如何生长，也可以去雪地里散步。','Watch patterns grow or take a walk in the snow.',['morphogenesis','snow-walk']],
+    'what-if':['邮局','Post Office','收一件意外的礼物，翻翻这次来访的记录。','Unwrap a surprise or revisit your journey.',['what-if','guestbook']],
+    spark:['游乐场','Playground','拖动透镜，或带着同伴一起走。','Move a lens or lead a companion.',['spark','tandem','snow-walk']]
+  };
+  const stops=projects.map(p=>places[p.id]||[p.title,p.title,p.subtitle,p.subtitle,[p.id]]);
+  const placeName=i=>stops[i][en?1:0];
   const information=[
-    {id:'cv',title:'CV',sceneID:'scene-09'},
-    {id:'about',title:'About',sceneID:'scene-18'},
-    {id:'github',title:'GitHub',sceneID:'scene-20'},
-    {id:'guestbook',title:'Guestbook',sceneID:'scene-23'}
+    {id:'studio',title:tr('工作室','Studio'),sceneID:'scene-18'}
   ].map(entry=>({...entry,scene:svg.querySelector(`#${entry.sceneID}`)}));
   const campScene=svg.querySelector('#scene-11');
   const camp=campScene?.querySelector('#camping');
@@ -201,7 +214,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
       }else if(solid&&dark)shape.classList.add('map-negative-dark-dot');
     }
     const hovered=new Set(),focused=new Set();
-    const sync=()=>{const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));};
+    const sync=()=>{const value=hovered.size>0||focused.size>0;scene.classList.toggle('map-hover',value);controls.forEach(el=>el.classList.toggle('map-hover',value));invalidate();};
     [scene,...controls].forEach(el=>{
       listen(el,'pointerenter',()=>{hovered.add(el);sync();});
       listen(el,'pointerleave',()=>{hovered.delete(el);sync();});
@@ -302,7 +315,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   leaderLayer.setAttribute('aria-hidden','true');
   $('#map-labels').append(leaderLayer);
   function stopRide(){following=false;$('#map-ride').setAttribute('aria-pressed','false');}
-  const card=$('#map-card'), visit=$('#map-open');
+  const card=$('#map-card');
   const cardLeader=document.createElementNS(NS,'path');
   cardLeader.classList.add('field-card-leader');leaderLayer.append(cardLeader);
   const cardAnchor=document.createElementNS(NS,'circle');
@@ -315,14 +328,23 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     if(index===null){
       card.hidden=true;cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');
     }else{
-      const p=projects[index];
-      $('#map-card-number').textContent=String(index+1).padStart(2,'0');
-      $('#map-card-type').textContent=p.type||'';
-      $('#map-focus-title').textContent=p.title;
-      $('#map-focus-summary').textContent=p.subtitle;
-      const url=[p.case,...(p.links??[]).map(link=>link.url)].find(value=>/^https:\/\//.test(value??''));
-      visit.hidden=!url;
-      if(url){visit.href=url;$('#map-card-visit').textContent=p.case?t('work.open'):t('map.cardSource');}else visit.removeAttribute('href');
+      const stop=stops[index];
+      $('#map-card-number').textContent='';
+      $('#map-card-type').textContent=en?'ATLAS':stop[1].toUpperCase();
+      $('#map-focus-title').textContent=placeName(index);
+      $('#map-focus-summary').textContent=stop[en?3:2];
+      const actions=card.querySelector('.field-card-actions');
+      actions.replaceChildren();
+      for(const id of stop[4]){
+        const work=works.find(w=>w.id===id);
+        const url=work&&[work.case,...(work.links||[]).map(l=>l.url)].find(u=>/^https:\/\//.test(u));
+        const link=document.createElement(url||id==='journal'?'a':'button');
+        link.textContent=(work?(id==='snow-walk'?'Snow Walk':work.title):id==='journal'?tr('文章','Journal'):tr('来访记录','Guestbook'))+(url?' ↗':'');
+        if(url){link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.onclick=()=>onVisit(works.indexOf(work));}
+        else if(id==='journal')link.href='#journal';
+        else link.onclick=()=>work?onReview(works.indexOf(work)):onInfo(id);
+        actions.append(link);
+      }
       card.hidden=false;
       card.style.visibility='hidden';
       card.classList.remove('field-card-arrive');void card.offsetWidth;card.classList.add('field-card-arrive');
@@ -332,7 +354,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
   function clearSelection(restoreFocus=false){
     if(active===null)return;
     const index=active;setActive(null);
-    if(restoreFocus)chips[index]?.focus({preventScroll:true});
+    if(restoreFocus)($('#masterplan summary')||chips[index])?.focus({preventScroll:true});
   }
   function select(index){if(active!==null&&active!==index)clearSelection();}
   function positionCard(rect,box,obstacles){
@@ -377,23 +399,27 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     const w=700,h=w*1120/1500;
     target=limit({x:point.x-w/2,y:point.y-h/2,w,h});
     approachScene(scene);
-    $('#map-hint').textContent=t('map.focus',{title:projects[index].title});
+    $('#map-hint').textContent=t('map.focus',{title:placeName(index)});
     invalidate();
   }
   scenes.forEach((scene,index)=>{
     scene.classList.add('map-piece');
     scene.addEventListener('click',()=>{if(!suppressClick)focus(index);});
     const label=document.createElement('button');
-    label.className='map-label';label.textContent=projects[index].title;
+    label.className='map-label';label.textContent=placeName(index);
     label.hidden=true;
-    label.setAttribute('aria-label',t('map.focusLabel',{title:projects[index].title}));
+    label.setAttribute('aria-label',t('map.focusLabel',{title:placeName(index)}));
     label.addEventListener('click',()=>focus(index));
     $('#map-labels').append(label);labels.push(label);
     const leader=document.createElementNS(NS,'path');
     leaderLayer.append(leader);leaders.push(leader);
     const chip=document.createElement('button');
-    chip.textContent=projects[index].title;
-    chip.addEventListener('click',()=>focus(index));
+    chip.textContent=placeName(index);
+    chip.addEventListener('click',()=>{
+      focus(index);
+      const directory=chip.closest('details');
+      if(directory){directory.open=false;directory.querySelector('summary').focus({preventScroll:true});}
+    });
     $('#map-projects').append(chip);chips.push(chip);
     bindFeedback(scene,[label,chip]);
   });
@@ -431,7 +457,7 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
     marks.flowers.push(mark);flower(mark,true);onPlant?.();$('#map-hint').textContent=t('map.planted');invalidate();
   });
   listen($('#map-card-close'),'click',()=>{clearSelection(true);$('#map-hint').textContent=t('map.free');});
-  listen($('#map-review'),'click',()=>{if(active!==null)onReview(active);});
+  
   listen(document,'keydown',event=>{
     if(event.key==='Escape'&&active!==null&&!$('#project-dialog').open){clearSelection(card.contains(document.activeElement));$('#map-hint').textContent=t('map.free');}
   });
@@ -487,12 +513,18 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
       return{left:b.left-rect.left-9,right:b.right-rect.left+9,top:b.top-rect.top-9,bottom:b.bottom-rect.top+9};
     };
     const obstacles=artwork.map(localBox);
+    const walker=obstacles.at(-1);
+    const wx=(walker.left+walker.right)/2,wy=(walker.top+walker.bottom)/2;
     const cardBounds=active===null?null:positionCard(rect,localBox(scenes[active]),obstacles);
     if(cardBounds)obstacles.push(cardBounds);
     labelScenes.forEach((scene,i)=>{
       if(i===active&&cardBounds){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
       const box=localBox(scene);
       const x=(box.left+box.right)/2,y=box.top;
+      const distance=Math.hypot(Math.max(0,box.left-wx,wx-box.right),Math.max(0,box.top-wy,wy-box.bottom));
+      if(distance>Math.min(180,rect.width*.22)&&!scene.classList.contains('map-hover')&&document.activeElement!==labels[i]){
+        labels[i].hidden=true;leaders[i].setAttribute('d','');return;
+      }
       labels[i].hidden=box.right<8||box.left>rect.width-8||box.bottom<55||box.top>rect.height-8;
       if(labels[i].hidden){leaders[i].setAttribute('d','');return;}
       const w=labels[i].offsetWidth,h=labels[i].offsetHeight;
@@ -507,10 +539,10 @@ export async function createMasterplan({projects,onSelect,onReview,onInfo,onPlay
       // Object edges and nearby open rows provide stable attachment points.
       const xs=[anchorX,box.left-w/2-4,box.right+w/2+4];
       const ys=[anchorY-4,box.bottom+h+4];
-      for(let step=-5;step<=5;step++)ys.push(anchorY+step*(h+12));
+      ys.push(anchorY-h-12,box.bottom+2*h+16);
       for(const rawX of xs)for(const rawY of ys){
-        const x=clamp(rawX,w/2+12,rect.width-w/2-12);
-        const y=clamp(rawY,58+h,rect.height-12);
+        const x=clamp(Math.round(rawX/8)*8,w/2+12,rect.width-w/2-12);
+        const y=clamp(Math.round(rawY/8)*8,58+h,rect.height-12);
         const bounds={left:x-w/2-4,right:x+w/2+4,top:y-h-4,bottom:y+4};
         if(![...obstacles,...placed].some(other=>overlaps(bounds,other)))positions.push({x,y,bounds,score:Math.hypot(x-anchorX,y-anchorY)});
       }

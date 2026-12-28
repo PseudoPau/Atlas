@@ -1,4 +1,4 @@
-import {createMasterplan} from './masterplan.js?v=atlas-graybox-two-tone-20261216';
+import {createMasterplan} from './masterplan.js?v=places-1228c';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=workshop-1228a';
 
@@ -87,6 +87,9 @@ function applyStatic() {
   const today=new Date();document.body.classList.toggle('atlas-festive',today.getMonth()===11&&today.getDate()>=15&&today.getDate()<=26);
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   document.body.dataset.lang = lang;
+  const summary=$('#masterplan summary');
+  if(summary)summary.textContent=lang==='en'?'Places':'场所索引';
+  $('#map-projects').setAttribute('aria-label',lang==='en'?'Places':'场所');
   document.title = 'Atlas — ' + t('hero.title');
   for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
   for (const node of document.querySelectorAll('[data-i18n-aria]')) node.setAttribute('aria-label', t(node.dataset.i18nAria));
@@ -240,6 +243,19 @@ function projectDetails(project) {
 
 function informationDetails(kind) {
   stopGuestTimer();
+  if(kind==='studio'){
+    const body=$('#dialog-body'),dialog=$('#project-dialog');
+    const title=element('h2',lang==='en'?'Studio':'工作室');title.id='dialog-title';
+    const links=element('div','','studio-links');
+    for(const [id,zh,en] of [['about','关于我','About'],['journal','文字与研究','Journal'],['github','GitHub','GitHub'],['contact','联系我','Contact']]){
+      const a=element('a',(lang==='en'?en:zh)+(id==='github'?' ↗':' ↓'));
+      a.href=id==='github'?'https://github.com/PseudoPau':'#'+id;
+      if(id==='github'){a.target='_blank';a.rel='noopener noreferrer'}
+      a.onclick=()=>dialog.close();links.append(a);
+    }
+    body.replaceChildren(element('p','ATLAS','eyebrow'),title,links);
+    if(!dialog.open)dialog.showModal();return;
+  }
   if(kind==='guestbook'){
     cancelExitInvite();guestViewed=true;guestInvited=true;
     renderGuestbook($('#dialog-body'));
@@ -326,9 +342,9 @@ let art=[
  const layout=$('#work-layout');
  if(layout)layout.replaceWith(host);
  if(!$('#folio-style')){
-  const style=element('style',`#work .section-heading{display:block;text-align:center;margin:0 0 3vw}
+  const style=element('style',`#work .section-heading{display:block;text-align:left;margin:0 0 var(--space-4)}
 #work-title:after{content:' ✳';color:#f66936;font-size:.5em;vertical-align:top}
-#work .folio{width:94%;margin:auto;--rule:color-mix(in srgb,currentColor 15%,transparent)}
+#work .folio{width:100%;margin:auto;--rule:color-mix(in srgb,currentColor 15%,transparent)}
 .plates{position:relative;aspect-ratio:1184/511;border:1px solid var(--rule);background:linear-gradient(90deg,transparent calc(50% - .5px),var(--rule) 50%,transparent calc(50% + .5px))}
 .plates:before,.plates:after{content:'+';position:absolute;left:50%;transform:translate(-50%,-50%);opacity:.55;font:18px monospace}
 .plates:after{top:100%}
@@ -338,7 +354,7 @@ let art=[
 .plate i{position:absolute;left:100%;top:0;margin-left:4px}
 .folio i{font:12px monospace}
 .plate b,.plate small{display:none}
-.plate-index{display:grid;grid-template-columns:repeat(4,1fr);gap:0 1em;margin:2.4vw auto 0}
+.plate-index{display:grid;grid-template-columns:repeat(4,1fr);gap:0 var(--grid-gap);margin:var(--space-3) auto 0}
 #work .plate-key{display:flex;align-items:baseline;gap:8px;min-height:36px;flex-wrap:wrap;align-content:center}
 .folio b{font:500 clamp(13px,1.1vw,17px) Arial,sans-serif}
 .folio small{font-size:12px;opacity:.75}
@@ -351,7 +367,7 @@ let art=[
 @media(max-width:760px){
 #work .folio{width:100%}
 .plate-index,.plates:before,.plates:after{display:none}
-.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));aspect-ratio:auto;background:none;border:0;gap:24px 18px}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));aspect-ratio:auto;background:none;border:0;gap:24px var(--grid-gap)}
 #work .plate{position:static;width:100%!important;border-top:1px solid var(--rule);padding-top:12px}
 .plate svg{height:clamp(98px,29vw,148px);margin-bottom:10px}
 .plate i{position:static;margin:0 5px 0 0;font-size:10px}
@@ -397,10 +413,10 @@ async function rebuildMasterplan() {
   $('#map-information').replaceChildren();
   try {
     mapAPI = await createMasterplan({
-      projects:workEntries.slice(0,projects.length+1),
+      projects:workEntries.slice(0,projects.length+1),works:workEntries,onVisit:recordProject,
       marks:mapMarks,
       t,
-      onSelect: index=>{recordProject(index);select(index);},
+      onSelect:select,
       onPlant: ()=>{visitRecord.flowers++;inviteGuest();},
       onReview: index => {
         select(index);

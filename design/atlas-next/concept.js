@@ -1,4 +1,4 @@
-import {createMasterplan} from './masterplan.js?v=anchors-1228';
+import {createMasterplan} from './masterplan.js?v=hover-only-1228';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=workshop-1228a';
 

@@ -36,6 +36,18 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   if(warehouse){warehouse.dataset.project='What If';warehouse.dataset.name='What If';warehouse.dataset.interaction='Open What If';}
   const sparkScene=svg.querySelector('#scene-15');
   if(sparkScene){sparkScene.dataset.role='project';sparkScene.dataset.project='Spark';}
+  // The original standalone map keeps its layout.
+  const layout={"11":"362 792 .46","12":"534 680 .43","15":"768 428 .47","16":"864 632 .56","17":"1008 418 .62","18":"760 200 .59","03":"234 388 .56","08":"130 652 .48","02":"488 240 .53","07":"305 648 .54"};
+  for(const [id,placement] of Object.entries(layout)){
+    const [x,y,k]=placement.split(' ');
+    svg.querySelector('#scene-'+id)?.setAttribute('transform','translate('+x+' '+y+') scale('+k+')');
+  }
+  const gameNodes={};
+  const parts={};
+  for(const [id,part] of Object.entries({'03':'tower','05':'sports-field','17':'scene-artwork-copy-17','16':'pond','11':'camping'})){
+    gameNodes[id]=svg.querySelector('#scene-'+id);
+    parts[id]=gameNodes[id]?.querySelector('#'+part);
+  }
   const scenes=projects.map(project=>svg.querySelector(`#${sceneIDs[project.id]}`));
   // Selection is semantic, not a blanket inversion of every filled path.
   // Primary solids may reverse; broad terrain, platforms and water stay light.
@@ -93,7 +105,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
 
   const campScene=svg.querySelector('#scene-11');
   const camp=campScene?.querySelector('#camping');
-  const labelScenes=scenes;
+  const labelScenes=[...scenes];
   const site=svg.querySelector('#site');
   site.setAttribute('fill','var(--map-paper)');
   site.setAttribute('stroke','var(--map-fine)');
@@ -166,7 +178,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     svg.insertBefore(fire,traveler);
   }
   function syncFire(){if(!fire)return;fire.classList.toggle('is-lit',marks.fire);fire.setAttribute('aria-pressed',String(marks.fire));fire.setAttribute('aria-label',t(marks.fire?'map.fireOff':'map.fireOn'));}
-  function toggleFire(){stopRide();marks.fire=!marks.fire;syncFire();if(campScene)approachScene(campScene);invalidate();}
+  function toggleFire(){stopRide();marks.fire=!marks.fire;play['国家公园']?.();syncFire();if(campScene)approachScene(campScene);invalidate();}
   function clickMark(scene){
     if(reduced.matches||scene.classList.contains('map-active'))return;
     scene.classList.remove('map-clicked');void scene.getBoundingClientRect();scene.classList.add('map-clicked');
@@ -390,24 +402,31 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     view.x=clamp(view.x,-100,1600-view.w);view.y=clamp(view.y,-80,1200-view.h);
     return view;
   }
-  function focus(index) {
-    if(active===index){clearSelection();$('#map-hint').textContent=t('map.free');return;}
-    stopRide();setActive(index);if(projects[index].id!=='stage')onSelect(index);clickMark(scenes[index]);
-    const scene=scenes[index],b=scene.getBBox();
+  function framePlace(scene){
+    const b=scene.getBBox();
     // getCTM includes the current viewBox transform. Convert through the root.
     const localToRoot=svg.getCTM().inverse().multiply(scene.getCTM());
     const point=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(localToRoot);
-    const w=700,h=w*1120/1500;
+    const w=clamp(Math.max(b.width*Math.hypot(localToRoot.a,localToRoot.b)*3.1,b.height*Math.hypot(localToRoot.c,localToRoot.d)*4.1),520,920),h=w*1120/1500;
     target=limit({x:point.x-w/2,y:point.y-h/2,w,h});
+  }
+  function focus(index) {
+    if(active===index){clearSelection();$('#map-hint').textContent=t('map.free');return;}
+    stopRide();setActive(index);if(projects[index].id!=='stage')onSelect(index);clickMark(scenes[index]);
+    const scene=scenes[index];framePlace(scene);
     approachScene(scene);
     $('#map-hint').textContent=t('map.focus',{title:placeName(index)});
     invalidate();
   }
   scenes.forEach((scene,index)=>{
     scene.classList.add('map-piece');
-    scene.addEventListener('click',()=>{if(!suppressClick)focus(index);});
+    scene.addEventListener('click',e=>{
+      if(suppressClick)return;
+      if(scene===gameNodes['16'])activatePlay('16',e);
+      else focus(index);
+    });
     const label=document.createElement('button');
-    label.className='map-label';label.textContent=placeName(index);
+    label.className='map-label';label.textContent=placeName(index)+(scene===gameNodes['16']?tr(' · 作品',' · Works'):'');
     label.hidden=true;
     label.setAttribute('aria-label',t('map.focusLabel',{title:placeName(index)}));
     label.addEventListener('click',()=>focus(index));
@@ -429,7 +448,51 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   studio.textContent=tr('工作室','Studio');
   studio.addEventListener('click',()=>onInfo('studio'));
   $('#map-information').append(studio);
+  const play=mountPlay(svg,parts,traveler,en,lifetime.signal,()=>visible&&cube.running);
+  const activities=[
+    ['03','水塔','加水','Fill the water tower'],
+    ['05','足球场','射门','Kick the ball'],
+    ['17','网球场','击球','Play a rally'],
+    ['11','国家公园','切换篝火','Toggle the campfire'],
+    ['16','公共池塘','点水面泛起涟漪','Tap for ripples']
+  ];
+  function activatePlay(id,event,locate=false){
+    if(suppressClick)return;
+    const [,name,action,english]=activities.find(a=>a[0]===id);
+    const scene=gameNodes[id];
+    stopRide();clearSelection();
+    if(locate)framePlace(scene);
+    if(id==='11')toggleFire();
+    else play[name]?.(event?rootPoint(event):null);
+    $('#map-hint').textContent=tr(name+' · '+action,english);
+    invalidate();
+  }
+  for(const [id,name,action,english] of activities){
+    const scene=gameNodes[id];
+    if(!scene)continue;
+    const chip=document.createElement('button');
+    chip.textContent=tr(name+' · '+action,english);
+    chip.addEventListener('click',()=>{
+      const dir=chip.closest('details');
+      if(dir){dir.open=false;dir.querySelector('summary').focus({preventScroll:true})}
+      host.scrollIntoView({block:'center',behavior:'instant'});
+      activatePlay(id,null,true);
+    });
+    $('#map-information').append(chip);
+    if(id==='16')continue;
+    const label=document.createElement('button');
+    label.className='map-label';label.hidden=true;
+    label.textContent=chip.textContent;
+    label.addEventListener('click',()=>activatePlay(id,null));
+    $('#map-labels').append(label);labels.push(label);labelScenes.push(scene);
+    const leader=document.createElementNS(NS,'path');leaderLayer.append(leader);leaders.push(leader);
+    scene.classList.add('map-piece');
+    bindFeedback(scene,[label,chip]);
+    listen(scene,'click',e=>activatePlay(id,e));
+  }
   if(fire){
+    fire.querySelectorAll('.map-fire-flame,.map-fire-aura,.map-fire-smoke').forEach(el=>el.remove());
+    if(marks.fire)play['国家公园']?.();
     listen(fire,'click',event=>{event.stopPropagation();if(!suppressClick)toggleFire();});
     listen(fire,'keydown',event=>{if(!event.repeat&&['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();toggleFire();}});
     syncFire();
@@ -577,4 +640,411 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   $('#map-hint').textContent=following?t('map.roaming'):t('map.free');
   setActive(null);invalidate();
   return{select,motion(value){cube=transition(cube,{type:'motion',value});if(!value)resetShow();invalidate();},destroy(){clearTimeout(holdTimer);clearSelection();lifetime.abort();resizeObserver.disconnect();intersectionObserver.disconnect();if(request!==undefined)cancelAnimationFrame(request);delete host.dataset.mapTool;host.classList.remove('map-dragging');}};
+}
+
+// Original Atlas play scenes, scoped to a single mounted map.
+function mountPlay(svg,parts,traveler,en,signal,isVisible){
+  const requestAnimationFrame=callback=>window.requestAnimationFrame(t=>{if(!signal.aborted)callback(t)});
+function localPoint(el,svgPt){
+  const svg=el.ownerSVGElement;
+  const m=svg.getScreenCTM()?.inverse().multiply(el.getScreenCTM());
+  if(!m||!svgPt)return null;
+  return new DOMPoint(svgPt.x,svgPt.y).matrixTransform(m.inverse());
+}
+function toRoot(svg,el,lx,ly){
+  const m=svg.getScreenCTM()?.inverse().multiply(el.getScreenCTM());
+  if(!m)return {x:lx,y:ly};
+  const q=new DOMPoint(lx,ly).matrixTransform(m);
+  return {x:q.x,y:q.y};
+}
+
+const playCtrl={};
+function initPlayScenes(svg){
+
+  const fxParent=document.createElementNS(NS,'g');
+  fxParent.setAttribute('aria-hidden','true');fxParent.classList.add('atlas-play-fx');fxParent.setAttribute('pointer-events','none');
+  const fxSibling=traveler;
+  if(fxSibling&&fxSibling.parentNode)fxSibling.parentNode.insertBefore(fxParent,fxSibling);else svg.appendChild(fxParent);
+
+  // 1) 水塔 (scene-03): 1:1 root-scale water gauge + top inflow stream & splash + 加水 progression
+  const tower=parts['03'];
+  if(tower){
+    const gTower=document.createElementNS(NS,'g');fxParent.appendChild(gTower);
+    const tl=toRoot(svg,tower,205.5,66),tr=toRoot(svg,tower,266.5,82);
+    const pTop=toRoot(svg,tower,236,88),pBot=toRoot(svg,tower,236,186);
+    const topPos=toRoot(svg,tower,236,64),badgePos=toRoot(svg,tower,236,44);
+    const tankWpx=Math.max(24,tr.x-tl.x),tankHpx=Math.max(10,tr.y-tl.y);
+    const pipeX=pTop.x-4.5,pipeTopY=pTop.y,pipeHmax=Math.max(36,pBot.y-pTop.y);
+
+    const tankFrame=document.createElementNS(NS,'rect');
+    tankFrame.setAttribute('x',tl.x.toFixed(1));tankFrame.setAttribute('y',tl.y.toFixed(1));
+    tankFrame.setAttribute('width',tankWpx.toFixed(1));tankFrame.setAttribute('height',tankHpx.toFixed(1));
+    tankFrame.setAttribute('rx','2');tankFrame.setAttribute('fill','#e6f1f3');tankFrame.setAttribute('stroke','#3c8d99');tankFrame.setAttribute('stroke-width','1.4');tankFrame.setAttribute('opacity','.58');
+    const tankW=document.createElementNS(NS,'rect');
+    tankW.setAttribute('x',(tl.x+1.5).toFixed(1));tankW.setAttribute('y',(tl.y+1).toFixed(1));
+    tankW.setAttribute('width',(tankWpx-3).toFixed(1));tankW.setAttribute('height',(tankHpx-2).toFixed(1));
+    tankW.setAttribute('rx','1.5');tankW.setAttribute('fill','#4b99a5');tankW.setAttribute('opacity','.82');
+
+    const pipeBg=document.createElementNS(NS,'rect');
+    pipeBg.setAttribute('x',pipeX.toFixed(1));pipeBg.setAttribute('y',pipeTopY.toFixed(1));
+    pipeBg.setAttribute('width','9');pipeBg.setAttribute('height',pipeHmax.toFixed(1));
+    pipeBg.setAttribute('rx','3');pipeBg.setAttribute('fill','#e6f1f3');pipeBg.setAttribute('stroke','#3c8d99');pipeBg.setAttribute('stroke-width','1.2');pipeBg.setAttribute('opacity','.58');
+    const pipeW=document.createElementNS(NS,'rect');
+    pipeW.setAttribute('x',(pipeX+1.2).toFixed(1));pipeW.setAttribute('y',(pipeTopY+1).toFixed(1));
+    pipeW.setAttribute('width','6.6');pipeW.setAttribute('height',(pipeHmax-2).toFixed(1));
+    pipeW.setAttribute('rx','2');pipeW.setAttribute('fill','#4b99a5');pipeW.setAttribute('opacity','.92');
+
+    const inflow=document.createElementNS(NS,'line');
+    inflow.setAttribute('x1',topPos.x.toFixed(1));inflow.setAttribute('y1',(topPos.y-30).toFixed(1));
+    inflow.setAttribute('x2',topPos.x.toFixed(1));inflow.setAttribute('y2',(topPos.y+6).toFixed(1));
+    inflow.setAttribute('stroke','#4b99a5');inflow.setAttribute('stroke-width','4');inflow.setAttribute('stroke-linecap','round');
+    inflow.setAttribute('stroke-dasharray','6 5');inflow.setAttribute('opacity','0');
+
+    const splashA=document.createElementNS(NS,'ellipse'),splashB=document.createElementNS(NS,'ellipse');
+    for(const sp of [splashA,splashB]){
+      sp.setAttribute('cx',topPos.x.toFixed(1));sp.setAttribute('cy',topPos.y.toFixed(1));
+      sp.setAttribute('rx','10');sp.setAttribute('ry','3.5');sp.setAttribute('fill','none');
+      sp.setAttribute('stroke','#3c8d99');sp.setAttribute('stroke-width','2');sp.setAttribute('opacity','0');
+    }
+
+    const levelTag=document.createElementNS(NS,'g');levelTag.setAttribute('opacity','0');
+    levelTag.innerHTML=`<rect x="${(badgePos.x-54).toFixed(1)}" y="${(badgePos.y-24).toFixed(1)}" width="108" height="28" rx="14" fill="#353b3b" stroke="#fbf7ed" stroke-width="1.2"/>`
+      +`<text x="${badgePos.x.toFixed(1)}" y="${(badgePos.y-5.5).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fbf7ed" font-family="PingFang SC, Microsoft YaHei, ui-monospace, monospace">加水 22%</text>`;
+    const levelTxt=levelTag.querySelector('text');
+
+    gTower.append(tankFrame,tankW,pipeBg,pipeW,inflow,splashA,splashB,levelTag);
+    let level=0.22,anim=0,hideTagTimer=0;
+    const renderLevel=(lv,filling)=>{
+      const th=Math.max(2,(tankHpx-2)*lv),ty=tl.y+(tankHpx-1)-th;
+      tankW.setAttribute('y',ty.toFixed(1));tankW.setAttribute('height',th.toFixed(1));
+      const ph=Math.max(4,(pipeHmax-2)*lv),py=pipeTopY+(pipeHmax-1)-ph;
+      pipeW.setAttribute('y',py.toFixed(1));pipeW.setAttribute('height',ph.toFixed(1));
+      const pct=Math.round(lv*100);
+      levelTxt.textContent=en?(pct+'%'):pct>=100?'已注满 100%':(filling?'加水 ':'水位 ')+pct+'%';
+    };
+    renderLevel(level,false);
+    playCtrl['水塔']=()=>{
+      if(level>=0.99)level=0.22;
+      const start=level,target=Math.min(1,Number((start+0.28).toFixed(2))),t0=performance.now(),dur=900;
+      const myAnim=++anim;
+      levelTag.setAttribute('opacity','1');
+      clearTimeout(hideTagTimer);
+      
+      const tick=t=>{
+        if(anim!==myAnim)return;
+        const k=Math.min(1,Math.max(0,(t-t0)/dur)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+        level=start+(target-start)*e;renderLevel(level,k<1);
+        if(k<1){
+          inflow.setAttribute('opacity','.9');
+          inflow.setAttribute('stroke-dashoffset',(-t*.06).toFixed(1));
+          const p1=(t%420)/420,p2=((t+210)%420)/420;
+          splashA.setAttribute('rx',(10+p1*26).toFixed(1));splashA.setAttribute('ry',(3.5+p1*9).toFixed(1));
+          splashA.setAttribute('opacity',(.9*(1-p1)).toFixed(2));
+          splashB.setAttribute('rx',(10+p2*26).toFixed(1));splashB.setAttribute('ry',(3.5+p2*9).toFixed(1));
+          splashB.setAttribute('opacity',(.9*(1-p2)).toFixed(2));
+        }else{
+          inflow.setAttribute('opacity','0');splashA.setAttribute('opacity','0');splashB.setAttribute('opacity','0');
+        }
+        if(k<1)requestAnimationFrame(tick);
+        else{
+          renderLevel(target,false);
+          hideTagTimer=setTimeout(()=>levelTag.setAttribute('opacity','0'),1400);
+        }
+      };
+      requestAnimationFrame(tick);
+    };
+  }
+
+  // 2) 足球场 (scene-05): 1:1 root-scale ball, arc trail, goal burst & crisp GOAL! stamp
+  const field=parts['05'];
+  if(field){
+    const gField=document.createElementNS(NS,'g');fxParent.appendChild(gField);
+    const center=toRoot(svg,field,0,0);
+    const gL1=toRoot(svg,field,-106,-11),gL2=toRoot(svg,field,-97,11);
+    const gR1=toRoot(svg,field,97,-11),gR2=toRoot(svg,field,106,11);
+
+    const goalL=document.createElementNS(NS,'rect');
+    goalL.setAttribute('x',Math.min(gL1.x,gL2.x).toFixed(1));goalL.setAttribute('y',Math.min(gL1.y,gL2.y).toFixed(1));
+    goalL.setAttribute('width',Math.max(8,Math.abs(gL2.x-gL1.x)).toFixed(1));goalL.setAttribute('height',Math.max(18,Math.abs(gL2.y-gL1.y)).toFixed(1));
+    goalL.setAttribute('rx','2');goalL.setAttribute('fill','#d96b38');goalL.setAttribute('opacity','0');
+
+    const goalR=document.createElementNS(NS,'rect');
+    goalR.setAttribute('x',Math.min(gR1.x,gR2.x).toFixed(1));goalR.setAttribute('y',Math.min(gR1.y,gR2.y).toFixed(1));
+    goalR.setAttribute('width',Math.max(8,Math.abs(gR2.x-gR1.x)).toFixed(1));goalR.setAttribute('height',Math.max(18,Math.abs(gR2.y-gR1.y)).toFixed(1));
+    goalR.setAttribute('rx','2');goalR.setAttribute('fill','#d96b38');goalR.setAttribute('opacity','0');
+
+    const kickTrail=document.createElementNS(NS,'path');
+    kickTrail.setAttribute('fill','none');kickTrail.setAttribute('stroke','#a96944');kickTrail.setAttribute('stroke-width','2.2');
+    kickTrail.setAttribute('stroke-dasharray','4 3');kickTrail.setAttribute('opacity','0');
+
+    const burst=document.createElementNS(NS,'circle');
+    burst.setAttribute('fill','none');burst.setAttribute('stroke','#d96b38');burst.setAttribute('stroke-width','2.4');burst.setAttribute('opacity','0');
+
+    const ball=document.createElementNS(NS,'g');
+    ball.setAttribute('transform',`translate(${center.x.toFixed(1)} ${center.y.toFixed(1)})`);
+    ball.innerHTML='<ellipse id="sbShadow" cx="0" cy="4.2" rx="6.2" ry="2.5" fill="#353b3b" opacity=".24"/>'
+      +'<g id="sbBody"><circle r="6.6" fill="#ffffff" stroke="#353b3b" stroke-width="1.6"/>'
+      +'<polygon points="0,-2.6 2.5,-0.8 1.5,2.1 -1.5,2.1 -2.5,-0.8" fill="#353b3b"/></g>';
+
+    const callout=document.createElementNS(NS,'g');callout.setAttribute('opacity','0');
+    callout.innerHTML='<rect x="-42" y="-15" width="84" height="28" rx="14" fill="#a96944" stroke="#fbf7ed" stroke-width="1.2"/>'
+      +'<text x="0" y="4.5" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1.6" fill="#fbf7ed" font-family="Georgia,serif">GOAL!</text>';
+
+    gField.append(goalL,goalR,kickTrail,burst,ball,callout);
+    const sbBody=ball.querySelector('#sbBody'),sbShadow=ball.querySelector('#sbShadow');
+    let kickAnim=0,altSide=1;
+    playCtrl['足球场']=pt=>{
+      const lp=pt?localPoint(field,pt):null;
+      const side=lp?(lp.x>=0?1:-1):(altSide*=-1);
+      const localTx=side>0?101:-101,localTy=(Math.random()-.5)*12;
+      const localCx=localTx*.48,localCy=localTy*.45+(Math.random()-.5)*30;
+      const target=toRoot(svg,field,localTx,localTy),ctrl=toRoot(svg,field,localCx,localCy);
+      kickTrail.setAttribute('d',`M${center.x.toFixed(1)} ${center.y.toFixed(1)} Q${ctrl.x.toFixed(1)} ${ctrl.y.toFixed(1)} ${target.x.toFixed(1)} ${target.y.toFixed(1)}`);
+      const myAnim=++kickAnim,t0=performance.now(),flyDur=620,holdDur=820,retDur=480;
+      
+      let scored=false;
+      const tick=t=>{
+        if(kickAnim!==myAnim)return;
+        const e=Math.max(0,t-t0);
+        if(e<=flyDur){
+          const u=e/flyDur,k=1-Math.pow(1-u,2);
+          const bx=(1-k)*(1-k)*center.x+2*(1-k)*k*ctrl.x+k*k*target.x;
+          const by=(1-k)*(1-k)*center.y+2*(1-k)*k*ctrl.y+k*k*target.y;
+          const lift=Math.sin(u*Math.PI)*20;
+          ball.setAttribute('transform',`translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
+          sbBody.setAttribute('transform',`translate(0 ${(-lift).toFixed(1)}) scale(${(1+lift*.022).toFixed(2)})`);
+          sbShadow.setAttribute('opacity',(.24-lift*.008).toFixed(2));
+          kickTrail.setAttribute('opacity',(.72*u).toFixed(2));
+        }else if(e<=flyDur+holdDur){
+          if(!scored){
+            scored=true;
+            burst.setAttribute('cx',target.x.toFixed(1));burst.setAttribute('cy',target.y.toFixed(1));
+          }
+          const h=(e-flyDur)/holdDur;
+          kickTrail.setAttribute('opacity',(.65*(1-h)).toFixed(2));
+          burst.setAttribute('r',(6+h*38).toFixed(1));burst.setAttribute('opacity',(.9*(1-h)).toFixed(2));
+          (side>0?goalR:goalL).setAttribute('opacity',(.78*(1-h*.7)).toFixed(2));
+          const cxPop=(center.x*0.3+target.x*0.7);
+          callout.setAttribute('transform',`translate(${cxPop.toFixed(1)} ${(target.y-18-h*20).toFixed(1)}) scale(${(1+Math.sin(Math.min(1,h*2)*Math.PI)*.08).toFixed(2)})`);
+          callout.setAttribute('opacity',Math.min(1,(1-h)*1.35).toFixed(2));
+        }else if(e<=flyDur+holdDur+retDur){
+          const r=(e-flyDur-holdDur)/retDur,ease=r<.5?2*r*r:1-Math.pow(-2*r+2,2)/2;
+          const bx=target.x+(center.x-target.x)*ease,by=target.y+(center.y-target.y)*ease;
+          ball.setAttribute('transform',`translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
+          sbBody.setAttribute('transform','translate(0 0) scale(1)');sbShadow.setAttribute('opacity','.24');
+          callout.setAttribute('opacity','0');burst.setAttribute('opacity','0');kickTrail.setAttribute('opacity','0');
+          goalL.setAttribute('opacity','0');goalR.setAttribute('opacity','0');
+        }else{
+          ball.setAttribute('transform',`translate(${center.x.toFixed(1)} ${center.y.toFixed(1)})`);
+          sbBody.setAttribute('transform','translate(0 0) scale(1)');
+          goalL.setAttribute('opacity','0');goalR.setAttribute('opacity','0');callout.setAttribute('opacity','0');
+          burst.setAttribute('opacity','0');kickTrail.setAttribute('opacity','0');
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+  }
+
+  // 3) 网球场 (scene-17): 1:1 root-scale glowing ball + live arc trace + bold chalk bounce rings
+  const tennisArt=parts['17'];
+  if(tennisArt){
+    const gTennis=document.createElementNS(NS,'g');fxParent.appendChild(gTennis);
+    const marks=document.createElementNS(NS,'g');
+    const arcTrace=document.createElementNS(NS,'path');
+    arcTrace.setAttribute('fill','none');arcTrace.setAttribute('stroke','#a96944');arcTrace.setAttribute('stroke-width','1.8');arcTrace.setAttribute('opacity','0');
+    const restPt=toRoot(svg,tennisArt,92,108);
+    const tball=document.createElementNS(NS,'g');tball.setAttribute('transform',`translate(${restPt.x.toFixed(1)} ${restPt.y.toFixed(1)})`);
+    tball.innerHTML='<ellipse id="tbShadow" cx="0" cy="3.8" rx="4.8" ry="2" fill="#353b3b" opacity=".24"/>'
+      +'<circle id="tbDot" r="5.4" fill="#d8e359" stroke="#353b3b" stroke-width="1.4"/>';
+    gTennis.append(marks,arcTrace,tball);
+    const tbDot=tball.querySelector('#tbDot');
+    let rallyAnim=0,courtIdx=0;
+    const bounceMark=p=>{
+      const c=document.createElementNS(NS,'circle');
+      c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1));c.setAttribute('r','4');
+      c.setAttribute('fill','none');c.setAttribute('stroke','#a96944');c.setAttribute('stroke-width','2.2');
+      const d=document.createElementNS(NS,'circle');
+      d.setAttribute('cx',p.x.toFixed(1));d.setAttribute('cy',p.y.toFixed(1));d.setAttribute('r','3.2');d.setAttribute('fill','#d96b38');
+      marks.append(c,d);
+      const t0=performance.now();
+      const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/560));c.setAttribute('r',(4+k*18).toFixed(1));c.setAttribute('opacity',(.9*(1-k)).toFixed(2));d.setAttribute('opacity',(.85*(1-k)).toFixed(2));if(k<1)requestAnimationFrame(f);else{c.remove();d.remove();}};
+      requestAnimationFrame(f);
+    };
+    playCtrl['网球场']=pt=>{
+      const lp=pt?localPoint(tennisArt,pt):null;
+      const useSecond=lp?lp.x>=136:(courtIdx++%2===1);
+      const cx=useSecond?180:92;
+      const pts=[[cx-12,114],[cx+13,63],[cx-10,112],[cx+11,65],[cx-14,113],[cx+8,62],[cx,108]].map(([x,y])=>toRoot(svg,tennisArt,x,y));
+      const shotDur=370,myAnim=++rallyAnim;
+      let lastLeg=-1;
+      
+      const t0=performance.now();
+      const tick=t=>{
+        if(rallyAnim!==myAnim)return;
+        const elapsed=Math.max(0,t-t0),leg=Math.floor(elapsed/shotDur);
+        if(leg>=pts.length-1){
+          const end=pts[pts.length-1];
+          tball.setAttribute('transform',`translate(${end.x.toFixed(1)} ${end.y.toFixed(1)})`);
+          tbDot.setAttribute('transform','translate(0 0) scale(1)');
+          arcTrace.setAttribute('opacity','0');
+          return;
+        }
+        if(leg!==lastLeg){
+          lastLeg=leg;
+          if(leg>0){bounceMark(pts[leg]);}
+          const pA=pts[leg],pB=pts[leg+1],mx=(pA.x+pB.x)/2,my=Math.min(pA.y,pB.y)-16;
+          arcTrace.setAttribute('d',`M${pA.x.toFixed(1)} ${pA.y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${pB.x.toFixed(1)} ${pB.y.toFixed(1)}`);
+        }
+        const u=(elapsed%shotDur)/shotDur;
+        const x=pts[leg].x+(pts[leg+1].x-pts[leg].x)*u;
+        const y=pts[leg].y+(pts[leg+1].y-pts[leg].y)*u;
+        const arc=Math.sin(u*Math.PI)*16;
+        arcTrace.setAttribute('opacity',(.55*Math.sin(u*Math.PI)).toFixed(2));
+        tball.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+        tbDot.setAttribute('transform',`translate(0 ${(-arc).toFixed(1)}) scale(${(1+arc*.022).toFixed(2)})`);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+  }
+
+  // 4) 公共池塘 (scene-16): 1:1 root-scale vivid koi + wide bold concentric ripples + splash droplets
+  const pond=parts['16'];
+  if(pond){
+    const gPond=document.createElementNS(NS,'g');fxParent.appendChild(gPond);
+    const rippleLayer=document.createElementNS(NS,'g');rippleLayer.setAttribute('id','pondRipples');
+    const fishLayer=document.createElementNS(NS,'g');fishLayer.setAttribute('id','pondFish');
+    gPond.append(rippleLayer,fishLayer);
+    const pMin=toRoot(svg,pond,54,102),pMax=toRoot(svg,pond,266,170);
+    const minX=Math.min(pMin.x,pMax.x),maxX=Math.max(pMin.x,pMax.x);
+    const minY=Math.min(pMin.y,pMax.y),maxY=Math.max(pMin.y,pMax.y);
+    const fishColors=['#b65e37','#3c8d99','#353b3b','#cf7f4c','#2e6d77'];
+    const fishes=Array.from({length:5},(_,i)=>{
+      const g=document.createElementNS(NS,'g');
+      g.innerHTML=`<path d="M-9,0 Q-2,-4.4 8,0 Q-2,4.4 -9,0Z M-9,0 L-14,-4 L-12.5,0 L-14,4Z" fill="${fishColors[i]}" stroke="#fbf7ed" stroke-width=".6" opacity=".94"/>`;
+      fishLayer.appendChild(g);
+      const cx=minX+(maxX-minX)*((i+1)/6),cy=minY+(maxY-minY)*(.35+(i%2)*.32);
+      return {
+        el:g,phase:i*1.3,cx,cy,rx:14+(i%3)*5,ry:6+(i%2)*4,
+        x:cx,y:cy,vx:0,vy:0,scaredUntil:0,ang:0
+      };
+    });
+    let lastFt=0;
+    const swim=t=>{
+      if(!document.hidden&&(isVisible()||!lastFt)){
+        const dt=Math.min(.05,lastFt?(t-lastFt)/1000:.016);lastFt=t;
+        for(const f of fishes){
+          const homeX=f.cx+Math.cos(t*.00065+f.phase)*f.rx;
+          const homeY=f.cy+Math.sin(t*.0009+f.phase*1.3)*f.ry;
+          const scared=t<f.scaredUntil;
+          if(!scared){
+            f.vx+=(homeX-f.x)*2.6*dt;f.vy+=(homeY-f.y)*2.6*dt;
+            f.vx*=Math.pow(.08,dt);f.vy*=Math.pow(.08,dt);
+          }else{
+            f.vx*=Math.pow(.35,dt);f.vy*=Math.pow(.35,dt);
+          }
+          f.x=Math.max(minX+6,Math.min(maxX-6,f.x+f.vx*dt));
+          f.y=Math.max(minY+6,Math.min(maxY-6,f.y+f.vy*dt));
+          const sp=Math.hypot(f.vx,f.vy);
+          if(sp>1.2)f.ang=Math.atan2(f.vy,f.vx)*180/Math.PI;
+          const wag=Math.sin(t*(scared?.032:.009)+f.phase)*(scared?13:5);
+          f.el.setAttribute('transform',`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${(f.ang+wag).toFixed(1)})`);
+        }
+      }else lastFt=t;
+      requestAnimationFrame(swim);
+    };
+    requestAnimationFrame(swim);
+    playCtrl['公共池塘']=pt=>{
+      const fallback=toRoot(svg,pond,160,137);
+      const px=pt?Math.max(minX+4,Math.min(maxX-4,pt.x)):fallback.x;
+      const py=pt?Math.max(minY+4,Math.min(maxY-4,pt.y)):fallback.y;
+      
+      for(let i=0;i<5;i++){
+        const c=document.createElementNS(NS,'circle');
+        c.setAttribute('cx',px.toFixed(1));c.setAttribute('cy',py.toFixed(1));c.setAttribute('r','4');
+        c.setAttribute('fill','none');c.setAttribute('stroke',i%2?'#3c8d99':'#6fa2aa');
+        c.setAttribute('stroke-width',i===0?'2.4':'1.8');
+        rippleLayer.appendChild(c);
+        const t0=performance.now()+i*105;
+        const grow=t=>{const k=Math.min(1,(t-t0)/1100);if(k<0){requestAnimationFrame(grow);return;}
+          c.setAttribute('r',(4+k*(46+i*6)).toFixed(1));c.setAttribute('opacity',(.9*(1-k)).toFixed(2));
+          if(k<1)requestAnimationFrame(grow);else c.remove();};
+        requestAnimationFrame(grow);
+      }
+      for(let j=0;j<6;j++){
+        const a=j/6*Math.PI*2,drop=document.createElementNS(NS,'circle');
+        drop.setAttribute('r','2.4');drop.setAttribute('fill','#3c8d99');rippleLayer.appendChild(drop);
+        const t0=performance.now();
+        const fly=t=>{const k=Math.min(1,Math.max(0,(t-t0)/420));
+          drop.setAttribute('cx',(px+Math.cos(a)*(4+k*20)).toFixed(1));
+          drop.setAttribute('cy',(py+Math.sin(a)*(4+k*14)-Math.sin(k*Math.PI)*12).toFixed(1));
+          drop.setAttribute('opacity',(.9*(1-k)).toFixed(2));if(k<1)requestAnimationFrame(fly);else drop.remove();};
+        requestAnimationFrame(fly);
+      }
+      const now=performance.now();
+      for(const f of fishes){
+        const dx=f.x-px,dy=f.y-py,d=Math.hypot(dx,dy)||1;
+        if(d<110){
+          const boost=115+Math.max(0,80-d)*.9;
+          f.vx=dx/d*boost;f.vy=dy/d*boost;f.scaredUntil=now+1200;
+        }
+      }
+    };
+  }
+
+  // 5) 国家公园 (scene-11): 1:1 root-scale campfire aura, dancing flames + drifting smoke puffs
+  const camp=parts['11'];
+  if(camp){
+    const gCamp=document.createElementNS(NS,'g');fxParent.appendChild(gCamp);
+    const firePos=toRoot(svg,camp,148,170);
+    const halo=document.createElementNS(NS,'circle');
+    halo.setAttribute('cx',firePos.x.toFixed(1));halo.setAttribute('cy',(firePos.y-4).toFixed(1));halo.setAttribute('r','34');
+    halo.setAttribute('fill','#f4bf6e');halo.setAttribute('opacity','0');
+    const flameOuter=document.createElementNS(NS,'path');
+    flameOuter.setAttribute('d','M-10,4 Q-14,-8 -4,-19 Q-2,-7 4,-16 Q13,-6 9,4 Z');
+    flameOuter.setAttribute('fill','#e37e3c');flameOuter.setAttribute('stroke','#a96944');flameOuter.setAttribute('stroke-width','1.2');
+    const flameInner=document.createElementNS(NS,'path');
+    flameInner.setAttribute('d','M-5,4 Q-6,-4 0,-11 Q5,-4 4,4 Z');
+    flameInner.setAttribute('fill','#f8d16e');
+    const fire=document.createElementNS(NS,'g');
+    fire.setAttribute('transform',`translate(${firePos.x.toFixed(1)} ${firePos.y.toFixed(1)})`);
+    fire.setAttribute('opacity','0');
+    fire.append(flameOuter,flameInner);
+    gCamp.append(halo,fire);
+    let lit=false,smokeTimer=0,fireRaf=0;
+    const smokePuff=()=>{
+      const s=document.createElementNS(NS,'circle');
+      s.setAttribute('cx',firePos.x.toFixed(1));s.setAttribute('cy',(firePos.y-18).toFixed(1));s.setAttribute('r','3');
+      s.setAttribute('fill','none');s.setAttribute('stroke','#8f9589');s.setAttribute('stroke-width','1.5');
+      gCamp.appendChild(s);
+      const t0=performance.now(),drift=(Math.random()-.5)*12;
+      const rise=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1200));
+        s.setAttribute('cx',(firePos.x+drift*k).toFixed(1));s.setAttribute('cy',(firePos.y-18-k*36).toFixed(1));
+        s.setAttribute('r',(3+k*11).toFixed(1));s.setAttribute('opacity',(.6*(1-k)).toFixed(2));
+        if(k<1)requestAnimationFrame(rise);else s.remove();};
+      requestAnimationFrame(rise);
+    };
+    const dance=t=>{
+      if(!lit){fireRaf=0;return;}
+      if(!isVisible()){fireRaf=requestAnimationFrame(dance);return;}
+      const sy=1+Math.sin(t*.014)*.12,sk=Math.cos(t*.019)*4;
+      fire.setAttribute('transform',`translate(${firePos.x.toFixed(1)} ${firePos.y.toFixed(1)}) skewX(${sk.toFixed(1)}) scale(1 ${sy.toFixed(2)})`);
+      halo.setAttribute('r',(32+Math.sin(t*.01)*4).toFixed(1));
+      if(t-smokeTimer>650){smokeTimer=t;smokePuff();}
+      fireRaf=requestAnimationFrame(dance);
+    };
+    playCtrl['国家公园']=()=>{
+      lit=!lit;
+      fire.setAttribute('opacity',lit?'.95':'0');
+      halo.setAttribute('opacity',lit?'.3':'0');
+      
+      if(lit){smokeTimer=0;if(!fireRaf)fireRaf=requestAnimationFrame(dance);}
+      else{smokePuff();}
+    };
+  }
+}
+  initPlayScenes(svg);
+  return playCtrl;
 }

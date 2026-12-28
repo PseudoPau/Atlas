@@ -691,3 +691,34 @@ footer{padding:var(--space-4) var(--page-gutter) var(--space-3)}
 .editorial-heading .eyebrow{line-height:var(--section-kicker-line);margin:0 0 var(--space-2)}
 .about-star{font-size:.62em;margin-left:.3em}
 .about-copy .social .person{font-size:1rem;font-weight:500;letter-spacing:normal}
+
+/* Shared edges and 12-column tracks, including the work legend. */
+#masterplan .place-directory{border-bottom:1px solid var(--line)}
+.place-directory summary{cursor:pointer;font:13px/1.5 var(--mono);padding:12px 0;list-style:none}
+.place-directory summary::-webkit-details-marker{display:none}
+.place-directory summary:after{content:'＋';float:right}
+.place-directory[open] summary:after{content:'−'}
+.place-directory .map-index,.place-directory .map-projects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--grid-gap);padding:0 0 12px}
+.place-directory .map-projects,.place-directory .map-information{display:contents}
+.place-directory .map-index button{text-align:left;font:14px/1.5 var(--sans);min-height:40px;padding:4px 0}
+.place-directory .map-projects button:before{display:none}
+.place-directory .map-projects button[aria-pressed=true]{color:var(--hot)}
+#map-card{width:min(248px,calc(100% - 24px))}
+#map-card .field-card-body{padding:8px 12px 12px}
+#map-focus-summary{font-size:13px;line-height:1.55}
+#map-card .field-card-actions{display:flex;flex-wrap:wrap;gap:0 14px;justify-content:start;padding:4px 12px}
+#map-card .field-card-actions>*{font:13px/1.4 var(--sans);padding:7px 0}
+.studio-links{display:grid;margin-top:24px}
+.studio-links a{padding:14px 0;border-top:1px solid var(--line)}
+.studio-links a:hover{color:var(--hot)}
+@media(min-width:761px){
+ #journal .editorial-list{grid-column:8/-1}
+ #journal .editorial-row{grid-template-columns:1fr auto;gap:6px var(--grid-gap)}
+ #journal time{grid-column:1/-1}
+ #work .plate-index .plate-key{display:grid;grid-template-columns:3ch 1fr;gap:4px 8px;align-items:baseline;padding:10px 0}
+ #work .plate-key small{grid-column:2}
+}
+@media(max-width:760px){
+ .place-directory .map-index{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #about .about-copy{padding-top:0;margin-top:var(--space-3)}
+}

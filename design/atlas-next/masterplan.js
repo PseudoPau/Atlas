@@ -418,7 +418,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     chip.addEventListener('click',()=>{
       focus(index);
       const directory=chip.closest('details');
-      if(directory){directory.open=false;directory.querySelector('summary').focus({preventScroll:true});}
+      if(directory){directory.open=false;directory.querySelector('summary').focus({preventScroll:true});
+        if(active!==null)host.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});}
     });
     $('#map-projects').append(chip);chips.push(chip);
     bindFeedback(scene,[label,chip]);

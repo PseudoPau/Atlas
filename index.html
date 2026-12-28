@@ -37,7 +37,7 @@ body:has(#jp-reader[open]){overflow:hidden}
 #jp-reader .jp-bar{position:sticky;top:0;padding:18px 0;background:var(--paper);border-bottom:1px solid var(--line)}
 @media(max-width:760px){#journal{display:block}.jp-preview svg{height:120px;margin-bottom:8px}.jp-preview{margin-bottom:18px}#journal .editorial-row{padding:12px 0}#journal small{margin-bottom:4px}.jp-preview strong{font-size:17px;margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.jp-preview a{transition:none}}
-html:lang(en) #journal .zh,html:lang(zh) #journal .en{display:none}
+html:lang(en) #journal .zh,html:lang(zh) #journal .en,html:lang(en) #work-title .zh,html:lang(zh) #work-title .en{display:none}
 </style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -81,7 +81,7 @@ html:lang(en) #journal .zh,html:lang(zh) #journal .en{display:none}
       <details class="place-directory"><summary>场所索引</summary><div class="map-index"><div class="map-projects" id="map-projects"></div><nav class="map-information" id="map-information"></nav></div></details>
     </section>
     <section class="work-section" id="work" aria-labelledby="work-title">
-      <div class="section-heading"><div><h2 id="work-title" data-i18n="work.title">Workshop</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">Workshop</p><h2 id="work-title"><span class="zh">做过的东西</span><span class="en">Things I’ve Made</span></h2></div></div>
       <div id="work-list"><p data-i18n="work.loading">正在展开作品坐标……</p></div>
     </section>
     <section class="editorial-section" id="journal" aria-labelledby="journal-title">

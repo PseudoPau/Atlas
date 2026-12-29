@@ -120,8 +120,10 @@ html:lang(en) #top #hero-title{font-size:13cqi}
 @media(min-width:960px){
  #about{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--grid-gap);align-items:start}
  #about>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline}
- #about .eyebrow{grid-column:1/5}
- #about-title{grid-column:5/-1}
+ #work .section-heading>div,#journal .editorial-heading{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--grid-gap);align-items:baseline}
+ :is(#about,#work,#journal) .eyebrow{grid-column:1/5;margin:0}
+ :is(#about-title,#work-title,#journal-title){grid-column:5/-1}
+ #work .section-heading{margin-bottom:var(--grid-gap)}
  #about .about-copy{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
  #about .statement-body{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;row-gap:var(--space-3)}
  #about .statement-body>p,#about .statement-body ul{grid-column:5/-1}

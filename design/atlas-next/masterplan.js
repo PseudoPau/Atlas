@@ -178,7 +178,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     svg.insertBefore(fire,traveler);
   }
   function syncFire(){if(!fire)return;fire.classList.toggle('is-lit',marks.fire);fire.setAttribute('aria-pressed',String(marks.fire));fire.setAttribute('aria-label',t(marks.fire?'map.fireOff':'map.fireOn'));}
-  function toggleFire(){stopRide();marks.fire=!marks.fire;play['国家公园']?.();syncFire();if(campScene)approachScene(campScene);invalidate();}
+  function toggleFire(){stopRide(true);marks.fire=!marks.fire;play['国家公园']?.();syncFire();if(campScene)approachScene(campScene);invalidate();}
   function clickMark(scene){
     if(reduced.matches||scene.classList.contains('map-active'))return;
     scene.classList.remove('map-clicked');void scene.getBoundingClientRect();scene.classList.add('map-clicked');
@@ -236,10 +236,12 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       listen(el,'blur',()=>{focused.delete(el);sync();});
     });
   }
+  let preview=false,pinned=null,openTimer,closeTimer,hoverIndex=null;
+  let resumeRide=false,restSeconds=0;
   let active=null,visible=false,following=playing,progress=.13;
   let cube={mode:'river',running:playing};
   let cubePoint=river.getPointAtLength(progress*total),journey=null;
-  let nearbyScene=null,idle=0,phase=0,show=null,showTime=0,press=null,holdTimer=null;
+  let nearbyScene=null,phase=0,show=null,showTime=0,press=null,holdTimer=null;
   let wakeClock=0,wakes=[];
   const pose=traveler.querySelector('.cube-pose'),shadow=traveler.querySelector('.cube-shadow');
   const wakeLayer=document.createElementNS(NS,'g');wakeLayer.classList.add('cube-wakes');wakeLayer.setAttribute('aria-hidden','true');svg.insertBefore(wakeLayer,traveler);fx.setAttribute('aria-hidden','true');
@@ -247,8 +249,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   const flowerElements=()=>fx.querySelectorAll('.map-flower');
   const hint=key=>{$('#map-hint').textContent=t(key);};
   function nearestRiver(point){let best=0,dist=Infinity;for(let k=0;k<riverSamples.length;k++){const p=riverSamples[k],d=Math.hypot(p.x-point.x,p.y-point.y);if(d<dist){dist=d;best=k;}}return Math.min(total,best*8);}
-  function playShow(kind){if(show==='flex'&&kind!=='flex')return;show=kind;showTime=0;idle=0;invalidate();}
-  function resetShow(){show=null;showTime=0;idle=0;}
+  function playShow(kind){if(show==='flex'&&kind!=='flex')return;show=kind;showTime=0;invalidate();}
+  function resetShow(){show=null;showTime=0;}
   function ensureRunning(){if(!cube.running)onPlay?.();}
   function approachScene(scene){
     const b=scene.getBBox(),matrix=svg.getCTM().inverse().multiply(scene.getCTM());
@@ -258,7 +260,9 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     let candidates=[{x:left-13,y:p.y},{x:right+13,y:p.y},{x:p.x,y:top-13},{x:p.x,y:bottom+13}];
     if(scene===campScene&&firePoint)candidates=[{x:firePoint.x-23,y:firePoint.y+7},{x:firePoint.x+23,y:firePoint.y+7}];
     candidates.sort((a,b)=>Math.hypot(a.x-cubePoint.x,a.y-cubePoint.y)-Math.hypot(b.x-cubePoint.x,b.y-cubePoint.y));
-    ensureRunning();cube=transition(cube,{type:'visit'});resetShow();journey={dest:candidates[0],scene};invalidate();
+    restSeconds=0;
+    const wasRunning=cube.running;
+    cube=transition(cube,{type:'visit'});cube.running=wasRunning;resetShow();journey={dest:candidates[0],scene};invalidate();
   }
   function rejoinRiver(){const length=nearestRiver(cubePoint);progress=length/total;ensureRunning();cube=transition(cube,{type:'return'});resetShow();journey={dest:river.getPointAtLength(length),scene:null};invalidate();}
   function toggleCube(){
@@ -287,15 +291,21 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const el=document.createElementNS(NS,'ellipse');el.setAttribute('cx',cubePoint.x);el.setAttribute('cy',cubePoint.y+6);el.setAttribute('fill','none');el.setAttribute('stroke','var(--blue)');el.setAttribute('stroke-width','.65');wakeLayer.append(el);wakes.push({el,age:0});
     if(wakes.length>6)wakes.shift().el.remove();
   }
-  function tickCube(dt){
+  function tickCube(dt,elapsed){
     const advancing=cube.running&&!press&&show!=='flex'&&visible&&!document.hidden;
     if(advancing&&journey){
       const {dest,scene}=journey,dx=dest.x-cubePoint.x,dy=dest.y-cubePoint.y,d=Math.hypot(dx,dy),step=reduced.matches?d:dt*240;
-      if(d<=step+.1){cubePoint={x:dest.x,y:dest.y};journey=null;cube=transition(cube,{type:'arrive'});if(scene){clickMark(scene);playShow('celebrate');hint('map.cubeArrived');}}
+      if(d<=step+.1){cubePoint={x:dest.x,y:dest.y};journey=null;cube=transition(cube,{type:'arrive'});if(scene){restSeconds=0;clickMark(scene);playShow('celebrate');hint('map.cubeArrived');}
+        else if(resumeRide){resumeRide=false;following=true;$('#map-ride').setAttribute('aria-pressed','true');hint('map.following');}}
       else cubePoint={x:cubePoint.x+dx/d*step,y:cubePoint.y+dy/d*step};
     }else if(advancing&&cube.mode==='river'){progress=(progress+dt/75)%1;cubePoint=river.getPointAtLength(progress*total);}
     const moving=advancing&&cube.mode!=='parked',water=cube.mode==='river';
-    if(cube.mode==='parked'&&!show&&!press&&cube.running){idle+=dt;if(idle>=15)playShow('sleep');}else if(cube.mode!=='parked')idle=0;
+    if(cube.mode==='parked' && advancing && !drag && !preview && !card.matches(':hover,:focus-within') &&
+       !document.querySelector('dialog[open],.place-directory[open]')){
+      restSeconds+=Math.min(.25,elapsed);
+      if(restSeconds>=15){clearSelection();rejoinRiver();hint('map.cubeReturn');}
+      else if(restSeconds>=10&&!show)playShow('sleep');
+    }
     if(show&&show!=='sleep'&&visible){showTime+=dt;if(showTime> (show==='flex'?1.6:.65))resetShow();}
     phase+=dt;
     let lift=0,tilt=0,sx=1,sy=1;
@@ -328,14 +338,48 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   leaderLayer.classList.add('map-leaders');
   leaderLayer.setAttribute('aria-hidden','true');
   $('#map-labels').append(leaderLayer);
-  function stopRide(){following=false;$('#map-ride').setAttribute('aria-pressed','false');}
+  function stopRide(visit=false){resumeRide=visit&&(following||resumeRide);following=false;$('#map-ride').setAttribute('aria-pressed','false');}
   const card=$('#map-card');
   const cardLeader=document.createElementNS(NS,'path');
   cardLeader.classList.add('field-card-leader');leaderLayer.append(cardLeader);
   const cardAnchor=document.createElementNS(NS,'circle');
   cardAnchor.classList.add('field-card-anchor');cardAnchor.setAttribute('r','3');cardAnchor.setAttribute('visibility','hidden');leaderLayer.append(cardAnchor);
   let labelLayoutDirty=true;
-  function setActive(index) {
+  function cancelTimers(){
+    clearTimeout(openTimer);clearTimeout(closeTimer);hoverIndex=null;
+  }
+  function interact(){
+    restSeconds=0;
+    if(show==='sleep')resetShow();
+  }
+  listen(host,'pointerdown',interact);
+  listen(host,'pointercancel',leavePreview);
+  listen(host,'keydown',interact);
+  listen(card,'pointerenter',()=>{cancelTimers();interact();});
+  listen(card,'focusin',()=>{cancelTimers();interact();});
+  function leavePreview(){
+    cancelTimers();
+    if(preview)closeTimer=setTimeout(()=>{
+      if(preview&&!card.matches(':hover,:focus-within'))setActive(pinned);
+    },300);
+  }
+  listen(card,'pointerleave',leavePreview);
+  listen(card,'focusout',leavePreview);
+  function bindPreview(scene,index){
+    listen(scene,'pointermove',e=>{
+      if(e.pointerType==='touch'||e.buttons||drag||hoverIndex===index||card.matches(':focus-within'))return;
+      cancelTimers();hoverIndex=index;
+      if(index===active)return;
+      openTimer=setTimeout(()=>{
+        if(!drag&&hoverIndex===index&&scene.matches(':hover'))setActive(index,true);
+      },200);
+    });
+    listen(scene,'pointerleave',leavePreview);
+    listen(scene,'pointerdown',cancelTimers);
+  }
+  function setActive(index,transient=false) {
+    cancelTimers();preview=transient;
+    if(!preview)pinned=index;
     labelLayoutDirty=true;
     active=index;
     scenes.forEach((scene,i)=>{scene.classList.toggle('map-active',i===index);if(i===index)scene.classList.remove('map-clicked');});
@@ -368,6 +412,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     invalidate();
   }
   function clearSelection(restoreFocus=false){
+    cancelTimers();
     if(active===null)return;
     const index=active;setActive(null);
     if(restoreFocus)($('#masterplan summary')||chips[index])?.focus({preventScroll:true});
@@ -416,8 +461,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     target=limit({x:point.x-w/2,y:point.y-h/2,w,h});
   }
   function focus(index) {
-    if(active===index){clearSelection();$('#map-hint').textContent=t('map.free');return;}
-    stopRide();setActive(index);if(projects[index].id!=='stage')onSelect(index);clickMark(scenes[index]);
+    if(active===index&&!preview){clearSelection();$('#map-hint').textContent=t('map.free');return;}
+    stopRide(true);setActive(index);if(projects[index].id!=='stage')onSelect(index);clickMark(scenes[index]);
     const scene=scenes[index];framePlace(scene);
     approachScene(scene);
     $('#map-hint').textContent=t('map.focus',{title:placeName(index)});
@@ -447,7 +492,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
         if(active!==null)host.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});}
     });
     $('#map-projects').append(chip);chips.push(chip);
-    bindFeedback(scene,[label,chip]);
+    bindFeedback(scene,[label,chip]);bindPreview(scene,index);
   });
   const studio=document.createElement('button');
   studio.textContent=tr('工作室','Studio');
@@ -465,10 +510,10 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     if(suppressClick)return;
     const [,name,action,english]=activities.find(a=>a[0]===id);
     const scene=gameNodes[id];
-    stopRide();clearSelection();
+    stopRide(true);clearSelection();
     if(locate)framePlace(scene);
     if(id==='11')toggleFire();
-    else play[name]?.(event?rootPoint(event):null);
+    else {play[name]?.(event?rootPoint(event):null);approachScene(scene);}
     $('#map-hint').textContent=tr(name+' · '+action,english);
     invalidate();
   }
@@ -492,6 +537,14 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     $('#map-labels').append(label);labels.push(label);labelScenes.push(scene);
     const leader=document.createElementNS(NS,'path');leaderLayer.append(leader);leaders.push(leader);
     scene.classList.add('map-piece');
+    const summaries={
+      '03':['给水塔加水，看看水位变化。','Fill the tower and watch the water rise.'],
+      '05':['在球场上射门，看看能否进球。','Take a shot at goal.'],
+      '17':['击球，开始一轮网球对打。','Hit the ball to start a rally.'],
+      '11':['点亮或熄灭营地的篝火。','Light or extinguish the campfire.']
+    };
+    stops.push([name,english,summaries[id][0],summaries[id][1],[]]);
+    bindPreview(scene,labelScenes.length-1);
     bindFeedback(scene,[label,chip]);
     listen(scene,'click',e=>activatePlay(id,e));
   }
@@ -526,7 +579,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     $('#map-hint').textContent=t('map.free');invalidate();
   });
   listen($('#map-ride'),'click',()=>{
-    following=!following;if(following){clearSelection();if(cube.mode!=='river')rejoinRiver();}
+    resumeRide=false;following=!following;if(following){clearSelection();if(cube.mode!=='river')rejoinRiver();}
     $('#map-ride').setAttribute('aria-pressed',String(following));
     $('#map-hint').textContent=following?t('map.following'):t('map.stopped');
     if(following&&!cube.running)onPlay?.();
@@ -542,7 +595,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     if(event.pointerId!==drag.id)return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if(!drag.moved&&Math.hypot(dx,dy)<5)return;
-    drag.moved=true;suppressClick=true;stopRide();host.classList.add('map-dragging');
+    if(!drag.moved&&preview)setActive(pinned);drag.moved=true;suppressClick=true;stopRide();host.classList.add('map-dragging');
     host.setPointerCapture(event.pointerId);
     const scale=Math.min(host.clientWidth/current.w,host.clientHeight/current.h);
     target=limit({...drag.view,x:drag.view.x-dx/scale,y:drag.view.y-dy/scale});
@@ -591,7 +644,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       const b=el.getBoundingClientRect();
       return {left:b.left-rect.left-12,right:b.right-rect.left+12,top:b.top-rect.top-12,bottom:b.bottom-rect.top+12};
     }).filter(n=>n.bottom>0&&n.top<rect.height);
-    const cardBounds=active===null?null:positionCard(rect,localBox(scenes[active]),obstacles,notes);
+    const cardBounds=active===null?null:positionCard(rect,localBox(labelScenes[active]),obstacles,notes);
     if(cardBounds)obstacles.push(cardBounds);
     const indicated=Array.from(indicatedScenes).pop();
     labelScenes.forEach((scene,i)=>{
@@ -638,10 +691,10 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   }
   function frame(now) {
     request=undefined;
-    const dt=Math.min((now-last)/1000,.05);last=now;
-    tickCube(dt);
+    const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05);last=now;
+    tickCube(dt,elapsed);
     host.classList.toggle('cube-motion-paused',!cube.running);
-    if(following){const w=host.closest(".atlas-cover") ? 810 : 660;target=limit({x:cubePoint.x-w/2,y:cubePoint.y-w*1120/3000,w,h:w*1120/1500});}
+    if(following&&!preview&&hoverIndex===null){const w=host.closest(".atlas-cover") ? 810 : 660;target=limit({x:cubePoint.x-w/2,y:cubePoint.y-w*1120/3000,w,h:w*1120/1500});}
     const ease=reduced.matches?1:.13;
     let unsettled=false;
     for(const key of ['x','y','w','h']){
@@ -664,7 +717,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   $('#map-ride').setAttribute('aria-pressed',String(following));
   $('#map-hint').textContent=following?t('map.roaming'):t('map.free');
   setActive(null);invalidate();
-  return{select,motion(value){cube=transition(cube,{type:'motion',value});if(!value)resetShow();invalidate();},destroy(){clearTimeout(holdTimer);clearSelection();lifetime.abort();resizeObserver.disconnect();intersectionObserver.disconnect();if(request!==undefined)cancelAnimationFrame(request);delete host.dataset.mapTool;host.classList.remove('map-dragging');}};
+  return{select,motion(value){cube=transition(cube,{type:'motion',value});if(!value){restSeconds=0;resetShow();}invalidate();},destroy(){clearTimeout(holdTimer);clearSelection();lifetime.abort();resizeObserver.disconnect();intersectionObserver.disconnect();if(request!==undefined)cancelAnimationFrame(request);delete host.dataset.mapTool;host.classList.remove('map-dragging');}};
 }
 
 // Original Atlas play scenes, scoped to a single mounted map.

@@ -37,7 +37,7 @@ footer #contact{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin
 .statement-body ul:first-of-type li{color:var(--ink);font-weight:600}
 </style><link rel="stylesheet" href="./design/atlas-next/folio.css?v=1229c">
 <style>
-.atlas-cover{margin:0 var(--page-gutter);display:grid;isolation:isolate;--rail:clamp(238px,20vw,350px);--air:clamp(16px,1.6vw,32px)}
+.atlas-cover{margin:0 var(--page-gutter);display:grid;isolation:isolate;--air:clamp(16px,1.6vw,32px)}
 html:lang(en) .atlas-cover .cn,html:not(:lang(en)) .atlas-cover .us{display:none}
 #top #hero-title{font-size:clamp(34px,3.32vw,58px);line-height:1.09;letter-spacing:-.055em}
 #top .hero-title-block{padding-top:var(--air)}
@@ -45,34 +45,55 @@ html:lang(en) .atlas-cover .cn,html:not(:lang(en)) .atlas-cover .us{display:none
 .atlas-threads,.atlas-signature{font-size:clamp(14px,1vw,17px);line-height:1.5}
 .atlas-threads small{display:block;margin-bottom:10px}
 .atlas-threads div{display:flex;align-items:baseline;gap:14px;padding:6px 0;border-top:1px solid var(--line)}
-.atlas-signature{padding:14px 0 0;border-top:2px solid var(--blue)}
-.atlas-signature strong{font-size:1.46em;letter-spacing:-.04em;margin-right:8px;font-weight:600}
-.atlas-signature p{margin:9px 0;text-wrap:pretty}
-.atlas-signature .atlas-open{color:var(--blue);font-weight:600;margin-bottom:2px}
-.atlas-open:before{content:"";display:inline-block;background:var(--hot);width:7px;height:7px;border-radius:50%;margin:0 8px 2px 0}
-.atlas-signature .career-links{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.atlas-signature{border-top:1px solid var(--ink);padding-top:12px;font:400 clamp(14px,1.03vw,16px)/1.55 var(--sans)}
+.atlas-signature strong{font-weight:600;margin-right:.5em}
+.atlas-signature p{margin:10px 0 0;text-wrap:pretty}
+.atlas-signature .atlas-open{color:var(--blue)}
+.atlas-signature .career-links{margin-top:12px;gap:4px 14px}
+#top .career-links a{font:inherit;letter-spacing:inherit;border:0;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+#top .career-links a:hover{text-decoration-color:currentColor}
 #top #masterplan{margin:0;padding:0;min-width:0}
 #top #masterplan-map{--map-strong:var(--blue);--map-fine:color-mix(in srgb,var(--blue) 68%,var(--paper));border:0;border-bottom:1px solid var(--line)}
-@media(min-width:1000px) and (min-aspect-ratio:6/5){
+
+#top .hero-title-block{container-type:inline-size;min-width:0}
+#top #map-viewport{background-image:none}
+#top #map-viewport::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px var(--line);z-index:5}
+#top #masterplan-canvas{mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+@media(min-width:960px) and (min-aspect-ratio:6/5){
 .header{height:clamp(62px,8svh,80px)}
-.atlas-cover{height:max(530px,calc(100svh - clamp(62px,8svh,80px) - 12px));grid-template:1fr 60px / var(--rail) 1fr var(--rail)}
-#top #masterplan{grid-area:1/1/-1/-1;min-height:0}
-#top #masterplan-map{height:100%;display:grid;grid-template-rows:minmax(0,1fr) 60px}
-#top #map-viewport{height:100%;margin-inline:calc(var(--rail) + 8px);background-image:none}
-#top .map-toolbar{padding:0;min-height:0}
-#top .hero-title-block,.atlas-threads,.atlas-signature{z-index:1;align-self:end;margin-bottom:var(--air)}
-#top .hero-title-block{grid-area:1/1;align-self:start;width:max-content;pointer-events:none}
-.atlas-threads{grid-area:1/1}
-.atlas-signature{grid-area:1/3}
-html:lang(en) #top #hero-title{font-size:clamp(32px,3.12vw,54px)}
+.atlas-cover{
+ --side:5;--air:clamp(16px,2.8svh,32px);
+ height:max(500px,calc(100svh - clamp(62px,8svh,80px) - 12px));
+ grid-template:minmax(0,1fr) 60px / repeat(24,minmax(0,1fr));column-gap:var(--grid-gap)
 }
-@media(max-width:999px),(max-aspect-ratio:6/5){
+#top #masterplan{grid-area:1/1/-1/-1;min-height:0}
+#top #masterplan,#top #masterplan-map{display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid}
+#top #masterplan-map{grid-area:1/1/-1/-1}
+#top #map-viewport{grid-column:calc(var(--side) + 1) / calc(-1 - var(--side));grid-row:1;height:auto;min-height:0;margin-block:var(--air)}
+#top .map-toolbar{grid-area:2/1/3/-1;padding:0;min-height:0}
+#top .hero-title-block,.atlas-threads,.atlas-signature{grid-row:1;grid-column:1/span var(--side);align-self:end;min-width:0;margin-bottom:var(--air)}
+#top .hero-title-block{align-self:start}
+#top #hero-title{font-size:14cqi;line-height:1.12;white-space:nowrap}
+html:lang(en) #top #hero-title{font-size:11.9cqi}
+.atlas-signature{grid-column:span var(--side)/-1}
+.atlas-threads{font-size:clamp(14px,1vw,16px)}
+.atlas-threads div{gap:10px}
+@media(max-width:1199px){.atlas-cover{--side:6;column-gap:16px}}
+}
+@media(max-width:959.98px),(aspect-ratio < 6/5){
 .atlas-cover{gap:24px;grid-template-columns:minmax(0,1fr)}
 #top .hero-title-block{grid-column:1}
-#top #hero-title{font-size:clamp(34px,9vw,60px)}
+#top #hero-title{font-size:clamp(30px,10cqi,60px)}
 #top #masterplan{grid-row:3}
-#top #map-viewport{height:clamp(330px,74vw,640px)}
+#top #map-viewport{height:clamp(310px,76vw,640px)}
 .atlas-threads{grid-row:4}
+@media(min-width:680px){
+.atlas-cover{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:24px}
+#top .hero-title-block{padding:0}
+#top #masterplan{grid-area:2/1/3/-1}
+.atlas-threads{grid-area:3/1/4/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+.atlas-threads small{grid-column:1/-1}
+}
 }
 </style>
 </head>
@@ -97,9 +118,9 @@ html:lang(en) #top #hero-title{font-size:clamp(32px,3.12vw,54px)}
       </div>
       <aside class="atlas-signature">
         <strong><span class="cn">张蔚</span><span class="us">Wei Zhang</span></strong> <span class="cn">产品经理</span><span class="us">Product Manager</span>
-        <p><span class="cn">曾在 D5 负责一款三维建模工具，从 0 到 1 推进产品设计与落地。</span><span class="us">At D5, I helped build a 3D modeling tool from the ground up.</span></p>
+        <p><span class="cn">曾在 D5 负责一款从 0 到 1 的三维建模工具。</span><span class="us">I helped build a 3D modeling tool from scratch at D5.</span></p>
         <p class="atlas-open"><span class="cn">正在寻找 AI 产品经理机会</span><span class="us">Open to AI product roles</span></p>
-        <small><span class="cn">AI 产品 · 设计工具 · 空间计算</span><span class="us">AI products · Design tools · Spatial computing</span></small>
+        
         <div class="career-links">
             <a class="text-link" href="./assets/ZhangWei_CV.pdf" target="_blank" rel="noopener noreferrer">CV ↗</a>
             <a class="text-link" href="https://www.linkedin.com/in/i-wei-zhang/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
@@ -215,7 +236,7 @@ select(0)
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=cover-1229').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=grid-1229c').catch(error => console.error(error));
     }
   </script>
 </body>

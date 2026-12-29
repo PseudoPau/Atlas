@@ -1,6 +1,6 @@
 import {createMasterplan} from './masterplan.js?v=visit-1230a';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=career-1229';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=manifesto-1230';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {

@@ -57,29 +57,28 @@ html:lang(en) .atlas-cover .cn,html:not(:lang(en)) .atlas-cover .us{display:none
 
 #top .hero-title-block{container-type:inline-size;min-width:0}
 #top #map-viewport{background-image:none}
-#top #map-viewport::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px var(--line);z-index:5}
-#top #masterplan-canvas{mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
 @media(min-width:960px) and (min-aspect-ratio:6/5){
 .header{height:clamp(62px,8svh,80px)}
-.atlas-cover{
- --side:5;--air:clamp(16px,2.8svh,32px);
- height:max(500px,calc(100svh - clamp(62px,8svh,80px) - 12px));
- grid-template:minmax(0,1fr) 60px / repeat(24,minmax(0,1fr));column-gap:var(--grid-gap)
-}
-#top #masterplan{grid-area:1/1/-1/-1;min-height:0}
-#top #masterplan,#top #masterplan-map{display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid}
-#top #masterplan-map{grid-area:1/1/-1/-1;background:transparent}
-#top .map-toolbar:has(details[open]){z-index:6}
-#top #map-viewport{grid-column:calc(var(--side) + 1) / calc(-1 - var(--side));grid-row:1;height:auto;min-height:0;margin-block:var(--air)}
-#top .map-toolbar{grid-area:2/1/3/-1;padding:0;min-height:0}
-#top .hero-title-block,.atlas-threads,.atlas-signature{z-index:1;grid-row:1;grid-column:1/span var(--side);align-self:end;min-width:0;margin-bottom:var(--air)}
-#top .hero-title-block{align-self:start}
-#top #hero-title{font-size:14cqi;line-height:1.12;white-space:nowrap}
-html:lang(en) #top #hero-title{font-size:11.9cqi}
-.atlas-signature{grid-column:span var(--side)/-1}
-.atlas-threads{font-size:clamp(14px,1vw,16px)}
-.atlas-threads div{gap:10px}
-@media(max-width:1199px){.atlas-cover{--side:6;column-gap:16px}}
+.atlas-cover{position:relative;margin:0;display:block;height:max(510px,calc(100svh - clamp(62px,8svh,80px)));--air:clamp(18px,3svh,40px)}
+#top #masterplan,#top #masterplan-map{height:100%}
+#top #masterplan-map{display:grid;grid-template-rows:minmax(0,1fr) 56px}
+#top #map-viewport{height:auto;min-height:0;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px);background-size:25% 33.333%;background-position:0 -1px;--line:color-mix(in srgb,var(--ink) 6%,transparent)}
+#top .map-toolbar{margin-inline:var(--page-gutter);padding:0;min-height:0;z-index:5}
+#top .hero-title-block,#top .atlas-signature,#top .atlas-threads{position:absolute;z-index:2}
+#top .hero-title-block{left:var(--page-gutter);top:var(--air);width:clamp(310px,29vw,480px);padding:0;pointer-events:none}
+#top #hero-title{font-size:14cqi;line-height:1.08;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke: .16em var(--paper)}
+#top #hero-title *{paint-order:stroke fill}
+#top #hero-title .title-star{-webkit-text-stroke:4px var(--paper)}
+html:lang(en) #top #hero-title{font-size:13cqi}
+#top .atlas-threads,#top .atlas-signature{bottom:calc(56px + var(--air));background:var(--paper);width:clamp(225px,18vw,300px);font-size:clamp(14px,.96vw,16px)}
+#top .atlas-threads{left:var(--page-gutter);box-shadow:0 0 0 10px var(--paper)}
+#top .atlas-threads div{padding:4px 0;gap:10px}
+#top .atlas-signature{right:var(--page-gutter);width:clamp(248px,20vw,330px);border:1px solid var(--ink);padding:14px 16px 12px}
+#top .atlas-signature p{margin-top:7px}
+#top .atlas-signature .career-links{border-top:1px solid var(--line);padding-top:9px;margin-top:10px}
+#top .atlas-signature a{text-decoration:none}
+#top .atlas-signature a:hover{text-decoration:underline}
+#top .atlas-signature:before{content:"";position:absolute;top:-1px;right:-1px;width:12px;height:12px;background:var(--blue)}
 }
 @media(max-width:959.98px),(aspect-ratio < 6/5){
 .atlas-cover{gap:24px;grid-template-columns:minmax(0,1fr)}
@@ -96,6 +95,25 @@ html:lang(en) #top #hero-title{font-size:11.9cqi}
 .atlas-threads small{grid-column:1/-1}
 }
 }
+</style>
+<script>if(new URLSearchParams(location.search).get('manifesto')==='proof')document.documentElement.classList.add('proof')</script>
+<style>
+.proof #about-title{font-size:clamp(32px,3vw,50px);line-height:1.2;letter-spacing:-.035em}
+.proof #about .statement-body{display:block;font:400 clamp(17px,1.23vw,21px)/1.75 var(--sans);color:var(--ink)}
+.proof #about .statement-body>p{font:inherit;color:var(--muted);margin:0 0 2em}
+.proof #about .statement-body h3{font:500 14px/1.5 var(--sans);color:var(--blue);border:0;margin:1.8em 0 .4em;padding:0}
+.proof #about .statement-body ul{list-style:none;border:0;margin:0;padding:0}
+.proof #about .statement-body li{font:inherit;padding:0;color:inherit;margin:0;text-wrap:pretty}
+@media(min-width:960px){
+.proof #about{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;gap:var(--grid-gap)}
+.proof #about>div:first-child{grid-column:1/5;position:sticky;top:60px}
+.proof #about .about-copy{grid-column:5/13}
+.proof #about .statement-body{display:grid;grid-template-columns:1fr 3.5fr;align-items:baseline;gap:1.45em var(--grid-gap)}
+.proof #about .statement-body>p{grid-column:2;margin:0 0 .6em}
+.proof #about .statement-body h3{grid-column:1;margin:0}
+.proof #about .statement-body ul{grid-column:2}
+}
+@media(max-width:959px){.proof #about .about-copy{margin-top:24px}}
 </style>
 </head>
 <body>
@@ -237,7 +255,7 @@ select(0)
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=grid-1229c').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=field-1229d').catch(error => console.error(error));
     }
   </script>
 </body>

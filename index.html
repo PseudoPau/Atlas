@@ -46,10 +46,10 @@ html:lang(en) .atlas-cover .cn,html:not(:lang(en)) .atlas-cover .us{display:none
 #top #hero-title *{paint-order:stroke fill}
 #top #hero-title .title-star{-webkit-text-stroke:4px var(--paper)}
 html:lang(en) #top #hero-title{font-size:13cqi}
-#top .atlas-threads,#top .atlas-signature{bottom:calc(56px + var(--air));background:var(--paper);width:clamp(245px,19vw,320px)}
+#top .atlas-threads,#top .atlas-signature{top:var(--air);background:var(--paper);width:clamp(245px,19vw,320px)}
 #top .atlas-threads{left:var(--page-gutter);box-shadow:0 0 0 10px var(--paper)}
 #top .atlas-threads div{padding:1px 0;gap:10px}
-#top .atlas-signature{right:var(--page-gutter);width:clamp(260px,21vw,340px);box-shadow:0 0 0 10px var(--paper)}
+#top .atlas-signature{right:var(--page-gutter);width:clamp(238px,17vw,292px);box-shadow:0 0 0 10px var(--paper)}
 #top .atlas-signature p{margin-top:7px}
 
 }
@@ -70,70 +70,76 @@ html:lang(en) #top #hero-title{font-size:13cqi}
 }
 </style>
 <style>
-/* Shared editorial rules for the Atlas landing page. */
+/* Atlas: one display scale, shared reading and index styles */
 :root{
- --section-heading:400 var(--section-title-size)/1.15 var(--sans);
- --copy:400 clamp(15px,1.1vw,17px)/1.6 var(--sans);
- --note:var(--copy);
- --reading:var(--copy);
- --item:var(--copy);
- --control:var(--copy);
- --star-size:.46em;
+ --display:clamp(34px,3.82vw,72px);
+ --reading:clamp(16px,1.08vw,19px);
+ --meta:500 12px/1.5 var(--mono);
+ --note:400 14px/1.5 var(--sans);
+ --entry:600 var(--reading)/1.65 var(--sans);
+ --section-gap:clamp(56px,5.72vw,96px);
+ --num:2ch;
 }
-:is(#work,#journal,#about){padding-block:var(--section-gap);border-top:1px solid var(--line)}
 #top #masterplan-map{border-bottom:0}
-:is(#work,#journal,#about,#contact) .eyebrow,#top .atlas-threads small{
- font:var(--copy);color:var(--ink);letter-spacing:normal;margin:0 0 var(--space-2)
-}
+#top #hero-title,#top #hero-title em{color:var(--ink);font-weight:400;line-height:1.05}
+#top #hero-title .title-star{margin:.12em 0 0 .26em;font-size:.42em}
+#top .atlas-signature,#top .career-links a,#contact .text-link,.header nav>a{font:var(--note);color:var(--ink)}
+#top .atlas-signature strong{font-weight:600}
+#top .atlas-signature p{color:var(--ink);margin:0}
+#top .career-links{gap:4px 18px;margin-top:8px}
+#top .career-links a,#contact .text-link{padding:0;border:0;text-decoration:none}
+#top .career-links a:hover,#contact .text-link:hover,.header nav>a:hover{color:var(--blue)}
+#top .field-topics{width:100%;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;font:var(--note);padding-block:8px}
+.field-topics i,.field-topics small{font:var(--meta);margin-right:8px}
+:is(#about,#work,#journal){padding-block:var(--section-gap);border-top:1px solid var(--line)}
+:is(#about,#work,#journal,#contact) .eyebrow{font:var(--meta);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 16px}
 #contact .eyebrow{margin:0 auto 0 0}
-:is(#about-title,#work-title,#journal-title){
- font:var(--section-heading);color:var(--ink);letter-spacing:-.04em;margin:0;max-width:none;text-wrap:balance
-}
-:is(#about-title,#work-title,#journal-title)::after,#top #hero-title .title-star{
- content:"\2060✳";display:inline;color:var(--hot);font:400 var(--star-size)/1 var(--sans);
- letter-spacing:0;vertical-align:top;margin:0 0 0 .32em;white-space:nowrap
-}
-#top #hero-title .title-star{font-size:.4em}
-#top :is(.atlas-signature,.atlas-threads){font:var(--note)}
-#top .atlas-threads i{font:inherit;color:inherit}
-#top .atlas-threads div{gap:var(--space-2)}
-#top .atlas-signature p{margin-top:var(--space-1)}
-#top .career-links{gap:4px var(--space-2)}
-#top .career-links a,#contact .text-link,.header nav>a{
- font:var(--control);padding:0;border:0;text-decoration:none;letter-spacing:0
-}
-#top .career-links a:hover,#contact .text-link:hover,.header nav>a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
-#work .plate-key b,#work .plate b,#journal .editorial-row strong,#journal .jp-preview strong{font:var(--item)}
-#work .plate i,#work .plate-index .plate-key i{white-space:nowrap;overflow-wrap:normal}
-#work .plate-index .plate-key i,#journal small,#work .plate-key small{font:var(--copy);color:inherit}
-#work .plate i{font:400 13px/1.4 var(--sans)}
-#top .atlas-signature :is(strong,p,a),#top .atlas-threads :is(small,i){font:inherit}
-@media(max-width:760px){.header nav>a,.header nav button{font:400 13px/1.5 var(--sans)}}
-#work .plates,#journal .jp-preview{border:1px solid var(--line)}
-#work .plates:before,#work .plates:after,#journal .jp-preview:before,#journal .jp-preview:after{color:var(--muted);font:16px/1 var(--mono)}
-#about>div:first-child,#about .about-copy{min-width:0;max-width:none;padding:0}
-#about .statement-body{font:var(--reading);color:var(--ink)}
-#about .statement-body>p{font:inherit;color:inherit;margin:0;text-wrap:pretty}
-#about .statement-body h3{font:var(--item);color:var(--ink);margin:var(--space-3) 0 var(--space-1)}
-#about .statement-body ul{list-style:none;margin:0;padding:0}
-#about .statement-body li{font:inherit;margin:0;padding:0;text-wrap:pretty}
+:is(#about-title,#work-title,#journal-title){font:400 var(--display)/1.1 var(--sans);color:var(--ink);letter-spacing:-.04em;margin:0;max-width:none;text-wrap:balance}
+:is(#about-title,#work-title,#journal-title)::after{content:"\2060✳";color:var(--hot);font:400 .42em/1 var(--sans);vertical-align:top;margin-left:.26em}
+#about>div:first-child,#about .about-copy{padding:0;min-width:0;max-width:none}
+#about>div:first-child>p:last-child{margin:24px 0 0;font:400 clamp(18px,1.32vw,22px)/1.55 var(--sans);max-width:23em;text-wrap:balance}
+#about .statement-body{counter-reset:idea;font:400 var(--reading)/1.65 var(--sans);color:var(--ink)}
+#about .statement-body h3,#journal .editorial-row strong{font:var(--entry);color:inherit}
+#about .statement-body h3{counter-increment:idea;margin:32px 0 8px;display:flex;gap:12px}
+#about .statement-body h3:first-child{margin-top:0}
+#about .statement-body h3:before,#journal .editorial-row small b{font:var(--entry);font-variant-numeric:tabular-nums;min-width:var(--num)}
+#about .statement-body h3:before{content:counter(idea,decimal-leading-zero)}
+#about .statement-body ul{margin:0;list-style:none;padding:0}
+#about .statement-body li{margin:0;padding:0;text-wrap:pretty}
 @media(min-width:960px){
  #about{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--grid-gap);align-items:start}
- #about>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline}
- #work .section-heading>div,#journal .editorial-heading{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--grid-gap);align-items:baseline}
- :is(#about,#work,#journal) .eyebrow{grid-column:1/5;margin:0}
- :is(#about-title,#work-title,#journal-title){grid-column:5/-1}
- #work .section-heading{margin-bottom:var(--grid-gap)}
- #about .about-copy{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
- #about .statement-body{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;row-gap:var(--space-3)}
- #about .statement-body>p,#about .statement-body ul{grid-column:5/-1}
- #about .statement-body h3{grid-column:1/5;margin:0}
+ #about>div:first-child{grid-column:1/6;position:sticky;top:48px}
+ #about .about-copy{grid-column:7/-1}
 }
 @media(max-width:959px){
  #about{display:block}
- #about .about-copy{margin-top:var(--space-3)}
- #about .statement-body h3{margin-bottom:0}
- #about .statement-body ul{padding-left:var(--space-3)}
+ #about .about-copy{margin-top:40px}
+ #about-title{max-width:7em}
+}
+#work .section-heading{margin-bottom:48px}
+#work .plates,#journal .jp-preview{background:none;border:0}
+#work .plates:before,#work .plates:after,#journal .jp-preview:before,#journal .jp-preview:after{content:none}
+#work .plate i,#work .plate-key i{white-space:nowrap;font:600 13px/1.5 var(--sans)}
+#work .plate-key b,#work .plate b{font:var(--note)}
+#journal{row-gap:48px}
+#journal .editorial-list{display:flex;flex-direction:column;justify-content:center}
+#journal .editorial-row{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:18px 0;color:var(--ink);border:0;border-bottom:1px solid var(--line);box-shadow:none}
+#journal .editorial-row>span{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline}
+#journal .editorial-row small{display:contents;color:inherit}
+#journal .editorial-row small b{grid-area:1/1}
+#journal .editorial-row small span{grid-area:2/2;font:var(--meta);color:var(--muted)}
+#journal .editorial-row strong{grid-area:1/2}
+#journal .editorial-row i{color:inherit;font-size:20px}
+#journal .editorial-row:is(:hover,:focus-visible){color:var(--blue)}
+#journal .jp-preview a{padding:0 5% 0 0;justify-content:center}
+#journal .jp-preview strong{font:var(--note);margin:0;text-wrap:balance}
+#journal .jp-preview svg{height:clamp(210px,20vw,360px)}
+@media(max-width:760px){
+ .header nav>a{font-size:12px}
+ #journal .editorial-heading,#work .section-heading{margin-bottom:28px}
+ #journal .jp-preview svg{height:160px}
+ #about .statement-body h3{margin-top:24px}
+ :is(#work,#journal,#about) .eyebrow{margin-bottom:12px}
 }
 </style>
 </head>
@@ -167,13 +173,7 @@ html:lang(en) #top #hero-title{font-size:13cqi}
             <a class="text-link" href="mailto:zjuzw2015@gmail.com">Email ↗</a>
           </div>
       </aside>
-      <div class="atlas-threads">
-        <small><span class="cn">持续关注</span><span class="us">Core threads of my work</span></small>
-        <div><i>01</i><span class="cn">认知与表征</span><span class="us">Cognition & Representation</span></div>
-        <div><i>02</i><span class="cn">交互与工具</span><span class="us">Interaction & Tools</span></div>
-        <div><i>03</i><span class="cn">计算与智能</span><span class="us">Computation & Intelligence</span></div>
-        <div><i>04</i><span class="cn">系统与世界构建</span><span class="us">Systems & Worldbuilding</span></div>
-      </div>
+      
     <section class="masterplan-section" id="masterplan" aria-labelledby="masterplan-title">
       <div class="map-shell" id="masterplan-map">
         <h2 class="atlas-sr" id="masterplan-title" data-i18n="map.title">Atlas</h2>
@@ -187,15 +187,21 @@ html:lang(en) #top #hero-title{font-size:13cqi}
             <div class="field-card-actions"></div>
           </aside>
         </div>
-        <div class="map-toolbar"><details class="place-directory"><summary>场所索引</summary><div class="map-index"><div class="map-projects" id="map-projects"></div><nav class="map-information" id="map-information"></nav><a href="./map.html" data-i18n="footer.original">原版地图</a></div></details><p id="map-hint" aria-live="polite" data-i18n="map.loading">正在展开地图……</p><div><button id="map-motion" aria-pressed="true" aria-label="暂停沿河动画">Ⅱ</button><button id="map-minus" aria-label="缩小场地" data-i18n-aria="map.out">−</button><button id="map-reset" aria-label="总览" data-i18n-aria="map.overview"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2H6 M10 2H14V6 M14 10V14H10 M6 14H2V10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button><button id="map-plus" aria-label="放大场地" data-i18n-aria="map.in">＋</button><button id="map-ride" aria-pressed="false" data-i18n="map.ride">沿河漫游</button><button id="guestbook-invite" class="guestbook-invite" type="button" aria-haspopup="dialog"><span class="guestbook-invite-hearts" aria-hidden="true">♥</span><span class="atlas-sr" data-i18n="guestbook.invite">你的来访记录</span></button></div></div>
+        <div class="map-toolbar"><details class="place-directory"><summary>场所索引</summary><div class="map-index"><div class="map-projects" id="map-projects"></div><nav class="map-information" id="map-information"></nav><a href="./map.html" data-i18n="footer.original">原版地图</a><div class="field-topics">
+        <small><span class="cn">持续关注</span><span class="us">Core threads of my work</span></small>
+        <div><i>01</i><span class="cn">认知与表征</span><span class="us">Cognition & Representation</span></div>
+        <div><i>02</i><span class="cn">交互与工具</span><span class="us">Interaction & Tools</span></div>
+        <div><i>03</i><span class="cn">计算与智能</span><span class="us">Computation & Intelligence</span></div>
+        <div><i>04</i><span class="cn">系统与世界构建</span><span class="us">Systems & Worldbuilding</span></div>
+      </div></div></details><p id="map-hint" aria-live="polite" data-i18n="map.loading">正在展开地图……</p><div><button id="map-motion" aria-pressed="true" aria-label="暂停沿河动画">Ⅱ</button><button id="map-minus" aria-label="缩小场地" data-i18n-aria="map.out">−</button><button id="map-reset" aria-label="总览" data-i18n-aria="map.overview"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2H6 M10 2H14V6 M14 10V14H10 M6 14H2V10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button><button id="map-plus" aria-label="放大场地" data-i18n-aria="map.in">＋</button><button id="map-ride" aria-pressed="false" data-i18n="map.ride">沿河漫游</button><button id="guestbook-invite" class="guestbook-invite" type="button" aria-haspopup="dialog"><span class="guestbook-invite-hearts" aria-hidden="true">♥</span><span class="atlas-sr" data-i18n="guestbook.invite">你的来访记录</span></button></div></div>
       </div>
       
     </section>
     </div>
     <section class="about" id="about" aria-labelledby="about-title">
-      <div><p class="eyebrow">Manifesto</p><h2 id="about-title" data-i18n="about.manifesto.0">关于复杂性的一篇温和宣言</h2></div>
+      <div><p class="eyebrow">Manifesto</p><h2 id="about-title" data-i18n="about.manifesto.0">关于复杂性的一篇温和宣言</h2><p data-i18n="about.manifesto.1">从建筑、计算设计到软件与 AI，我始终对前沿技术与创作媒介感兴趣。</p></div>
       <div class="about-copy">
-        <div class="statement-body"><p data-i18n="about.manifesto.1">从建筑、计算设计到软件与 AI，我始终对前沿技术与创作媒介感兴趣。</p>
+        <div class="statement-body">
           <h3 data-i18n="about.statement.0.0">关于技术</h3>
           <ul><li data-i18n="about.statement.0.1">我尤其关心，技术在拓展人的能力时，又如何限制人的想象。</li></ul>
           <h3 data-i18n="about.statement.1.0">关于设计</h3>
@@ -224,11 +230,11 @@ html:lang(en) #top #hero-title{font-size:13cqi}
 <a href="./journal/self/" lang="zh-CN" hidden aria-label="阅读我们究竟将什么交给了 AI？"><svg viewBox="-168 -116 336 232" aria-hidden="true"><g stroke="currentColor" stroke-width=".88" fill="none"><ellipse rx="91" ry="41" transform="rotate(0) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(4.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(9) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(13.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(18) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(22.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(27) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(31.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(36) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(40.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(45) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(49.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(54) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(58.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(63) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(67.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(72) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(76.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(81) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(85.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(90) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(94.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(99) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(103.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(108) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(112.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(117) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(121.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(126) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(130.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(135) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(139.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(144) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(148.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(153) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(157.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(162) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(166.5) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(171) translate(20 0)"/><ellipse rx="91" ry="41" transform="rotate(175.5) translate(20 0)"/></g><circle cx="-51" cy="0" r="5" fill="#ff6236"/></svg><strong>我们以使用工具的方式与 AI 相处，却在经历一段长期关系对我们的塑造。</strong></a>
 <a href="./journal/gui/" lang="zh-CN" hidden aria-label="阅读「GUI 已死」大半年之后"><svg viewBox="-168 -116 336 232" aria-hidden="true"><g stroke="currentColor" stroke-width=".88" fill="none"><rect x="-62" y="-62" width="124" height="124" transform="translate(-66 0) rotate(0)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-62.61538461538461 0) rotate(2.3076923076923075)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-59.23076923076923 0) rotate(4.615384615384615)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-55.84615384615385 0) rotate(6.923076923076923)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-52.46153846153846 0) rotate(9.23076923076923)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-49.07692307692308 0) rotate(11.538461538461537)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-45.69230769230769 0) rotate(13.846153846153847)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-42.30769230769231 0) rotate(16.153846153846153)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-38.92307692307692 0) rotate(18.46153846153846)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-35.53846153846153 0) rotate(20.76923076923077)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-32.15384615384616 0) rotate(23.076923076923073)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-28.769230769230766 0) rotate(25.384615384615383)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-25.38461538461538 0) rotate(27.692307692307693)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-22 0) rotate(30)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-18.615384615384613 0) rotate(32.30769230769231)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-15.230769230769226 0) rotate(34.61538461538462)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-11.846153846153847 0) rotate(36.92307692307692)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-8.46153846153846 0) rotate(39.23076923076923)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-5.076923076923073 0) rotate(41.53846153846154)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(-1.6923076923076934 0) rotate(43.84615384615385)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(1.6923076923076792 0) rotate(46.153846153846146)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(5.07692307692308 0) rotate(48.46153846153846)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(8.461538461538467 0) rotate(50.76923076923077)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(11.846153846153854 0) rotate(53.07692307692308)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(15.23076923076924 0) rotate(55.38461538461539)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(18.615384615384627 0) rotate(57.6923076923077)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(22 0) rotate(60)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(25.384615384615387 0) rotate(62.30769230769231)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(28.769230769230774 0) rotate(64.61538461538461)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(32.15384615384616 0) rotate(66.92307692307692)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(35.53846153846155 0) rotate(69.23076923076924)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(38.92307692307692 0) rotate(71.53846153846153)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(42.30769230769231 0) rotate(73.84615384615384)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(45.69230769230769 0) rotate(76.15384615384615)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(49.07692307692308 0) rotate(78.46153846153847)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(52.46153846153847 0) rotate(80.76923076923077)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(55.846153846153854 0) rotate(83.07692307692308)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(59.230769230769226 0) rotate(85.38461538461539)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(62.61538461538461 0) rotate(87.6923076923077)" /><rect x="-62" y="-62" width="124" height="124" transform="translate(66 0) rotate(90)" /></g><circle cx="66" cy="0" r="5" fill="#ff6236"/></svg><strong>即使 AI 能够完全理解人所表达的语言，人也不一定能够、或者愿意将自己的全部意图转化为语言。</strong></a>
 <a href="./journal/ai-2027/" lang="zh-CN" hidden aria-label="阅读斗胆预测 2027 年 AI 及应用的演进"><svg viewBox="-168 -116 336 232" aria-hidden="true"><g stroke="currentColor" stroke-width=".88" fill="none"><path transform="translate(-98 32) rotate(0)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-92.97435897435898 31.586027547641333) rotate(4.615384615384615)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-87.94871794871796 30.354821015022324) rotate(9.23076923076923)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-82.92307692307692 28.338235751372235) rotate(13.846153846153847)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-77.8974358974359 25.588447428377552) rotate(18.46153846153846)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-72.87179487179488 22.176602084509348) rotate(23.076923076923073)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-67.84615384615384 18.190975343771974) rotate(27.692307692307693)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-62.82051282051282 13.734688435918525) rotate(32.30769230769231)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-57.794871794871796 8.923040112177608) rotate(36.92307692307692)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-52.76923076923077 3.8805234885783784) rotate(41.53846153846154)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-47.74358974358975 -1.2623949990834753) rotate(46.153846153846146)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-42.717948717948715 -6.372651189644349) rotate(50.76923076923077)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-37.692307692307686 -11.318026002642508) rotate(55.38461538461539)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-32.66666666666667 -15.970566379379834) rotate(60)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-27.641025641025635 -20.20989584801537) rotate(64.61538461538461)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-22.615384615384613 -23.92632905751866) rotate(69.23076923076924)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-17.58974358974359 -27.023709697279337) rotate(73.84615384615384)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-12.56410256410257 -29.42189837608932) rotate(78.46153846153847)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-7.538461538461533 -31.058846090911967) rotate(83.07692307692308)" d="M-34 -55H34V55H-34Z"/><path transform="translate(-2.512820512820511 -31.892199638004293) rotate(87.6923076923077)" d="M-34 -55H34V55H-34Z"/><path transform="translate(2.512820512820497 -31.900397429143066) rotate(92.30769230769229)" d="M-34 -55H34V55H-34Z"/><path transform="translate(7.538461538461533 -31.083227360596933) rotate(96.92307692307692)" d="M-34 -55H34V55H-34Z"/><path transform="translate(12.56410256410257 -29.46183230094528) rotate(101.53846153846153)" d="M-34 -55H34V55H-34Z"/><path transform="translate(17.58974358974359 -27.078163055755986) rotate(106.15384615384616)" d="M-34 -55H34V55H-34Z"/><path transform="translate(22.615384615384627 -23.993892962719254) rotate(110.76923076923077)" d="M-34 -55H34V55H-34Z"/><path transform="translate(27.64102564102565 -20.288822200219496) rotate(115.3846153846154)" d="M-34 -55H34V55H-34Z"/><path transform="translate(32.66666666666666 -16.058813095113905) rotate(120)" d="M-34 -55H34V55H-34Z"/><path transform="translate(37.69230769230768 -11.413309850073682) rotate(124.61538461538461)" d="M-34 -55H34V55H-34Z"/><path transform="translate(42.71794871794873 -6.472506863273188) rotate(129.23076923076923)" d="M-34 -55H34V55H-34Z"/><path transform="translate(47.74358974358975 -1.3642389052790724) rotate(133.84615384615384)" d="M-34 -55H34V55H-34Z"/><path transform="translate(52.769230769230774 3.779326385541358) rotate(138.46153846153848)" d="M-34 -55H34V55H-34Z"/><path transform="translate(57.794871794871796 8.825108113106364) rotate(143.07692307692307)" d="M-34 -55H34V55H-34Z"/><path transform="translate(62.82051282051282 13.642555362676834) rotate(147.69230769230768)" d="M-34 -55H34V55H-34Z"/><path transform="translate(67.84615384615384 18.10702498100194) rotate(152.3076923076923)" d="M-34 -55H34V55H-34Z"/><path transform="translate(72.87179487179486 22.103006503307956) rotate(156.92307692307693)" d="M-34 -55H34V55H-34Z"/><path transform="translate(77.89743589743591 25.52711078769685) rotate(161.53846153846155)" d="M-34 -55H34V55H-34Z"/><path transform="translate(82.92307692307693 28.29074503118485) rotate(166.15384615384616)" d="M-34 -55H34V55H-34Z"/><path transform="translate(87.94871794871793 30.32240495594702) rotate(170.76923076923077)" d="M-34 -55H34V55H-34Z"/><path transform="translate(92.97435897435898 31.569524859395067) rotate(175.3846153846154)" d="M-34 -55H34V55H-34Z"/><path transform="translate(98 31.999837661228007) rotate(180)" d="M-34 -55H34V55H-34Z"/></g><circle cx="98" cy="32" r="5" fill="#ff6236"/></svg><strong>当制造工具足够便宜，为了避免重复造轮子而付出的代价，可能比重复造轮子本身更高。</strong></a></div>
-<div class="editorial-list"><a class="editorial-row" href="./journal/complex-systems/" id="journal-complex-systems" lang="zh-CN"><span><small>01 <span class="zh">约 25 分钟</span><span class="en" lang="en">25 min</span></small><strong>如何理解和设计一个复杂系统</strong></span><i aria-hidden="true">↗</i></a>
-<a class="editorial-row" href="./journal/worldbuilding/" id="journal-worldbuilding" lang="zh-CN"><span><small>02 <span class="zh">约 4 分钟</span><span class="en" lang="en">4 min</span></small><strong>构建世界的 12 种设计办法</strong></span><i aria-hidden="true">↗</i></a>
-<a class="editorial-row" href="./journal/self/" id="journal-self" lang="zh-CN"><span><small>03 <span class="zh">约 3 分钟</span><span class="en" lang="en">3 min</span></small><strong>我们究竟将什么交给了 AI？</strong></span><i aria-hidden="true">↗</i></a>
-<a class="editorial-row" href="./journal/gui/" id="journal-gui" lang="zh-CN"><span><small>04 <span class="zh">约 12 分钟</span><span class="en" lang="en">12 min</span></small><strong>「GUI 已死」大半年之后</strong></span><i aria-hidden="true">↗</i></a>
-<a class="editorial-row" href="./journal/ai-2027/" id="journal-ai-2027" lang="zh-CN"><span><small>05 <span class="zh">约 4 分钟</span><span class="en" lang="en">4 min</span></small><strong>斗胆预测 2027 年 AI 及应用的演进</strong></span><i aria-hidden="true">↗</i></a></div>
+<div class="editorial-list"><a class="editorial-row" href="./journal/complex-systems/" id="journal-complex-systems" lang="zh-CN"><span><small><b>01</b> <span class="zh">约 25 分钟</span><span class="en" lang="en">25 min</span></small><strong>如何理解和设计一个复杂系统</strong></span><i aria-hidden="true">↗</i></a>
+<a class="editorial-row" href="./journal/worldbuilding/" id="journal-worldbuilding" lang="zh-CN"><span><small><b>02</b> <span class="zh">约 4 分钟</span><span class="en" lang="en">4 min</span></small><strong>构建世界的 12 种设计办法</strong></span><i aria-hidden="true">↗</i></a>
+<a class="editorial-row" href="./journal/self/" id="journal-self" lang="zh-CN"><span><small><b>03</b> <span class="zh">约 3 分钟</span><span class="en" lang="en">3 min</span></small><strong>我们究竟将什么交给了 AI？</strong></span><i aria-hidden="true">↗</i></a>
+<a class="editorial-row" href="./journal/gui/" id="journal-gui" lang="zh-CN"><span><small><b>04</b> <span class="zh">约 12 分钟</span><span class="en" lang="en">12 min</span></small><strong>「GUI 已死」大半年之后</strong></span><i aria-hidden="true">↗</i></a>
+<a class="editorial-row" href="./journal/ai-2027/" id="journal-ai-2027" lang="zh-CN"><span><small><b>05</b> <span class="zh">约 4 分钟</span><span class="en" lang="en">4 min</span></small><strong>斗胆预测 2027 年 AI 及应用的演进</strong></span><i aria-hidden="true">↗</i></a></div>
 <dialog id="jp-reader" aria-label="Journal"><div class="jp-bar"><button type="button">← 返回目录</button><a target="_blank" rel="noopener">独立页面 ↗</a></div><div class="journal-article"></div></dialog>
 </section>
 <script>(()=>{

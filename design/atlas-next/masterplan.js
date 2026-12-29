@@ -236,7 +236,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       listen(el,'blur',()=>{focused.delete(el);sync();});
     });
   }
-  let active=null,visible=false,following=playing && !host.closest(".atlas-cover"),progress=.13;
+  let active=null,visible=false,following=playing,progress=.13;
   let cube={mode:'river',running:playing};
   let cubePoint=river.getPointAtLength(progress*total),journey=null;
   let nearbyScene=null,idle=0,phase=0,show=null,showTime=0,press=null,holdTimer=null;
@@ -634,7 +634,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const dt=Math.min((now-last)/1000,.05);last=now;
     tickCube(dt);
     host.classList.toggle('cube-motion-paused',!cube.running);
-    if(following){const w=660;target=limit({x:cubePoint.x-w/2,y:cubePoint.y-w*1120/3000,w,h:w*1120/1500});}
+    if(following){const w=host.closest(".atlas-cover") ? 810 : 660;target=limit({x:cubePoint.x-w/2,y:cubePoint.y-w*1120/3000,w,h:w*1120/1500});}
     const ease=reduced.matches?1:.13;
     let unsettled=false;
     for(const key of ['x','y','w','h']){

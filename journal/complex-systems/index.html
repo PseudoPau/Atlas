@@ -4,7 +4,7 @@
 <title>如何理解和设计一个复杂系统 — Atlas Journal</title><meta name="description" content="设计的是关系，改变的是约束，分配的是自由，干预的是未来。">
 <link rel="icon" href="../../assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="../../design/atlas-next/concept.css?v=career-1229">
-<link rel="stylesheet" href="../../design/atlas-next/folio.css?v=1229b">
+<link rel="stylesheet" href="../../design/atlas-next/folio.css?v=1229c">
 </head>
 <body>
 <header class="header"><a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✳</span><span>Atlas</span></a><nav aria-label="主导航"><a href="../../#work">Workshop</a><a href="../../#journal">Journal</a><a href="../../#about">关于</a><a href="../../assets/ZhangWei_CV.pdf" target="_blank" rel="noopener noreferrer">CV ↗</a><button id="theme" aria-pressed="false" aria-label="切换夜间配色"><i aria-hidden="true"></i><span>夜间</span></button></nav></header>
@@ -31,7 +31,7 @@
 <p><strong>能够重现一个结果，并不足以说明我们理解了产生这个结果的机制。</strong></p>
 <p>我们还需要观察它如何响应变化。所以现在，当我尝试理解一个复杂的对象时，我通常会做三件事。我会试着把它构造出来，看看有哪些条件是自己此前没有意识到的。我会用不同的方式表征它，让某些不容易被观察到的关系显现出来。</p>
 <p>我还会尝试操作它，改变其中的一些条件，检验自己对它的解释。构造、表征、操作。这三件事几乎贯穿了我后来所有的设计实践。有时候，我甚至很难区分自己究竟是在研究一件东西，还是在设计一件东西。</p>
-<p>因为在很多项目里，完成设计本身，就是我获得认识的过程。</p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/system-1.svg" target="_blank" rel="noopener" aria-label="放大图 01"><img src="/Atlas/assets/journal/system-1.svg" alt="同一立面，柱距不变时增加一跨。" loading="eager" decoding="async"></a><figcaption><b>FIG. 01</b>同一立面，柱距不变时增加一跨。自绘。</figcaption></figure></section>
+<p>因为在很多项目里，完成设计本身，就是我获得认识的过程。</p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/system-1.svg" target="_blank" rel="noopener" aria-label="放大图 01"><img src="/Atlas/assets/journal/system-1.svg" width="800" height="560" alt="同一立面，柱距不变时增加一跨。" loading="eager" decoding="async"></a><figcaption><b>FIG. 01</b>同一立面，柱距不变时增加一跨。自绘。</figcaption></figure></section>
 <section class="unit" id="complex-systems-02"><div class="copy"><div class="head"><span class="num">02 / 10</span><h2>当我设计一件设计工具时，我究竟设计了什么？</h2></div><div class="text"><p>我想用一段楼梯来说明，为什么我会从建筑设计走到计算设计、软件和 AI。假设今天需要设计一段楼梯。作为建筑师，我知道楼层之间的高度，知道可以使用的平面范围，也知道楼梯需要满足的使用要求。</p>
 <p>我可以决定楼梯从哪里开始，在哪里转折，有多少级踏步，每一级多高、多宽，栏杆用什么材料。最后，我交付一段楼梯的设计。</p>
 <p>现在，假设这栋建筑还处于方案阶段。层高随时可能调整，楼梯间的位置也没有完全确定。建筑师希望尝试几种不同的楼梯形式。每次调整层高，都重新画一遍楼梯，显然比较麻烦。</p>
@@ -43,7 +43,7 @@
 <p>那么，我还有多大的必要提前设计一件楼梯工具？</p>
 <p>我需要为它准备多少种楼梯类型？需要提供多少个参数？甚至有多大的必要规定它应该通过什么步骤完成这项工作？</p>
 <p>从建筑到计算设计，从软件到 AI，我的工作中逐渐出现了一件新的事情。我需要设计其他人如何设计。</p>
-<p>这件事有一个特殊的困难。设计行为本身包含大量探索、判断和临时改变主意的过程，而工具的设计者往往需要在这些事情发生之前，就决定它们可以如何发生。接下来，我想从其中最基本的一件事讲起。</p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/system-2.svg" target="_blank" rel="noopener" aria-label="放大图 02"><img src="/Atlas/assets/journal/system-2.svg" alt="层高、踏步高度与级数的关系。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 02</b>层高、踏步高度与级数的关系。自绘。</figcaption></figure></section>
+<p>这件事有一个特殊的困难。设计行为本身包含大量探索、判断和临时改变主意的过程，而工具的设计者往往需要在这些事情发生之前，就决定它们可以如何发生。接下来，我想从其中最基本的一件事讲起。</p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/system-2.svg" target="_blank" rel="noopener" aria-label="放大图 02"><img src="/Atlas/assets/journal/system-2.svg" width="800" height="560" alt="层高、踏步高度与级数的关系。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 02</b>层高、踏步高度与级数的关系。自绘。</figcaption></figure></section>
 <div class="part">Ⅰ　设计的是关系</div><section class="unit" id="complex-systems-03"><div class="copy"><div class="head"><span class="num">03 / 10</span><h2>两组完全相同的对象，可以构成两个不同的系统吗？</h2></div><div class="text"><p>在三维建模软件里，我们可以做一个非常简单的实验。先画一把椅子，复制九次，每隔一米放一把。然后在旁边再画一把椅子，使用阵列工具，输入数量十、间距一米。现在我们得到了两排一模一样的椅子。</p>
 <p>它们可以精确到每一个顶点的坐标、每一个面的材质都完全相同。把它们分别渲染成一张图片，应该很难看出任何区别。接下来，我们把间距从一米改成一米二。区别就出现了。</p>
 <p>在第一组模型里，我需要重新安排这些椅子的位置。在第二组模型里，我只需要修改一个数字。做设计工具的时候，我经常会遇到类似的问题。假如用户告诉我，他每天都需要移动大量的对象，非常麻烦。</p>
@@ -60,7 +60,7 @@
 <p>下一次修改间距的时候，它应该回到原来的队伍里，还是保留这半米的偏移？</p>
 <p>如果你真的参与过阵列工具的设计，就会发现，这些问题中的每一个都有可能对应相当复杂的产品和技术决策。而在最初那张十把椅子的渲染图里，我们甚至看不到这些问题的存在。</p>
 <p>这也是为什么，我认为理解一个系统，仅仅知道它包含哪些对象是远远不够的。同样的对象、同样的位置、同样的外观，可以拥有完全不同的行为。</p>
-<p><strong>一个系统中相当重要的一部分设计，存在于对象之间的关系里。</strong></p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/system-3.svg" target="_blank" rel="noopener" aria-label="放大图 03"><img src="/Atlas/assets/journal/system-3.svg" alt="十把椅子的阵列。改变间距 d，首尾距离 L 随之改变。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 03</b>十把椅子的阵列。改变间距 d，首尾距离 L 随之改变。自绘。</figcaption></figure></section>
+<p><strong>一个系统中相当重要的一部分设计，存在于对象之间的关系里。</strong></p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/system-3.svg" target="_blank" rel="noopener" aria-label="放大图 03"><img src="/Atlas/assets/journal/system-3.svg" width="800" height="560" alt="十把椅子的阵列。改变间距 d，首尾距离 L 随之改变。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 03</b>十把椅子的阵列。改变间距 d，首尾距离 L 随之改变。自绘。</figcaption></figure></section>
 <section class="unit" id="complex-systems-04"><div class="copy"><div class="head"><span class="num">04 / 10</span><h2>没有增加任何信息，我们能否获得新的认识？</h2></div><div class="text"><p>有一段时间，我对自己与世界上其他事情之间的距离很感兴趣。我画过一张图，名字叫《我是世界的绝对中心》。我画这张图的初衷，是想让一个人能够以自己所处的时间和地点为原点，重新感受自己和世界之间的关系。</p>
 <p>我把当时的自己放在坐标系的正中央。然后把家标在这张图上。还有我最近乘坐的一次航班、即将到来的毕业，以及柏林墙倒塌、冷战结束、法国大革命。</p>
 <p>画这张图的时候，毕业甚至还没有发生。但它已经在我的时间轴上占据了一个非常明确的位置。我觉得这件事很有意思。</p>
@@ -80,7 +80,7 @@
 <p>在画《我是世界的绝对中心》之前，我并没有一个明确的问题需要这张图来回答。我甚至不知道自己会在里面发现什么。我只是觉得，把这些东西放在一起，可能会产生一些新的认识。</p>
 <p>我们经常用 Problem Solving 来解释设计。我当然同意设计能够解决问题。但在我的许多项目中，问题本身是在设计的过程中才逐渐形成的。</p>
 <p><strong>设计不能被 Problem Solving 穷尽。</strong></p>
-<p>我们可以通过设计一个对象、一张图、一件工具，获得此前并不知道如何获得的认识。</p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/field.webp" target="_blank" rel="noopener" aria-label="放大图 04"><img src="/Atlas/assets/journal/field.webp" alt="Eveneedle，以观看者所在的时间和地点为原点。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 04</b><a href="https://pseudopau.github.io/Eveneedle/" target="_blank" rel="noopener"><cite>Eveneedle</cite></a>，多媒体项目，沉浸视图截图。</figcaption></figure></section>
+<p>我们可以通过设计一个对象、一张图、一件工具，获得此前并不知道如何获得的认识。</p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/field.webp" target="_blank" rel="noopener" aria-label="放大图 04"><img src="/Atlas/assets/journal/field.webp" width="1550" height="1163" alt="Eveneedle，以观看者所在的时间和地点为原点。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 04</b><a href="https://pseudopau.github.io/Eveneedle/" target="_blank" rel="noopener"><cite>Eveneedle</cite></a>，多媒体项目，沉浸视图截图。</figcaption></figure></section>
 <div class="part">Ⅱ　改变的是约束</div><section class="unit" id="complex-systems-05"><div class="copy"><div class="head"><span class="num">05 / 10</span><h2>一把椅子如何只在那个角度折叠？</h2></div><div class="text"><p>刚才我们谈了很多关于关系的事情。这里需要再区分两件事。十把椅子恰好等距排列，和十把椅子必须保持等距排列。第一句话描述了一个已经存在的状态。第二句话规定了哪些变化是允许的。</p>
 <p>当我们希望一种关系在变化的过程中持续成立时，它就成为了一项约束。我想用另外一把椅子来说明这件事。在 Junior 项目里，我尝试重建过一把 IKEA 的折叠椅。</p>
 <p>如果大家看过这种椅子，应该会觉得它非常简单。抬起座面，前后的支架就会逐渐靠拢，最后整把椅子收成一个很薄的平面。这个动作可能只需要一两秒钟。</p>
@@ -95,7 +95,7 @@
 <p>为了让一个人能够用一个动作收起椅子，我们需要排除零件之间大量其他可能的运动方式。第二个与我们如何制作原型有关。如果我只想研究这把椅子的比例，可能画一张侧视图就足够了。</p>
 <p>如果我想知道它如何折叠，我需要建立一套运动机构。如果我想知道它能够承受多大的重量，就需要引入完全不同的材料与力学条件。我们经常用完成度来评价一个原型，似乎越接近真实产品，原型就越好。</p>
 <p>我的经验是，原型最重要的价值，在于它能够帮助我们排除哪些错误的认识。为了验证一种运动关系，我完全可以暂时忽略椅子的颜色、纹理，甚至大部分不影响运动的几何细节。但有一根轴的位置，我可能一毫米都不能随便放。</p>
-<p><strong>希望获得什么样的认识，决定了我们需要把一个对象构造到什么程度。</strong></p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/chair.webp" target="_blank" rel="noopener" aria-label="放大图 05"><img src="/Atlas/assets/journal/chair.webp" alt="Junior，IKEA PS 2026 折叠椅的机构重建，收合状态。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 05</b><a href="https://pseudopau.github.io/create-junior/" target="_blank" rel="noopener"><cite>Junior</cite></a>，IKEA PS 2026 折叠椅机构重建，工作台截图。</figcaption></figure></section>
+<p><strong>希望获得什么样的认识，决定了我们需要把一个对象构造到什么程度。</strong></p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/chair.webp" target="_blank" rel="noopener" aria-label="放大图 05"><img src="/Atlas/assets/journal/chair.webp" width="900" height="904" alt="Junior，IKEA PS 2026 折叠椅的机构重建，收合状态。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 05</b><a href="https://pseudopau.github.io/create-junior/" target="_blank" rel="noopener"><cite>Junior</cite></a>，IKEA PS 2026 折叠椅机构重建，工作台截图。</figcaption></figure></section>
 <section class="unit" id="complex-systems-06"><div class="copy"><div class="head"><span class="num">06 / 10</span><h2>一张曲面如何被精确地建造出来？</h2></div><div class="text"><p>在设计院工作的时候，我参与过一些曲面幕墙的计算设计。建筑师在计算机里画一张连续的曲面，是一件相对容易的事情。</p>
 <p>我们可以调整控制点，改变曲率，让曲面在某个位置隆起一点，在另一个位置收进去一点，一直调整到自己满意为止。接下来，这张曲面需要被建造出来。</p>
 <p>这时候，工厂需要知道每一块面板的尺寸、轮廓和加工方式。施工现场需要知道每一个构件放在哪里，通过什么样的节点与其他构件连接，安装的时候允许出现多大的偏差。</p>
@@ -116,7 +116,7 @@
 <p>这些工作让我逐渐意识到，设计中有一种非常重要的能力，是判断哪些精度值得被追求。原始曲面上的每一个点都有精确的数值，并不意味着每一个数值都值得被原样保留。</p>
 <p><strong>为了精确地建造一张曲面，我们首先需要定义，什么程度的不精确是可以接受的。</strong></p>
 <p>这听起来有些矛盾，但它是计算能够真正参与设计的前提。如果把所有条件都视为不可改变的，计算机只能告诉我们这套条件是否有解。</p>
-<p>一旦我们知道哪些条件可以重新协商，哪些误差可以被分配到其他地方，计算就可以帮助我们寻找新的设计方案。在这个意义上，设计师的工作也包括改变问题成立的条件。</p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/system-6.svg" target="_blank" rel="noopener" aria-label="放大图 06"><img src="/Atlas/assets/journal/system-6.svg" alt="面板有理化。灰面由 A、B、C 三点确定，D 点偏离该平面。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 06</b>面板有理化。灰面由 A、B、C 三点确定，D 点偏离该平面。自绘。</figcaption></figure></section>
+<p>一旦我们知道哪些条件可以重新协商，哪些误差可以被分配到其他地方，计算就可以帮助我们寻找新的设计方案。在这个意义上，设计师的工作也包括改变问题成立的条件。</p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/system-6.svg" target="_blank" rel="noopener" aria-label="放大图 06"><img src="/Atlas/assets/journal/system-6.svg" width="800" height="560" alt="面板有理化。灰面由 A、B、C 三点确定，D 点偏离该平面。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 06</b>面板有理化。灰面由 A、B、C 三点确定，D 点偏离该平面。自绘。</figcaption></figure></section>
 <div class="part">Ⅲ　分配的是自由</div><section class="unit" id="complex-systems-07"><div class="copy"><div class="head"><span class="num">07 / 10</span><h2>为什么有些决定比另一些更难改变？</h2></div><div class="text"><p>做计算设计的时候，建筑师经常会问我一句话。</p>
 <p>「能不能再试一种？」能不能换一种排布方式？</p>
 <p>能不能换一个方向切？</p>
@@ -138,7 +138,7 @@
 <p>他能不能自行改变某一项关系？</p>
 <p>能不能暂时解除一项约束？</p>
 <p>能不能把一个计算结果固定下来，再去调整原来的输入条件？</p>
-<p>这些能力在最初的方案展示中很难被看到，却会在项目持续推进的过程中变得非常重要。因为设计师一定会改变主意。而我们所设计的系统，决定了他在哪些事情上可以轻易地改变主意。</p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/system-7.svg" target="_blank" rel="noopener" aria-label="放大图 07"><img src="/Atlas/assets/journal/system-7.svg" alt="锚点固定后重新求解曲面。剖面示意，虚线为连接方向。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 07</b>锚点固定后重新求解曲面。剖面示意，虚线为连接方向。自绘。</figcaption></figure></section>
+<p>这些能力在最初的方案展示中很难被看到，却会在项目持续推进的过程中变得非常重要。因为设计师一定会改变主意。而我们所设计的系统，决定了他在哪些事情上可以轻易地改变主意。</p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/system-7.svg" target="_blank" rel="noopener" aria-label="放大图 07"><img src="/Atlas/assets/journal/system-7.svg" width="800" height="560" alt="锚点固定后重新求解曲面。剖面示意，虚线为连接方向。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 07</b>锚点固定后重新求解曲面。剖面示意，虚线为连接方向。自绘。</figcaption></figure></section>
 <section class="unit" id="complex-systems-08"><div class="copy"><div class="head"><span class="num">08 / 10</span><h2>一个工具提供的自由越多，使用它的人就越自由吗？</h2></div><div class="text"><p>后来，我离开设计院，参与设计了一款三维建模软件，Create。这段经历让我有机会从另外一个角度重新观察刚才的问题。假设现在有一款三维建模软件，允许我任意移动模型上的每一个顶点。</p>
 <p>从几何上来说，我拥有非常大的自由度。任何我想要的形状，原则上都可以通过移动这些顶点得到。现在，我想把一段楼梯加宽二十厘米。同时保持踏步高度、栏杆间距、平台位置以及它与周围建筑构件之间的连接关系。</p>
 <p>这个时候，我可能会非常希望软件替我限制一部分自由。我希望移动一条边的时候，相关的面能够跟着变化。我希望踏步数量保持不变，希望栏杆按照已有的规则重新排列。我甚至希望有一些地方，无论我怎么拖动都不会被破坏。</p>
@@ -165,7 +165,7 @@
 <p>AI 是否知道我说的中庭对应哪些对象？它能不能在调整楼梯的时候保留其他已经满意的部分？我能不能接手其中的一小部分，亲自修改，再交还给它继续工作？</p>
 <p>生成一次结果的能力，与持续参与一个设计过程的能力，在这里出现了很大的差别。我之所以担心工具限制人的想象，也是因为这种限制很容易被使用者逐渐内化。刚开始，我们可能会抱怨，某个想法用这款软件很难做。</p>
 <p>使用几年以后，我们构思方案的时候，可能已经很自然地避开了这些想法。后一种影响更难观察，也更难验证。但作为工具的设计者，我认为自己有理由对此保持警惕。</p>
-<p><strong>我对世界的理解，可能成为他人想象力的边界。</strong></p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/system-8.svg" target="_blank" rel="noopener" aria-label="放大图 08"><img src="/Atlas/assets/journal/system-8.svg" alt="圆窗方案推演。由一个大洞口改为两个小洞口。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 08</b>圆窗方案推演。由一个大洞口改为两个小洞口。自绘。</figcaption></figure></section>
+<p><strong>我对世界的理解，可能成为他人想象力的边界。</strong></p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/system-8.svg" target="_blank" rel="noopener" aria-label="放大图 08"><img src="/Atlas/assets/journal/system-8.svg" width="800" height="560" alt="圆窗方案推演。由一个大洞口改为两个小洞口。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 08</b>圆窗方案推演。由一个大洞口改为两个小洞口。自绘。</figcaption></figure></section>
 <div class="part">Ⅳ　干预的是未来</div><section class="unit" id="complex-systems-09"><div class="copy"><div class="head"><span class="num">09 / 10</span><h2>我们为什么要避免重复造轮子？</h2></div><div class="text"><p>做计算设计和软件的时候，我经常听到一句话。不要重复造轮子。这是一条非常有用的工程经验。我过去也一直在努力把项目中可以复用的部分提取出来，积累自己的工具和方法。但做了几年以后，我开始对其中一部分工作产生怀疑。</p>
 <p>我们究竟花了多少代价来避免重复劳动？</p>
 <p>假设我为一栋建筑写了一段幕墙分格程序。过了一段时间，另外一栋建筑需要相似的分格方式，只是边界处理有所不同。我可以复制一份原来的程序，花一点时间修改它。第三栋建筑又来了。这次需要增加一种新的排布方式。</p>
@@ -184,7 +184,7 @@
 <p>哪些知识和能力值得长期积累？哪些使用这些能力的方式，可以在具体任务出现以后再决定？</p>
 <p>对于前者，我依然非常重视复用。对于后者，我越来越愿意接受一些重复劳动。因为每一次面向未来的抽象，都需要我们对未来作出预测。我们预测哪些需求会重复出现，哪些差异可以被忽略，哪些变化值得被提前支持。</p>
 <p>当预测正确的时候，后来的人可以从中受益。当预测错误的时候，他们就需要适应、绕过或者推翻这套设计。而我们当初之所以作出这些预测，恰恰是为了减少他们未来的工作。这也是我对过度设计越来越谨慎的原因。</p>
-<p>技术越有能力替我们提前完成一些事情，我越想知道，这些事情究竟有没有必要被提前完成。</p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/system-9.svg" target="_blank" rel="noopener" aria-label="放大图 09"><img src="/Atlas/assets/journal/system-9.svg" alt="货架的参数化表达。跨距、层数与总宽度。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 09</b>货架的参数化表达。跨距、层数与总宽度。自绘。</figcaption></figure></section>
+<p>技术越有能力替我们提前完成一些事情，我越想知道，这些事情究竟有没有必要被提前完成。</p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/system-9.svg" target="_blank" rel="noopener" aria-label="放大图 09"><img src="/Atlas/assets/journal/system-9.svg" width="800" height="560" alt="货架的参数化表达。跨距、层数与总宽度。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 09</b>货架的参数化表达。跨距、层数与总宽度。自绘。</figcaption></figure></section>
 <section class="unit" id="complex-systems-10"><div class="copy"><div class="head"><span class="num">10 / 10</span><h2>设计师凭什么替未来作出决定？</h2></div><div class="text"><p>最后，我想回到建筑。大家可以想象一张非常普通的住宅平面图。上面画着柱子、承重墙、楼梯、电梯、管井、卫生间、厨房、卧室，还有沙发、餐桌和床。在这张图纸上，它们都是建筑师作出的设计决定。</p>
 <p>但对于未来住在里面的人来说，这些决定具有非常不同的性质。换一张餐桌，他可能今天晚上就可以决定。把两个卧室合并成一个工作室，需要一些装修费用。移动卫生间的位置，可能涉及排水和楼板。</p>
 <p>移动一根柱子，可能影响整栋建筑。这些决定在纸面上的区别，也许只是几条线的粗细。在实际生活中，它们决定了一个人能够在多大程度上安排自己的生活。</p>
@@ -200,7 +200,7 @@
 <p>这些决定有时候确实非常必要。工程安全需要约束，协同工作需要共同遵守的规则，复杂的软件也需要一些稳定的基础。但我认为，设计师需要为这些决定提供理由。尤其是当一项设计会让后来的人失去某种选择的时候。</p>
 <p><strong>凭什么这件事情需要被设计？凭什么需要由我来设计？又凭什么需要在今天就决定？</strong></p>
 <p>我不认为掌握了某种专业知识，就自然获得了替其他人决定如何生活、如何工作、如何创作的权力。专业能力可以帮助我识别某种选择的后果，也可以帮助我设计出更多可行的选择。</p>
-<p>至于其中哪些选择应该被取消，我认为需要额外的理由。这也是我为什么越来越欣赏那些允许人改变主意的设计。</p></div></div><figure class="plate"><a class="zoom" href="/Atlas/assets/journal/system-10.svg" target="_blank" rel="noopener" aria-label="放大图 10"><img src="/Atlas/assets/journal/system-10.svg" alt="住宅平面示意。柱网、管井与可调整的隔墙。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 10</b>住宅平面示意。柱网、管井与可调整的隔墙。自绘。</figcaption></figure></section>
+<p>至于其中哪些选择应该被取消，我认为需要额外的理由。这也是我为什么越来越欣赏那些允许人改变主意的设计。</p></div></div><figure class="folio-plate"><a class="zoom" href="/Atlas/assets/journal/system-10.svg" target="_blank" rel="noopener" aria-label="放大图 10"><img src="/Atlas/assets/journal/system-10.svg" width="800" height="560" alt="住宅平面示意。柱网、管井与可调整的隔墙。" loading="lazy" decoding="async"></a><figcaption><b>FIG. 10</b>住宅平面示意。柱网、管井与可调整的隔墙。自绘。</figcaption></figure></section>
 <section class="outro"><div class="side"><h2>结语</h2></div><div class="prose">
 <p>我想回到今天最开始的问题。</p>
 <p>如何理解和设计一个复杂系统？</p>

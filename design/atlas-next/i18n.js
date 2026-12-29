@@ -205,7 +205,7 @@ const presenceMessages = {
   "zh": {
     "about.section": "About",
     "about.heading": "关于我",
-    "about.manifesto.0": "关于复杂系统设计的一篇温和宣言",
+    "about.manifesto.0": "关于复杂性的一篇温和宣言",
     "about.manifesto.1": "从建筑、计算设计到软件与 AI，我始终对前沿技术与创作媒介感兴趣。",
     "about.statement.0.0": "关于技术",
     "about.statement.0.1": "我尤其关心，技术在拓展人的能力时，又如何限制人的想象。",
@@ -270,7 +270,7 @@ const presenceMessages = {
   "en": {
     "about.section": "关于我",
     "about.heading": "About",
-    "about.manifesto.0": "A Gentle Manifesto for the Design of Complex Systems",
+    "about.manifesto.0": "A Gentle Manifesto on Complexity",
     "about.manifesto.1": "From architecture and computational design to software and AI, I’ve always been drawn to emerging technologies and new creative media.",
     "about.statement.0.0": "On Technology",
     "about.statement.0.1": "I’m especially interested in how technology can expand our capabilities even as it limits our imagination.",

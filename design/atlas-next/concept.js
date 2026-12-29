@@ -1,6 +1,6 @@
 import {createMasterplan} from './masterplan.js?v=hover-only-1228';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=complexity-1229d';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=guide-1229e';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {

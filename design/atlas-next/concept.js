@@ -1,6 +1,6 @@
 import {createMasterplan} from './masterplan.js?v=hover-only-1228';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=manifesto-1229b';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=statement-1229c';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -44,8 +44,7 @@ function informationPage(kind) {
   if (kind === 'about') {
     return {
       name: t('about.section'),
-      title: t('about.manifesto.0'),
-      paragraphs: Array.from({length:6}, (_,i)=>t('about.manifesto.'+(i+1)))
+      title: t('about.manifesto.0')
     };
   }
   if (kind === 'guestbook') {
@@ -278,11 +277,10 @@ function informationDetails(kind) {
   const title = element('h2', info.name);
   title.id = 'dialog-title';
   container.replaceChildren(title, element('p', info.title, 'dialog-summary'));
-  for (const [i,paragraph] of (info.paragraphs ?? [info.text]).entries()) {
-    const p=element('p','');
-    if(kind==='about' && i===1) p.append(element('strong',paragraph));
-    else p.textContent=paragraph;
-    container.append(p);
+  if(kind==='about'){
+    container.append(document.querySelector('#about .statement-body').cloneNode(true));
+  }else{
+    for(const paragraph of info.paragraphs ?? [info.text]) container.append(element('p',paragraph));
   }
   if (info.note && kind !== 'about') container.append(element('h3', info.noteLabel), element('p', info.note));
   if (kind === 'spark') {

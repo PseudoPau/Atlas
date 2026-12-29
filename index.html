@@ -14,7 +14,12 @@
   <link rel="stylesheet" href="./design/atlas-next/concept.css?v=quiet-1228">
 <style>
 #about .about-copy h3{font:600 var(--lead)/1.5 var(--sans);margin:0 0 var(--space-3);text-wrap:balance}
-#about .about-copy strong{color:var(--ink);font-weight:600}
+.statement-body{font:400 16px/var(--body-line,1.75) var(--sans);color:var(--muted)}
+.statement-body h4{font:600 1em/1.5 var(--sans);color:var(--ink);margin:1.45em 0 .45em}
+.statement-body ul{margin:0;padding-left:1.3em;list-style:disc}
+.statement-body li{margin:.32em 0;padding-left:.12em}
+.statement-body li::marker{font-size:.8em}
+.statement-body ul:first-of-type li{color:var(--ink);font-weight:600}
 </style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -114,12 +119,22 @@ select(0)
       <div><p class="eyebrow" data-i18n="about.section">About</p><h2 id="about-title"><span data-i18n="about.heading">关于我</span><span class="about-star" aria-hidden="true">✳</span></h2></div>
       <div class="about-copy">
         <h3 data-i18n="about.manifesto.0">关于复杂系统设计的一篇温和宣言</h3>
-        <p data-i18n="about.manifesto.1">从建筑、计算设计到软件与 AI，我始终对前沿技术与创作媒介感兴趣。</p>
-        <p><strong data-i18n="about.manifesto.2">我尤其关心，技术在拓展人的能力时，又如何限制人的想象。</strong></p>
-        <p data-i18n="about.manifesto.3">我们借助工具创造，也逐渐习惯于按照工具的逻辑思考。作为工具的设计者，我对世界的理解，可能成为他人想象力的边界。</p>
-        <p data-i18n="about.manifesto.4">——</p>
-        <p data-i18n="about.manifesto.5">我更欣赏那些允许人改变主意的设计。</p>
-        <p data-i18n="about.manifesto.6">我希望通过精确地设计某些关系，让另一些事情可以暂时不被决定，为尚未发生的生活留下自由展开的余地。</p>
+        <div class="statement-body"><p data-i18n="about.manifesto.1">从建筑、计算设计到软件与 AI，我始终对前沿技术与创作媒介感兴趣。</p>
+          <h4 data-i18n="about.statement.0.0">关于技术</h4>
+          <ul><li data-i18n="about.statement.0.1">我尤其关心，技术在拓展人的能力时，又如何限制人的想象。</li></ul>
+          <h4 data-i18n="about.statement.1.0">关于设计</h4>
+          <ul><li data-i18n="about.statement.1.1">设计不能被 Problem Solving 穷尽。</li><li data-i18n="about.statement.1.2">设计的是关系，改变的是约束，分配的是自由，干预的是未来。</li></ul>
+          <h4 data-i18n="about.statement.2.0">关于认识</h4>
+          <ul><li data-i18n="about.statement.2.1">设计也是一种获得认识的方法。</li><li data-i18n="about.statement.2.2">我们如何表征世界，影响着我们能够如何理解世界。</li></ul>
+          <h4 data-i18n="about.statement.3.0">关于自由</h4>
+          <ul><li data-i18n="about.statement.3.1">许多自由，恰恰需要通过精确的约束才能获得。</li><li data-i18n="about.statement.3.2">我欣赏那些允许人改变主意的设计。</li></ul>
+          <h4 data-i18n="about.statement.4.0">关于抽象与复用</h4>
+          <ul><li data-i18n="about.statement.4.1">我们往往高估了重复劳动的浪费，低估了为了避免重复劳动而付出的代价。</li></ul>
+          <h4 data-i18n="about.statement.5.0">关于设计者</h4>
+          <ul><li data-i18n="about.statement.5.1">作为工具的设计者，我对世界的理解，可能成为他人想象力的边界。</li><li data-i18n="about.statement.5.2">设计者凭什么决定哪些事情应该被设计，哪些自由应该被保留？</li></ul>
+          <h4 data-i18n="about.statement.6.0">关于未来</h4>
+          <ul><li data-i18n="about.statement.6.1">我希望通过精确地设计某些关系，让另一些事情可以暂时不被决定。</li></ul>
+        </div>
         <div class="social" id="contact"><a class="text-link" href="mailto:zjuzw2015@gmail.com">zjuzw2015@gmail.com</a> · <a class="text-link" href="https://github.com/PseudoPau" target="_blank" rel="noopener noreferrer">GitHub</a></div>
       </div>
     </section>
@@ -128,7 +143,7 @@ select(0)
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=manifesto-1229b').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=statement-1229c').catch(error => console.error(error));
     }
   </script>
 </body>

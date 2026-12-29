@@ -1,4 +1,4 @@
-import {createMasterplan} from './masterplan.js?v=roam-1229b';
+import {createMasterplan} from './masterplan.js?v=field-1229d';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=career-1229';
 

@@ -373,7 +373,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     if(restoreFocus)($('#masterplan summary')||chips[index])?.focus({preventScroll:true});
   }
   function select(index){if(active!==null&&active!==index)clearSelection();}
-  function positionCard(rect,box,obstacles){
+  function positionCard(rect,box,obstacles,notes){
     if(active===null)return null;
     if(box.right<0||box.left>rect.width||box.bottom<0||box.top>rect.height){
       card.style.visibility='hidden';cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');return null;
@@ -387,10 +387,12 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     for(const rawX of xs)for(const rawY of ys){
       const x=clamp(rawX,8,Math.max(8,rect.width-w-8)),y=clamp(rawY,8,Math.max(8,rect.height-h-8));
       const b={left:x,right:x+w,top:y,bottom:y+h};
+      if(notes.some(n=>area(b,n)>0))continue;
       const own=area(b,box),cover=obstacles.reduce((sum,o)=>sum+area(b,o),0);
       candidates.push({x,y,score:own*80+cover*8+Math.hypot(cx-x-w/2,cy-y-h/2)});
     }
     candidates.sort((a,b)=>a.score-b.score);
+    if(!candidates.length){card.style.visibility='hidden';cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');return null;}
     const {x,y}=candidates[0];
     card.style.left=x+'px';card.style.top=y+'px';card.style.visibility='visible';
     const startX=clamp(x+w/2,box.left,box.right),startY=clamp(y+h/2,box.top,box.bottom);
@@ -585,7 +587,11 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       return {left:x+l*m.a-9,right:x+r*m.a+9,top:y+t*m.d-9,bottom:y+b*m.d+9};
     };
     const obstacles=artwork.slice(0,-1).map(localBox);
-    const cardBounds=active===null?null:positionCard(rect,localBox(scenes[active]),obstacles);
+    const notes=Array.from(document.querySelectorAll('.atlas-cover :is(.hero-title-block,.atlas-signature,.atlas-threads)'),el=>{
+      const b=el.getBoundingClientRect();
+      return {left:b.left-rect.left-12,right:b.right-rect.left+12,top:b.top-rect.top-12,bottom:b.bottom-rect.top+12};
+    }).filter(n=>n.bottom>0&&n.top<rect.height);
+    const cardBounds=active===null?null:positionCard(rect,localBox(scenes[active]),obstacles,notes);
     if(cardBounds)obstacles.push(cardBounds);
     const indicated=Array.from(indicatedScenes).pop();
     labelScenes.forEach((scene,i)=>{
@@ -613,6 +619,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
         const y=clamp(Math.round(rawY/8)*8,58+h,rect.height-12);
         const bounds={left:x-w/2-4,right:x+w/2+4,top:y-h-4,bottom:y+4};
         const slot=xs.indexOf(rawX)*ys.length+ys.indexOf(rawY);
+        if(notes.some(n=>overlaps(bounds,n)))continue;
         const blocked=[...obstacles,...placed].some(other=>overlaps(bounds,other));
         if(!blocked||priority(i)===0)positions.push({x,y,bounds,slot,score:Math.hypot(x-anchorX,y-anchorY)+(blocked?150:0)-(priorSlots.get(i)===slot?90:0)});
       }

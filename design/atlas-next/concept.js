@@ -1,6 +1,6 @@
 import {createMasterplan} from './masterplan.js?v=hover-only-1228';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=quiet-1228';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=statement-1229';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -44,8 +44,8 @@ function informationPage(kind) {
   if (kind === 'about') {
     return {
       name: t('about.section'),
-      title: t('about.heading'),
-      paragraphs: ['first', 'second', 'third'].map(part => t('about.' + part))
+      title: t('about.manifesto.0'),
+      paragraphs: Array.from({length:9}, (_,i)=>t('about.manifesto.'+(i+1)))
     };
   }
   if (kind === 'guestbook') {

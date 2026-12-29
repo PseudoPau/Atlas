@@ -236,7 +236,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       listen(el,'blur',()=>{focused.delete(el);sync();});
     });
   }
-  let active=null,visible=false,following=playing,progress=.13;
+  let active=null,visible=false,following=playing && !host.closest(".atlas-cover"),progress=.13;
   let cube={mode:'river',running:playing};
   let cubePoint=river.getPointAtLength(progress*total),journey=null;
   let nearbyScene=null,idle=0,phase=0,show=null,showTime=0,press=null,holdTimer=null;

@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./design/atlas-next/concept.css?v=quiet-1228">
 <style>
 #about .about-copy h3{font:600 var(--lead)/1.5 var(--sans);margin:0 0 var(--space-3);text-wrap:balance}
-#about .about-copy p:first-of-type,#about .about-copy p:last-of-type{color:var(--ink)}
+#about .about-copy strong{color:var(--ink);font-weight:600}
 </style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -114,15 +114,12 @@ select(0)
       <div><p class="eyebrow" data-i18n="about.section">About</p><h2 id="about-title"><span data-i18n="about.heading">关于我</span><span class="about-star" aria-hidden="true">✳</span></h2></div>
       <div class="about-copy">
         <h3 data-i18n="about.manifesto.0">关于复杂系统设计的一篇温和宣言</h3>
-        <p data-i18n="about.manifesto.1">我喜欢那些允许人改变主意的设计。</p>
-        <p data-i18n="about.manifesto.2">我喜欢一栋能够容纳几代不同使用者的建筑，一张能够随着条件变化而重新计算的图纸，一件完成之后仍然可以继续编辑的作品。</p>
-        <p data-i18n="about.manifesto.3">我喜欢设计中尚未被确定的部分。</p>
-        <p data-i18n="about.manifesto.4">我对一种设计能力尤其感兴趣。一个人能够在尚未完全理解问题的时候开始工作，在尚未知道最终结果的时候建立秩序，又能够在获得新的认识之后，修改自己曾经建立的秩序。</p>
-        <p data-i18n="about.manifesto.5">这并不意味着我喜欢含糊的决定、松散的构造和缺乏约束的系统。</p>
-        <p data-i18n="about.manifesto.6">恰恰相反，许多自由需要通过非常精确的限制才能获得。</p>
-        <p data-i18n="about.manifesto.7">折叠椅上的横销只有沿着特定的轨迹运动，整把椅子才能自由地展开与收合。一栋建筑只有建立可靠的支撑结构，其中的某些空间才有条件被反复重新组织。</p>
-        <p data-i18n="about.manifesto.8">我欣赏设计者确定一件事情的能力，也欣赏他使另一些事情可以暂时不被确定的能力。</p>
-        <p data-i18n="about.manifesto.9">我尤其欣赏那些能够在今天作出足够少的决定，却为未来保留足够多的选择的设计。</p>
+        <p data-i18n="about.manifesto.1">从建筑、计算设计到软件与 AI，我始终对前沿技术与创作媒介感兴趣。</p>
+        <p><strong data-i18n="about.manifesto.2">我尤其关心，技术在拓展人的能力时，又如何限制人的想象。</strong></p>
+        <p data-i18n="about.manifesto.3">我们借助工具创造，也逐渐习惯于按照工具的逻辑思考。作为工具的设计者，我对世界的理解，可能成为他人想象力的边界。</p>
+        <p data-i18n="about.manifesto.4">——</p>
+        <p data-i18n="about.manifesto.5">我更欣赏那些允许人改变主意的设计。</p>
+        <p data-i18n="about.manifesto.6">我希望通过精确地设计某些关系，让另一些事情可以暂时不被决定，为尚未发生的生活留下自由展开的余地。</p>
         <div class="social" id="contact"><a class="text-link" href="mailto:zjuzw2015@gmail.com">zjuzw2015@gmail.com</a> · <a class="text-link" href="https://github.com/PseudoPau" target="_blank" rel="noopener noreferrer">GitHub</a></div>
       </div>
     </section>
@@ -131,7 +128,7 @@ select(0)
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭详情" data-i18n-aria="dialog.closeLabel" data-i18n="dialog.close">关闭</button><div id="dialog-body"></div></dialog>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=statement-1229').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=manifesto-1229b').catch(error => console.error(error));
     }
   </script>
 </body>

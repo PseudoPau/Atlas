@@ -877,3 +877,45 @@ AI 是否知道我说的中庭对应哪些对象？它能不能在调整楼梯�
 3. Michael Eigensatz et al. *Paneling Architectural Freeform Surfaces*. ACM Transactions on Graphics, 29(4), Article 45, 2010。另见 Michael Eigensatz, [博士论文](https://diglib.eg.org/bitstream/handle/10.2312/8240/eigensatz.pdf?sequence=1#page=100), ETH Zürich, Chapter 4, §4.4.1。引述范围为自由曲面的分板、几何连续性、模具复用与成本优化。
 
 4. N. John Habraken. *NURCED Lectures*, July 21, 1986, Second Presentation, §2.1.1–2.1.2.1, p. 5。[收录原文](https://drstephenkendall.com/wp-content/uploads/2017/01/OB-READER-VOL-2-copy.pdf#page=182)。引述范围为建筑环境的变化层级及其与控制权的关系。
+
+## 图版与出处
+
+![图 01　同一立面，柱距不变时增加一跨。](../../assets/journal/system-1.svg)
+
+图 01　同一立面，柱距不变时增加一跨。自绘。
+
+![图 02　层高、踏步高度与级数的关系。](../../assets/journal/system-2.svg)
+
+图 02　层高、踏步高度与级数的关系。自绘。
+
+![图 03　十把椅子的阵列。改变间距 d，首尾距离 L 随之改变。](../../assets/journal/system-3.svg)
+
+图 03　十把椅子的阵列。改变间距 d，首尾距离 L 随之改变。自绘。
+
+![图 04　Eveneedle，以观看者所在的时间和地点为原点。](../../assets/journal/field.webp)
+
+图 04　[*Eveneedle*](https://pseudopau.github.io/Eveneedle/)，多媒体项目，沉浸视图截图。
+
+![图 05　Junior，IKEA PS 2026 折叠椅的机构重建，收合状态。](../../assets/journal/chair.webp)
+
+图 05　[*Junior*](https://pseudopau.github.io/create-junior/)，IKEA PS 2026 折叠椅机构重建，工作台截图。
+
+![图 06　面板有理化。灰面由 A、B、C 三点确定，D 点偏离该平面。](../../assets/journal/system-6.svg)
+
+图 06　面板有理化。灰面由 A、B、C 三点确定，D 点偏离该平面。自绘。
+
+![图 07　锚点固定后重新求解曲面。剖面示意，虚线为连接方向。](../../assets/journal/system-7.svg)
+
+图 07　锚点固定后重新求解曲面。剖面示意，虚线为连接方向。自绘。
+
+![图 08　圆窗方案推演。由一个大洞口改为两个小洞口。](../../assets/journal/system-8.svg)
+
+图 08　圆窗方案推演。由一个大洞口改为两个小洞口。自绘。
+
+![图 09　货架的参数化表达。跨距、层数与总宽度。](../../assets/journal/system-9.svg)
+
+图 09　货架的参数化表达。跨距、层数与总宽度。自绘。
+
+![图 10　住宅平面示意。柱网、管井与可调整的隔墙。](../../assets/journal/system-10.svg)
+
+图 10　住宅平面示意。柱网、管井与可调整的隔墙。自绘。

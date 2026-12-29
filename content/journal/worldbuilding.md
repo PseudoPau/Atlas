@@ -71,3 +71,53 @@
 在世界内部放入一份对这个世界的描述。由于这份描述也属于世界，它就得在其中为自己留出位置。
 
 城市里有一座收藏全城模型的博物馆。模型里自然也有这座博物馆，馆里还有一座更小的城市模型。如果能走进模型里的博物馆，一次参观就可以无限延续。
+
+## 图版与出处
+
+![图 01　蜥蜴的轮廓从画面四周向中心逐级缩小](../../assets/journal/world-1.webp)
+
+图 01　M. C. Escher, *Smaller and Smaller*, 1956, [Escher in Het Paleis](https://escherinhetpaleis.nl/over-escher/escher-vandaag/kleiner-en-kleiner).
+
+![图 02　餐叉的叉齿弯折成手势](../../assets/journal/world-2.webp)
+
+图 02　Bruno Munari, *Le forchette di Munari*, n.d., [Design Street](https://designstreet.it/un-ricordo-del-maestro-bruno-munari/).
+
+![图 03　厂房内的平面重新定义了音乐厅的顶棚和边界](../../assets/journal/world-3.webp)
+
+图 03　Ludwig Mies van der Rohe, *Concert Hall Project (Interior Perspective)*, 1942, [The Museum of Modern Art, New York](https://www.moma.org/collection/works/130642).
+
+![图 04　木夹以公共雕塑的尺度立在建筑之间](../../assets/journal/world-4.webp)
+
+图 04　Claes Oldenburg, *Clothespin*, study, n.d., [Dan Dailey](https://www.dandailey.com/news/2022/8/8/in-memory-of-claes-oldenburg-1929-2022).
+
+![图 05　纵剖图展开教堂的穹顶、拱券和地下构造](../../assets/journal/world-5.webp)
+
+图 05　Christopher Wren, design, *St Paul’s Cathedral, London: The Definitive Design, Longitudinal Section*, ca. 1749–54, [Royal Academy of Arts, London](https://www.royalacademy.org.uk/art-artists/work-of-art/st-pauls-cathedral-london-the-definitive-design-longitudinal-section).
+
+![图 06　绷线穿过画框，将鲁特琴上的点逐一投射到画面](../../assets/journal/world-6.webp)
+
+图 06　Albrecht Dürer, *Draughtsman Drawing a Lute*, 1525, [The British Museum, London](https://www.britishmuseum.org/collection/object/P_E-2-398).
+
+![图 07　草图记录线条如何生成飞利浦馆的曲面](../../assets/journal/world-7.webp)
+
+图 07　Iannis Xenakis, *Philips Pavilion*, design studies, 1956–58, [Open Book Publishers, fig. 28.1](https://books.openbookpublishers.com/10.11647/obp.0390/ch28.xhtml).
+
+![图 08　公园的点阵、路径和面状空间在同一场地分层叠置](../../assets/journal/world-8.webp)
+
+图 08　Bernard Tschumi, *Parc de la Villette*, Paris, 1982–98, [Urban Design Group](https://www.udg.org.uk/publications/articles/parc-de-la-villette-paris).
+
+![图 09　球形充气空间从既有建筑的窗洞向外伸展](../../assets/journal/world-9.webp)
+
+图 09　Haus-Rucker-Co, *Oasis No. 7*, 1972, [The Museum of Modern Art, New York](https://www.moma.org/collection/works/185730).
+
+![图 10　不同方向的重力共存，人物沿同一楼梯走向不同空间](../../assets/journal/world-10.webp)
+
+图 10　M. C. Escher, *Relativity*, 1953, [Sotheby’s](https://www.sothebys.com/en/buy/auction/2022/prints-multiples-2/relativity).
+
+![图 11　分解轴测图将圣克莱门特教堂不同时期的建筑层逐一展开](../../assets/journal/world-11.webp)
+
+图 11　Valerio B. Cosentino, *Basilica di San Clemente, Roma*, 1989, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ASan_Clemente_Roma_Esploso_prospettico.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，等比缩放并转码。
+
+![图 12　画廊中的图像沿街道展开，回到观看者所在的画廊](../../assets/journal/world-12.webp)
+
+图 12　M. C. Escher, *Print Gallery*, 1956, [National Gallery of Art, Washington](https://www.nga.gov/artworks/47956-print-gallery).

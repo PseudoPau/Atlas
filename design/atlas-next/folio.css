@@ -1,0 +1,51 @@
+main.journal-article:has(.folio),#jp-reader .journal-article:has(.folio){width:100%;max-width:1440px;margin:auto;padding:28px 0 80px}
+main.journal-article:has(.folio){width:90%}
+#jp-reader:has(.folio){background:var(--paper);color:var(--ink)}
+#jp-reader:has(.folio) .jp-bar{z-index:5}
+.folio{--g:clamp(18px,3vw,48px);font:400 clamp(16px,1.25vw,19px)/1.9 var(--sans);color:var(--ink);text-align:left;overflow-wrap:anywhere}
+.folio :is(h1,h2,h3,p,figure,figcaption,section,div){min-width:0}
+.folio .mastline,.folio .num,.folio .part,.folio figcaption b{font:500 12px/1.5 var(--mono);letter-spacing:.04em;color:var(--blue)}
+.folio .mastline{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--ink);margin-top:20px}
+.folio .mastline time{font:inherit;color:var(--muted)}
+.folio .lead h1{font:600 clamp(36px,5vw,80px)/1.2 var(--sans);letter-spacing:-.045em;margin:.62em 0 1em;text-wrap:balance}
+.folio .unit,.folio .preface,.folio .outro,.folio .notes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:start;padding:clamp(38px,5vw,78px) 0;border-top:1px solid var(--line)}
+.folio .unit>.copy,.folio .unit>.plate{grid-row:1}
+.folio .unit>.copy{grid-column:1/6}
+.folio .unit>.plate{grid-column:6/-1;position:sticky;top:84px}
+.folio.lecture .unit>.copy{grid-column:1/7}
+.folio.lecture .unit>.plate{grid-column:7/-1}
+.folio .part{border-top:1px solid var(--ink);padding:20px 0 0;font:600 clamp(21px,2vw,32px)/1.4 var(--sans)}
+.folio .part+.unit{border-top:0;padding-top:28px}
+.folio .num{display:block;margin:0 0 16px}
+.journal-article .folio .unit h2,#jp-reader .journal-article .folio .unit h2,.journal-article .folio .side h2,#jp-reader .journal-article .folio .side h2{font:600 clamp(25px,2.45vw,38px)/1.38 var(--sans);margin:0 0 24px;letter-spacing:-.028em;text-wrap:pretty}
+.folio .copy h2 small{display:block;color:var(--muted);font:400 15px/1.5 var(--sans);letter-spacing:0;margin-top:5px}
+.folio .copy p,.folio .prose p{margin:0 0 1em;max-width:39em}
+.folio .copy p:last-child,.folio .prose p:last-child{margin-bottom:0}
+.folio .plate{margin:0}
+.folio .plate a.zoom{display:block;cursor:zoom-in}
+.folio .plate img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain}
+.folio.lecture .plate img{max-height:58vh}
+.folio figcaption{margin:15px 0 0;padding-top:10px;border-top:1px solid var(--line);font:400 13px/1.6 var(--sans);color:var(--muted)}
+.folio figcaption b{margin-right:1em;white-space:nowrap}
+.folio a:not(.zoom){color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.folio .side{grid-column:1/5}
+.folio .prose{grid-column:5/12}
+.folio .side strong{display:block;font:600 clamp(22px,2.2vw,33px)/1.55 var(--sans);letter-spacing:-.02em;color:var(--blue)}
+.folio .notes .prose{font:400 14px/1.75 var(--sans)}
+.folio .notes p{padding-left:1.6em;text-indent:-1.6em;max-width:none}
+@media(max-width:850px){
+.folio .unit,.folio .preface,.folio .outro,.folio .notes{display:flex;flex-direction:column;gap:22px}
+.folio .unit>.plate,.folio.lecture .unit>.plate{position:static}
+.folio .plate,.folio .side,.folio .copy,.folio .prose{width:100%}
+.folio .unit>.copy{display:contents}
+.folio .copy .head{order:0}
+.folio .plate{order:1}
+.folio .copy .text{order:2}
+#jp-reader .journal-article .folio .unit .head h2,.journal-article .folio .unit .head h2{margin-bottom:0}
+.folio .num{margin-bottom:9px}
+.folio .lead h1{margin:.8em 0}
+.folio .mastline{margin-top:8px;font-size:11px}
+.folio .plate img{max-height:56vh}
+.folio figcaption{font-size:12px}
+}
+@media print{.folio .unit>.plate{position:static}.folio .plate{break-inside:avoid}}

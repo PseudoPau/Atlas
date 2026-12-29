@@ -37,7 +37,8 @@ npm run dev
 - [design/atlas-next/i18n.js](design/atlas-next/i18n.js)：界面文案。默认跟随浏览器，可用 `?lang=zh` / `?lang=en` 指定；手动选择保存在本机。
 - [project-view.js](project-view.js)：共享阅读层。`case` 指向独立案例；各入口决定直接阅读或打开案例的方式。
 - [design/atlas-next/](design/atlas-next/)：首页样式、地图交互、矢量作品预览与设计说明。
-- `assets/`：实际使用的场地、截图与 favicon；`vendor/`：旧展场所需 Three.js 及许可证。
+- `assets/`：实际使用的场地、截图、favicon 与中文 CV；`vendor/`：旧展场所需 Three.js 及许可证。
+- `assets/ZhangWei_CV.pdf`：当前中文 CV。首页头部、首屏及 Journal 文章页共用这份文件，点击后在新标签页打开；没有单独的 CV 页面。
 
 Workshop 收录项目、实验、预览及历史档案，统一用阅读台和索引呈现；Journal 仅收录已审定正文，Computer Use 正文源文件保留在 `content/journal/computer-use.md`，阅读页为 `journal/computer-use/index.html`。About 介绍作者经历、实践及关注方向，保留邮箱与 GitHub。
 

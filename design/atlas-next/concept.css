@@ -546,6 +546,12 @@ body.atlas-festive .title-first .title-hat{display:block;position:absolute;width
 .hero-copy,.work-layout>.work-index,.about-copy{grid-column:8 / -1;min-width:0}
 .hero-copy{padding:0 0 3px}
 .hero-intro{max-width:34em;margin:0 0 var(--space-3);line-height:var(--body-line);text-wrap:balance}
+.hero-profile{max-width:34em;margin-top:var(--space-3)}
+.hero-role{margin:0;font-size:18px;line-height:1.45;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.hero-focus{margin:2px 0 0;color:var(--muted);font:12px/1.65 var(--mono);letter-spacing:.03em}
+.hero-status{margin:8px 0 0;font-size:15px;line-height:1.65;text-wrap:pretty}
+.career-links{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.hero-profile .career-links{margin-top:10px}
 .hero-copy .explore{min-height:36px;align-items:center}
 .hero-title-block .eyebrow{margin-bottom:var(--space-3)}
 .hero-title-block h1{font-size:clamp(56px,7.7vw,120px)}
@@ -614,6 +620,9 @@ footer{padding:var(--space-4) var(--page-gutter) var(--space-3)}
   .hero-title-block h1{font-size:clamp(46px,13.2vw,80px)}
   .hero-copy{margin-top:var(--space-3);display:block}
   .hero-intro{margin:0 0 var(--space-2)}
+  .hero-profile{margin-top:var(--space-2)}
+  .hero-role{font-size:16px}
+  .hero-status{font-size:14px}
   .map-toolbar{flex-direction:column-reverse;align-items:stretch;padding:var(--space-2);gap:var(--space-1)}
   .map-toolbar>div{justify-content:flex-start;flex-wrap:wrap}
   .map-index{display:block;padding-block:var(--space-1)}
@@ -865,4 +874,9 @@ body button:disabled{opacity:.48;cursor:default}
  #masterplan .map-toolbar>div{gap:3px}
  #masterplan .place-directory summary{gap:4px;font-size:12px}
  #masterplan #map-ride{font-size:12px}
+}
+@media(max-width:430px){
+ .header nav{gap:6px}
+ .header nav>a{font-size:12px}
+ .header #language,.header #theme{padding:6px 8px}
 }

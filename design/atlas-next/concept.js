@@ -1,6 +1,6 @@
 import {createMasterplan} from './masterplan.js?v=hover-only-1228';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
-import {resolveLocale, translate, localizeProject} from './i18n.js?v=guide-1229e';
+import {resolveLocale, translate, localizeProject} from './i18n.js?v=career-1229';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -184,7 +184,7 @@ function renderGuestbook(container){
 }
 async function openCV(){
   // Only open a real PDF once the published asset is available.
-  const url=new URL('../../assets/cv.pdf',import.meta.url);
+  const url=new URL('../../assets/ZhangWei_CV.pdf',import.meta.url);
   const container=$('#dialog-body'),title=element('h2','CV');title.id='dialog-title';
   container.replaceChildren(title,element('p',t('cv.loading')));
   const dialog=$('#project-dialog');if(!dialog.open)dialog.showModal();

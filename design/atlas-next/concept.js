@@ -1,4 +1,4 @@
-import {createMasterplan} from './masterplan.js?v=field-1229d';
+import {createMasterplan} from './masterplan.js?v=visit-1230a';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=career-1229';
 
@@ -351,7 +351,7 @@ let art=[
  host.replaceChildren(board,legend);
  workEntries.forEach((work,i)=>{
   const j=ids.indexOf(work.id),url=workURL(work),name=work.id==='snow-walk'?'Snow Walk':work.title;
-  const label=descriptions[j]||work.subtitle,num=String(i+1).padStart(2,'0')+'.';
+  const label=descriptions[j]||work.subtitle,num=String(i+1).padStart(2,'0');
   const link=cls=>{
     const a=element(url?'a':'button','',cls);
     if(url){a.href=url;a.target='_blank';a.rel='noopener noreferrer'}

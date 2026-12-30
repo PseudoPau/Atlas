@@ -263,3 +263,5 @@ html.cover-stone #journal .editorial-row:is(:hover,:focus-visible) i{translate:3
  html.cover-stone #journal .editorial-row:after{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
  html.cover-stone #journal .editorial-row:is(:hover,:focus-visible) strong{translate:6px 0}
 }
+
+@media(min-width:960px){html.cover-stone:lang(zh) #about .statement-body .statement-point{grid-template-columns:clamp(159px,12.7vw,195px) minmax(0,1fr);column-gap:clamp(14px,1.45vw,24px)}html.cover-stone:lang(zh) #about .statement-body .statement-point h3{white-space:nowrap;gap:10px}html.cover-stone:lang(zh) #about #about-title{font-size:clamp(36px,3.45vw,59px);text-wrap:balance}html.cover-stone:lang(zh) #about>div:first-child{padding-right:0}}

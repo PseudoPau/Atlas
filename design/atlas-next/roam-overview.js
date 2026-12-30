@@ -21,12 +21,13 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   if(parsed.querySelector('parsererror'))throw new Error('场地底稿格式错误');
   const svg=document.importNode(parsed.documentElement,true);
   // Work on this page's copy. The long-developed masterplan file is unchanged.
-  svg.querySelectorAll('script,foreignObject,text,defs,[fill="url(#grass)"]').forEach(el=>el.remove());
+  svg.querySelectorAll('script,foreignObject,text,defs,[data-layer="scene-outline"],[fill="url(#grass)"]').forEach(el=>el.remove());
   svg.querySelectorAll('*').forEach(el=>{
     [...el.attributes].filter(attr=>attr.name.startsWith('on')).forEach(attr=>el.removeAttribute(attr.name));
     const stroke=el.getAttribute('stroke');
     if(stroke&&stroke!=='none')el.setAttribute('stroke',stroke==='#ffffff'?'var(--map-paper)':stroke==='#353b3b'?'var(--map-strong)':'var(--map-fine)');
     const fill=el.getAttribute('fill');
+    if(fill&&fill!=='none'&&!['#ffffff','white','#fafbf9','#f8f9f7','#f6f7f4'].includes(fill))el.classList.add('ink-shadow');
     if(fill&&fill!=='none')el.setAttribute('fill',/^(#ffffff|white|#fafbf9|#f8f9f7|#f6f7f4)$/.test(fill)?'var(--map-paper)':/^(#353b3b|#737c77|#626a66)$/.test(fill)?'var(--map-strong)':'var(--map-wash)');
   });
   projects=[...projects,{id:'stage'}];
@@ -91,8 +92,14 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   svg.removeAttribute('width');svg.removeAttribute('height');
   $('#masterplan-canvas').append(svg);
   const inkFilter=document.createElementNS(NS,'defs');
-  inkFilter.innerHTML='<filter id="roam-rim" x="-20%" y="-25%" width="140%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="outline"/><feFlood flood-color="var(--blue)" result="ink"/><feComposite in="ink" in2="outline" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+  inkFilter.innerHTML='<filter id="roam-rim" x="-20%" y="-25%" width="140%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.3" result="outline"/><feFlood flood-color="var(--blue)" result="ink"/><feComposite in="ink" in2="outline" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+  inkFilter.insertAdjacentHTML('beforeend','<pattern id="ripples" width="22" height="7" patternUnits="userSpaceOnUse"><path d="M0 3 Q6 0 11 3 T22 3" stroke="var(--blue)" opacity=".5" stroke-width="1" fill="none"/></pattern><pattern id="linen" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="var(--paper)"/><path d="M0 1H5M1 0V5" stroke="var(--blue)" opacity=".29" stroke-width=".8"/></pattern>');
   svg.prepend(inkFilter);
+  routePaths[1].style.stroke='url(#ripples)';
+  const fabric=svg.querySelector('[data-original-id="balloon"] > path');
+  fabric?.classList.add('woven');
+  const roof=svg.querySelectorAll('[data-original-id="production-buildings"] polygon');
+  roof.forEach((p,i)=>{if(i%4===2)p.classList.add('woven')});
   const traveler=document.createElementNS(NS,'g');
   traveler.classList.add('map-traveler');
   traveler.innerHTML=`
@@ -653,19 +660,26 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       const part=scene.querySelector('[data-original-id=balloon],[data-original-id=dish],[data-original-id=stage],.map-fire-flame');
       if(games[key]&&play[games[key]])play[games[key]](null);
       else if(part?.dataset.originalId==='balloon'){lift=now;}
+      else if(part?.dataset.originalId==='dish'){tilt=now;}
       else if(part){
-        const prop=part.dataset.originalId==='dish'?{rotate:['0deg','-10deg','0deg']}:{opacity:[1,.32,1]};
+        const prop={opacity:[1,.32,1]};
         part.style.transformBox='fill-box';part.style.transformOrigin='center bottom';part.animate(prop,{duration:1250,easing:'ease-in-out'});
       }else continue;
       history.set(scene,now);lastAction=now;break;
     }
   }
   const balloon=svg.querySelector('[data-original-id=balloon]');
-  let lift=-Infinity;
+  const dish=svg.querySelector('[data-original-id=dish]');
+  let tilt=-Infinity,lift=-Infinity;
   const margin=document.createElement('aside');margin.className='river-margin';margin.setAttribute('aria-hidden','true');
   host.closest("#top").append(margin);lifetime.signal.addEventListener('abort',()=>margin.remove());
   let lastMargin=-1;
   function frame(now) {
+    if(dish&&Number.isFinite(tilt)){
+      const t=Math.min(1,(now-tilt)/1500);
+      dish.setAttribute('transform','translate(169 84) rotate('+(33-10*Math.sin(Math.PI*t)**2)+' 0 45)');
+      if(t===1)tilt=-Infinity;
+    }
     if(balloon&&Number.isFinite(lift)){
       const t=Math.min(1,(now-lift)/1600);
       balloon.setAttribute('transform','translate(0 '+(-19*Math.sin(Math.PI*t)**2)+')');

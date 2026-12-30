@@ -60,3 +60,30 @@ for(const a of [primary,caseLink,...document.querySelectorAll('.recent-side-list
   a.style.setProperty('--wipe',last==='left'||last==='right'?'0% 100%':'100% 0%');
  });
 }
+
+const toolspec=[
+ ['work','量尺 · 显示版心','Ruler · Show margins','M6 29L29 6L36 13L13 36Z M10 25L14 29M14 21L16 23M18 17L22 21M22 13L24 15M26 9L30 13'],
+ ['workshop','网格 · 切换底图','Grid · Toggle ground','M5 6H35V36H5Z M15 6V36M25 6V36M5 16H35M5 26H35 M2 11H8M10 3V9'],
+ ['about','眼睛 · 聚焦阅读','Eye · Focus reading','M2 20Q20 -2 38 20Q20 42 2 20Z M27 20A7 7 0 1 1 13 20A7 7 0 1 1 27 20M23 20A3 3 0 1 1 17 20A3 3 0 1 1 23 20'],
+ ['journal','图册 · 切换预览','Book · Toggle preview','M20 11Q10 6 3 9V32Q12 29 20 34Q28 29 37 32V9Q28 6 20 11V34 M7 14L15 16M7 19L15 21M7 24L15 26M24 16L33 14M24 21L33 19']
+];
+const rail=document.createElement('aside');rail.className='margin-tool';document.body.append(rail);
+rail.innerHTML='<button type="button"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.25"><path/></svg></button><output aria-live="off"></output>';
+const pen=rail.querySelector('button'),readout=rail.querySelector('output');
+let live=-1,px=0,py=0,queued=false;
+function refreshRail(){
+ queued=false;let idx=-1;
+ for(const [i,[id]] of toolspec.entries())if(document.getElementById(id).getBoundingClientRect().top<=innerHeight*.5)idx=i;
+ if(document.getElementById('contact').getBoundingClientRect().top<innerHeight*.5)idx=-1;
+ rail.hidden=idx<0;live=idx;if(idx<0)return;
+ const [id,zh,en,d]=toolspec[idx],zone=document.getElementById(id);
+ if(pen.dataset.zone!==id){
+ pen.dataset.zone=id;pen.title=document.documentElement.lang==='en'?en:zh;pen.setAttribute('aria-label',pen.title);pen.querySelector('path').setAttribute('d',d)}
+ pen.setAttribute('aria-pressed',zone.classList.contains('tool-on'));
+ const box=zone.getBoundingClientRect();
+ readout.textContent=idx===0?'X '+px+'\nY '+py:idx===1?'PL. '+(document.querySelector('.plate.lit i')?.textContent||'—')+' / 11':idx===2?Math.min(100,Math.max(0,Math.round((innerHeight*.5-box.top)*100/box.height)))+'%':(document.querySelector('.editorial-row.selected b')?.textContent||'01')+' / 05';
+}
+const queueRail=()=>{if(!queued){queued=true;requestAnimationFrame(refreshRail)}};
+pen.onclick=()=>{if(live>=0){document.getElementById(toolspec[live][0]).classList.toggle('tool-on');refreshRail()}};
+addEventListener('pointermove',e=>{px=Math.round(e.clientX);py=Math.round(e.clientY);queueRail()},{passive:true});
+addEventListener('scroll',queueRail,{passive:true});addEventListener('resize',queueRail);refreshRail();

@@ -431,7 +431,41 @@ html.cover-stone .stone-trigger:is(.dragging,[aria-expanded=true]):after{visibil
 #masterplan-art #pondRipples circle[stroke]{stroke:var(--blue)!important}
 #masterplan-art:has([data-original-id="scene-16"]:is(.map-hover,.map-active)) #pondFish path{fill:var(--paper)!important;stroke:var(--blue)!important}
 #masterplan-art:has([data-original-id="scene-16"]:is(.map-hover,.map-active)) #pondRipples circle[stroke]{stroke:var(--paper)!important}
-</style></head>
+
+html.cover-stone #top #masterplan #masterplan-art .map-interactive:is(.map-hover,.map-active){--poi-fill:color-mix(in srgb,var(--blue) 64%,var(--paper));opacity:.92!important}
+html.cover-stone #top #masterplan #masterplan-art .map-interactive:is(.map-hover,.map-active) .atlas-face.ink-shadow{fill:color-mix(in srgb,var(--blue) 89%,var(--paper))!important}
+html.cover-stone #top #masterplan #masterplan-art .map-interactive:not(.map-hover,.map-active) .atlas-face.woven{fill:url(#linen)!important}
+html.cover-stone .stone-trigger:after{width:21px;height:21px;border:0;right:4%;bottom:3%;background:radial-gradient(circle,var(--hot) 0 2px,transparent 2.5px),linear-gradient(45deg,transparent 46%,var(--blue) 47% 53%,transparent 54%) center/13px 13px no-repeat,linear-gradient(-45deg,transparent 46%,var(--blue) 47% 53%,transparent 54%) center/13px 13px no-repeat,linear-gradient(var(--blue),var(--blue)) center/1.5px 100% no-repeat,linear-gradient(var(--blue),var(--blue)) center/100% 1.5px no-repeat;transition:rotate .28s}
+html.cover-stone .stone-trigger:hover:after{rotate:45deg}
+.margin-tool{display:none}
+@media(min-width:1150px){
+.margin-tool:not([hidden]){display:grid;justify-items:center;gap:8px;position:fixed;right:1.2vw;top:48%;color:var(--blue);z-index:30;width:74px}
+.margin-tool button{display:grid;place-items:center;width:44px;height:44px;color:inherit;border:0;background:transparent}
+.margin-tool button:is(:hover,[aria-pressed=true]){color:var(--hot)}
+.margin-tool output{white-space:pre;text-align:center;font:11px/1.6 var(--mono)}
+#work.tool-on .recent-projects{outline:1px dashed var(--blue);outline-offset:10px}
+#work:has(#workshop.tool-on) #work-list .plates{background:none!important}
+#work:has(#workshop.tool-on) #work-list .plates:before,#work:has(#workshop.tool-on) #work-list .plates:after{display:none!important}
+#about.tool-on:has(.statement-point:hover) .statement-point:not(:hover){opacity:.45}
+#about.tool-on .statement-point:hover{color:var(--blue)}
+html.cover-stone #journal.tool-on .jp-preview{display:none}
+html.cover-stone #journal.tool-on .editorial-list{grid-column:3/11}
+}
+@media(max-width:760px){
+html.cover-stone #work #work-list .plates{background:none}
+html.cover-stone #work #work-list .plates:before{display:none}
+html.cover-stone #work #work-list .plate svg{background:radial-gradient(circle,var(--line) 1px,transparent 1.2px) center/20px 20px;overflow:visible}
+html.cover-stone #work #work-list .plate:last-child:nth-child(odd){grid-column:1/-1}
+html.cover-stone #work #work-list .plate:last-child:nth-child(odd) svg{width:55%;margin-inline:auto}
+html.cover-stone body footer #contact.social{gap:12px 22px}
+html.cover-stone body footer #contact.social a:first-child{flex-basis:100%}
+html.cover-stone body footer #contact.social a{min-height:36px;display:inline-flex;align-items:center}
+html.cover-stone #top #hero-title{max-width:7em;text-wrap:balance}
+html.cover-stone .stone-trigger{width:62px;height:62px}
+html.cover-stone .stone-trigger:after{width:16px;height:16px}
+html.cover-stone #top .river-caption{font-size:10px}
+html.cover-stone #journal .editorial-row strong{white-space:normal;overflow-wrap:anywhere}
+}</style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
   <header class="header">
@@ -615,9 +649,9 @@ select(0)
 </script>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/roam-etch.js?v=6').catch(error => console.error(error));
+      import('./design/atlas-next/roam-etch.js?v=7').catch(error => console.error(error));
     }
   </script>
-<script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/roam-field.js?v=6');</script>
+<script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/roam-field.js?v=7');</script>
 </body>
 </html>

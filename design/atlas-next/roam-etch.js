@@ -1,4 +1,4 @@
-import {createMasterplan} from './roam-overview.js?v=6';
+import {createMasterplan} from './roam-overview.js?v=7';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=manifesto-1230';
 
@@ -330,15 +330,16 @@ const series=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
  const part=(i,body,move)=>'<g style="--motion:'+move+';--lag:'+Math.min(125,i*11)+'ms" class="etch">'+body+'</g>';
  const ink=(w,h,body)=>[0,0,w,h,'<g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.15">'+body+'</g>'];
  const dot=(x,y,r=3)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="currentColor"/>';
+ const materials='<defs><pattern id="veneer" width="58" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(21)"><rect width="58" height="18" fill="var(--paper)"/><g stroke="var(--blue)" fill="none" stroke-width=".55">'+series(7,i=>'<path d="M0 '+(2*i+2)+' Q12 '+(2*i-1)+' 24 '+(2*i+2)+' T58 '+(2*i+2)+'"/>')+'<ellipse cx="25" cy="10" rx="7" ry="2"/></g></pattern><pattern id="aggregate" width="29" height="31" patternUnits="userSpaceOnUse"><rect width="29" height="31" fill="var(--paper)"/>'+series(66,i=>'<circle cx="'+((i*i*1.721)%29)+'" cy="'+((i*17.37)%31)+'" r="'+(.18+i%5*.12)+'" fill="var(--blue)"/>')+'</pattern></defs>';
  const art=[
- ink(160,94,series(10,i=>part(i,'<path transform="translate('+(9+8*i)+' '+(36-3*i)+')" fill="var(--paper)" d="M0 0H65V48H0Z M12 10V38H52V10Z" fill-rule="evenodd"/>','translate('+(i-5)*1.8+'px,'+(i-5)*-1.1+'px)'))),
- ink(102,164,series(4,i=>part(i,'<g transform="translate(6 '+(30+i*32)+')"><path fill="var(--paper)" d="M0 0L36 -18L88 2L52 20L0 0V5L52 25L88 7V2M52 20V25"/><path d="M10 0L39 -14M16 2L45 -12M22 4L51 -10"/></g>','translateY('+(i-1.5)*7+'px)'))+'<path d="M6 30V137M42 12V114M94 32V139M58 50V157"/>'),
+ ink(160,94,series(10,i=>part(i,'<path transform="translate('+(9+8*i)+' '+(36-3*i)+')" fill="url(#aggregate)" d="M0 0H65V48H0Z M12 10V38H52V10Z" fill-rule="evenodd"/>','translate('+(i-5)*1.8+'px,'+(i-5)*-1.1+'px)'))),
+ ink(102,164,series(4,i=>part(i,'<g transform="translate(6 '+(30+i*32)+')"><path fill="var(--paper)" d="M0 0L36 -18L88 2L52 20L0 0V5L52 25L88 7V2M52 20V25"/><path d="M0 0L36 -18L88 2L52 20Z" fill="url(#veneer)"/><path d="M0 2L52 22L88 4" stroke-width=".55"/></g>','translateY('+(i-1.5)*7+'px)'))+'<path d="M6 30V137M42 12V114M94 32V139M58 50V157"/>'),
  ink(172,102,'<path d="M12 52H46Q60 52 60 38V26Q60 14 72 14H121M48 52H154M60 34V76Q60 88 74 88H108"/>'+[[12,52],[60,52],[121,14],[154,52],[108,88]].map(([x,y],i)=>part(i,'<circle cx="'+x+'" cy="'+y+'" r="9" fill="var(--paper)"/>'+dot(x,y,i===1?6:2),'scale(1.42)')).join('')),
  ink(144,112,series(9,i=>'<path d="M'+(8+i*4)+' '+(69+i*4)+'Q'+(30+i*6)+' '+(24+i*6)+' 74 '+(42+i*4)+'T'+(110+i*3)+' '+(11+i*7)+'"/>')+part(1,'<circle cx="73" cy="52" r="35"/><path d="M73 8V96M29 52H117"/>'+dot(73,52,6),'translate(15px,-9px)')),
  ink(110,124,series(28,i=>'<path d="M55 63L'+(55+49*Math.cos(i*Math.PI/14))+' '+(63+25*Math.sin(i*Math.PI/14))+'"/>')+'<ellipse cx="55" cy="63" rx="49" ry="25"/>'+part(0,'<path d="M55 5V119M9 37L101 89" stroke-width="2"/>'+dot(55,63,7),'rotate(55deg)')),
  ink(150,94,series(5,i=>part(i,'<path transform="translate('+(5+i*18)+' '+(53-i*8)+')" fill="var(--paper)" d="M0 0V-14L19 -23L66 -4V10L47 19Z M0 -14L47 5L66 -4M47 5V19M6 -11V2M13 -8V5M20 -5V8M27 -2V11M34 1V14M41 4V17"/>','translate('+(i%2?9:-5)+'px,'+(i%2?4:-3)+'px)'))),
  ink(180,180,series(64,i=>'<g transform="rotate('+i*5.625+' 90 90)">'+part(i%8,'<ellipse cx="90" cy="65" rx="'+(20+10*Math.cos(i*.589))+'" ry="57" stroke-width=".85"/>','rotate(24deg)')+'</g>')),
- ink(120,100,part(0,'<path fill="currentColor" d="M15 71Q18 52 43 48L43 14L59 28Q71 25 82 30L99 16L96 57Q89 78 64 81H18Z"/><path stroke="var(--paper)" stroke-width="3" d="M57 44L60 46M78 46L81 44"/>','translateY(-7px)')+part(2,'<path d="M28 77Q1 80 9 49T20 29" stroke-width="5"/>','rotate(-25deg)')+'<path d="M8 87H107M36 93H78"/>'),
+ ink(120,100,part(0,'<path fill="url(#aggregate)" d="M15 71Q18 52 43 48L43 14L59 28Q71 25 82 30L99 16L96 57Q89 78 64 81H18Z"/><path stroke="currentColor" stroke-width="3" d="M57 44L60 46M78 46L81 44"/>','translateY(-7px)')+part(2,'<path d="M28 77Q1 80 9 49T20 29" stroke-width="5"/>','rotate(-25deg)')+'<path d="M8 87H107M36 93H78"/>'),
  ink(86,110,series(13,i=>'<g transform="rotate('+(i-6)*10+' 43 93)">'+part(i,'<path fill="var(--paper)" d="M43 93L35 15L48 18Z"/>','rotate('+(i-6)*3+'deg)')+'</g>')+dot(43,93,4)),
  ink(150,70,series(8,i=>part(i,'<g transform="translate('+(10+i*18)+' '+(40+Math.sin(i*.9)*13+(i%2?6:-6))+') rotate(-55)"><ellipse rx="4" ry="6" fill="currentColor"/>'+dot(-5,-6,1.4)+dot(0,-8,1.4)+dot(5,-6,1.4)+'</g>','translate(6px,-5px)'))),
  ink(165,70,series(9,i=>'<path d="M27 35C63 '+(-42+i*12)+' 103 '+(112-i*12)+' 138 35"/>')+part(0,dot(27,35,13),'translate(16px,-10px)')+part(1,'<circle cx="138" cy="35" r="15" fill="var(--paper)" stroke-width="3"/>','translate(-16px,10px)'))
@@ -369,7 +370,7 @@ const series=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
   plate.style.cssText='left:'+((x-78)/1184*100)+'%;top:'+((y-145)/511*100)+'%;width:'+w/1184*100+'%';
   const layoutPoint=[[6,23,14],[27,7,8],[44,13,14],[69,7,11],[84,39,10],[20,49,12],[41,48,14],[64,39,10],[8,66,7],[58,76,13],[76,78,13]][i];
   if(layoutPoint)['--x','--y','--w'].forEach((k,n)=>plate.style.setProperty(k,layoutPoint[n]+'%'));
-  plate.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'">'+svg+'</svg>';
+  plate.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'">'+(j===0?materials:'')+svg+'</svg>';
   const hint=element('span',label+' ↗','etch-hint');plate.append(hint);
   for(const a of [plate,key]){
    a.append(element('i',num),element('b',name),element('small',label));

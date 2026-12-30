@@ -4,10 +4,12 @@ if(root.classList.contains('cover-field')){
  const header=document.querySelector('.header');
  const nav=document.createElement('nav');nav.className='field-nav';nav.setAttribute('aria-label','Page sections');
  nav.innerHTML=[
+  ...(root.classList.contains('cover-stone')?[['top','地图','Map']]:[]),
   ['work','近期项目','Work'],['workshop','Workshop','Workshop'],
   ['about','Manifesto','Manifesto'],['journal','Journal','Journal']
  ].map(([id,zh,en])=>`<a href="#${id}"><span class="field-zh">${zh}</span><span class="field-en">${en}</span></a>`).join('');
  header.insertBefore(nav,header.querySelector('.header-utilities'));
+ if(root.classList.contains('cover-stone'))import('./cover-stone.js?v=20261230d').then(({mountStone})=>mountStone(header,nav));
  const anchors=[...nav.querySelectorAll('a')],sections=anchors.map(a=>document.querySelector(a.hash));
  let scrolled=false;
  const mark=()=>{scrolled=false;let current=-1;const y=header.getBoundingClientRect().bottom+Math.min(innerHeight*.24,180);

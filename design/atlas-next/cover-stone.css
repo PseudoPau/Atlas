@@ -1,0 +1,76 @@
+/* The roaming stone is a viewport object, not another navigation bar. */
+html.cover-stone .header{
+ position:relative;top:auto;z-index:2;height:49px;min-height:49px;padding:0;display:flex;
+ justify-content:space-between;border:0;background:transparent;box-shadow:none;
+}
+html.cover-stone .header .brand{font-size:20px}
+html.cover-stone.stone-ready .header>.field-nav,html.cover-stone.stone-ready .header>.header-utilities,html.cover-stone.stone-ready #top>.atlas-signature{display:none}
+html.cover-stone .atlas-cover{height:max(620px,calc(100svh - 49px))}
+@media(min-width:1000px) and (min-aspect-ratio:6/5){
+ html.cover-stone .atlas-cover{grid-template-rows:clamp(95px,12vh,125px) minmax(0,1fr) 44px;padding-top:8px}
+ html.cover-stone #top .hero-title-block{grid-area:1/1/2/12}
+ html.cover-stone #top #masterplan{grid-area:2/1/4/13}
+}
+@media(max-width:999px),(aspect-ratio < 6/5){
+ html.cover-stone .atlas-cover{height:auto;min-height:0}
+ html.cover-stone .header{height:50px;min-height:50px;gap:0}
+ html.cover-stone #top .hero-title-block{padding-right:42px}
+ html.cover-stone #top #hero-title{font-size:clamp(36px,8.7cqi,70px)}
+}
+html.cover-stone .stone-dock{position:fixed;inset:0;z-index:95;pointer-events:none}
+html.cover-stone .stone-trigger{
+ position:absolute;top:0;left:0;width:78px;height:78px;padding:0;border:0;margin:0;
+ display:grid;place-items:center;background:transparent;color:var(--blue);pointer-events:auto;
+ cursor:grab;touch-action:none;user-select:none;overscroll-behavior:contain;
+ -webkit-tap-highlight-color:transparent;outline-offset:0;
+}
+html.cover-stone .stone-trigger:active,html.cover-stone .stone-trigger.dragging{cursor:grabbing}
+html.cover-stone .stone-trigger:focus-visible{outline:1px dashed var(--blue)}
+html.cover-stone .stone-trigger canvas{width:100%;height:100%;display:block;pointer-events:none}
+html.cover-stone .stone-trigger:not(.dragging):hover canvas{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--blue) 18%,transparent))}
+html.cover-stone .stone-panel[hidden]{display:none!important}
+html.cover-stone .stone-panel{
+ position:absolute;pointer-events:auto;width:min(316px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+ overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);
+ border:1px solid var(--blue);box-shadow:4px 4px 0 color-mix(in srgb,var(--blue) 14%,transparent);
+ padding:18px 19px 10px;font:400 14px/1.5 var(--sans);
+ animation:stone-menu-in .17s ease-out;
+}
+@keyframes stone-menu-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+html.cover-stone:lang(en) .stone-panel .cn,html.cover-stone:not(:lang(en)) .stone-panel .us{display:none}
+html.cover-stone .stone-panel .atlas-signature{
+ visibility:visible;position:static;inset:auto;display:block;
+ width:auto;margin:0;padding:0 0 14px;border:0;border-bottom:1px solid var(--line);
+ background:transparent;box-shadow:none;font:400 14px/1.5 var(--sans);color:var(--ink)
+}
+html.cover-stone .stone-panel .career-identity{
+ display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px;margin:0 0 7px;
+}
+html.cover-stone .stone-panel .career-identity strong{font:600 19px/1.1 var(--sans);margin:0;letter-spacing:-.025em}
+html.cover-stone .stone-panel .career-role{font:400 14px/1.45 var(--sans)}
+html.cover-stone .stone-panel .atlas-signature p{margin:0;font:400 14px/1.5 var(--sans);color:var(--ink)}
+html.cover-stone .stone-panel .atlas-signature .atlas-open{margin:0;font-weight:400}
+html.cover-stone .stone-panel .career-links{display:flex;gap:10px 15px;margin:9px 0 0;line-height:1.5;flex-wrap:wrap}
+html.cover-stone .stone-panel .career-links a{font:400 12px/1.4 var(--sans);color:var(--muted);padding:0;border:0;text-decoration:none}
+html.cover-stone .stone-panel .career-links a:hover{color:var(--hot)}
+html.cover-stone .stone-panel .field-nav{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;margin:9px 0;padding:0;overflow:visible}
+html.cover-stone .stone-panel .field-nav a{
+ font:400 15px/1.4 var(--sans);display:flex;justify-content:space-between;align-items:center;
+ padding:8px 0;color:var(--ink);border-bottom:1px solid var(--line)
+}
+html.cover-stone .stone-panel .field-nav a:after{content:'↗';position:static;width:auto;height:auto;transform:none;background:none;font-size:13px;color:var(--muted)}
+html.cover-stone .stone-panel .field-nav a:is(:hover,:focus-visible,[aria-current=location]){color:var(--hot)}
+html.cover-stone .stone-panel .field-nav a:is(:hover,:focus-visible,[aria-current=location]):after{color:var(--hot)}
+html.cover-stone .stone-panel .header-utilities{display:flex;justify-content:flex-start;gap:9px;padding:0;margin:0;align-items:center}
+html.cover-stone .stone-panel .header-utilities button{
+ display:flex;gap:6px;align-items:center;min-height:36px;padding:3px 0;border:0;background:none;color:var(--muted);
+ font:500 12px/1 var(--mono);cursor:pointer;
+}
+html.cover-stone .stone-panel .header-utilities button:is(:hover,:focus-visible){color:var(--ink)}
+html.cover-stone .stone-panel .header-utilities #theme i{width:14px;height:14px}
+html.cover-stone .stone-panel .header-utilities #theme span{display:inline;font:400 12px/1 var(--sans)}
+@media(max-width:600px){
+ html.cover-stone .stone-trigger{width:66px;height:66px}
+ html.cover-stone .stone-panel{padding:15px 16px 8px}
+}
+@media(prefers-reduced-motion:reduce){html.cover-stone .stone-panel{animation:none}}

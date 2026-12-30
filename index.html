@@ -286,7 +286,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
 }
 </style>
 <link rel="stylesheet" href="./design/atlas-next/cover-study.css?v=20261230c">
-<link rel="stylesheet" href="./design/atlas-next/cover-field.css?v=20261230b">
+<link rel="stylesheet" href="./design/atlas-next/cover-field.css?v=20261230c">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -339,7 +339,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
     </section>
     </div>
     <script>
-    (()=>{if(!document.documentElement.classList.contains('cover-study'))return;
+    (()=>{if(!document.documentElement.classList.contains('cover-study')||document.documentElement.classList.contains('cover-field'))return;
       const mq=matchMedia('(min-width:1000px) and (min-aspect-ratio:6/5)');
       const cover=document.querySelector('#top'), directory=document.querySelector('.place-directory'),
       index=directory.querySelector('.map-index'), summary=directory.querySelector('summary'),
@@ -466,7 +466,7 @@ select(0)
 </script>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=cover-field-1230a').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=cover-field-1230c').catch(error => console.error(error));
     }
   </script>
 <script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/cover-field.js?v=20261230a');</script>

@@ -240,7 +240,9 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   }
   let preview=false,pinned=null,openTimer,closeTimer,hoverIndex=null;
   let resumeRide=false,restSeconds=0;
-  let active=null,visible=false,following=playing&&!document.documentElement.classList.contains("cover-study"),progress=.13;
+  const fieldCover=document.documentElement.classList.contains("cover-field");
+  let fieldIntro=fieldCover?2.8:0;
+  let active=null,visible=false,following=playing&&(!document.documentElement.classList.contains("cover-study")||fieldCover),progress=.13;
   let cube={mode:'river',running:playing};
   let cubePoint=river.getPointAtLength(progress*total),journey=null;
   let nearbyScene=null,phase=0,show=null,showTime=0,press=null,holdTimer=null;
@@ -340,7 +342,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   leaderLayer.classList.add('map-leaders');
   leaderLayer.setAttribute('aria-hidden','true');
   $('#map-labels').append(leaderLayer);
-  function stopRide(visit=false){resumeRide=visit&&(following||resumeRide);following=false;$('#map-ride').setAttribute('aria-pressed','false');}
+  function stopRide(visit=false){resumeRide=visit&&(following||resumeRide);fieldIntro=0;following=false;$('#map-ride').setAttribute('aria-pressed','false');}
   const card=$('#map-card');
   const cardLeader=document.createElementNS(NS,'path');
   cardLeader.classList.add('field-card-leader');leaderLayer.append(cardLeader);
@@ -581,7 +583,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     $('#map-hint').textContent=t('map.free');invalidate();
   });
   listen($('#map-ride'),'click',()=>{
-    resumeRide=false;following=!following;if(following){clearSelection();if(cube.mode!=='river')rejoinRiver();}
+    resumeRide=false;fieldIntro=0;following=!following;if(following){clearSelection();if(cube.mode!=='river')rejoinRiver();}
     $('#map-ride').setAttribute('aria-pressed',String(following));
     $('#map-hint').textContent=following?t('map.following'):t('map.stopped');
     if(following&&!cube.running)onPlay?.();
@@ -696,7 +698,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05);last=now;
     tickCube(dt,elapsed);
     host.classList.toggle('cube-motion-paused',!cube.running);
-    if(following&&!preview&&hoverIndex===null){const w=host.closest(".atlas-cover") ? 810 : 660;target=limit({x:cubePoint.x-w/2,y:cubePoint.y-w*1120/3000,w,h:w*1120/1500});}
+    if(fieldIntro>0&&visible&&cube.running)fieldIntro=Math.max(0,fieldIntro-dt);
+    if(following&&fieldIntro<=0&&!preview&&hoverIndex===null){const w=fieldCover?940:host.closest(".atlas-cover") ? 810 : 660;target=limit({x:cubePoint.x-w/2,y:cubePoint.y-w*1120/3000,w,h:w*1120/1500});}
     const ease=reduced.matches?1:.13;
     let unsettled=false;
     for(const key of ['x','y','w','h']){

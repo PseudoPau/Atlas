@@ -185,7 +185,6 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
 #top .career-role{font-size:15px;font-weight:400}
 #top .atlas-signature p{text-wrap:pretty}
 #top .atlas-signature .atlas-open{margin-top:5px;font-weight:600;color:var(--ink)}
-#top .atlas-signature a.career-work{display:inline-flex;gap:6px;align-items:baseline;margin-top:12px;font:600 15px/1.4 var(--sans);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #top .atlas-signature .career-links{margin-top:10px;gap:5px 16px}
 #top .atlas-signature .career-links a{font-size:13px;color:var(--muted)}
 #top .atlas-signature .career-links a:hover{color:var(--ink)}
@@ -215,6 +214,28 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
  .workshop-heading{margin-bottom:20px}
 }
 </style>
+<style>
+/* Cover: primary navigation and display controls occupy separate, balanced areas. */
+.header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--grid-gap)}
+.header .brand{justify-self:start}
+.header nav{width:auto;justify-self:center;justify-content:center;flex-wrap:nowrap;gap:clamp(20px,2.7vw,44px)}
+.header nav>a{white-space:nowrap}
+.header-utilities{display:flex;justify-self:end;align-items:center;gap:5px}
+.header .header-utilities :is(#language,#theme){display:grid;place-items:center;min-width:40px;min-height:40px;padding:0 7px;margin:0;border:0;border-radius:0;color:var(--muted);font:500 13px/1 var(--mono);background:transparent}
+.header .header-utilities :is(#language,#theme):hover{color:var(--ink);background:transparent}
+.header .header-utilities #theme i{width:16px;height:16px}
+.header .header-utilities #theme span{display:none}
+#top .atlas-signature .career-links{margin-top:13px;gap:6px 16px}
+#top .atlas-signature .career-links a{font:400 13px/1.5 var(--sans)}
+@media(max-width:760px){
+ .header{grid-template-columns:minmax(0,1fr) auto;gap:3px 16px;padding:12px 0 7px;min-height:0;height:auto}
+ .header .brand{grid-column:1;grid-row:1}
+ .header-utilities{grid-column:2;grid-row:1}
+ .header nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;justify-self:stretch;gap:24px}
+ .header nav>a{min-height:34px;font-size:13px}
+ .header .header-utilities :is(#language,#theme){min-width:36px;min-height:36px}
+}
+</style>
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -224,11 +245,11 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
       <a href="#work" class="primary-nav"><span class="zh">作品</span><span class="en">Work</span></a>
       <a href="#about">Manifesto</a>
       <a href="#journal" data-i18n="nav.journal">Journal</a>
-      <a href="#contact">Contact</a>
-      <a href="./assets/ZhangWei_CV.pdf" target="_blank" rel="noopener noreferrer">CV ↗</a>
-      <button id="language" type="button" aria-label="Switch to English" data-i18n-aria="language.switch"><span>EN</span></button>
-      <button id="theme" aria-pressed="false" aria-label="切换夜间配色"><i aria-hidden="true"></i><span>夜间</span></button>
     </nav>
+    <div class="header-utilities">
+      <button id="language" type="button" aria-label="Switch to English" data-i18n-aria="language.switch"><span>EN</span></button>
+      <button id="theme" type="button" aria-pressed="false" aria-label="切换夜间配色"><i aria-hidden="true"></i><span>夜间</span></button>
+    </div>
   </header>
   <main>
     <div class="atlas-cover" id="top">
@@ -240,7 +261,6 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
         <p><span class="cn">曾在 D5 负责一款<span style="white-space:nowrap">从 0 到 1</span> 的三维建模工具。</span><span class="us">I helped build a 3D modeling tool from scratch at D5.</span></p>
         <p class="atlas-open"><span class="cn">正在寻找 AI 产品经理机会</span><span class="us">Open to AI product roles</span></p>
         
-        <a class="career-work" href="#work"><span class="cn">查看代表项目</span><span class="us">Selected work</span> <span aria-hidden="true">↓</span></a>
         <div class="career-links">
             <a class="text-link" href="./assets/ZhangWei_CV.pdf" target="_blank" rel="noopener noreferrer">CV ↗</a>
             <a class="text-link" href="https://www.linkedin.com/in/i-wei-zhang/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>

@@ -328,7 +328,39 @@ html.cover-stone #work #work-list .plates .plate:nth-child(7){--x:41%!important;
 html.cover-stone #work #work-list .plates .plate:nth-child(8){--x:62%!important;--y:39%!important;--w:10%!important}
 html.cover-stone #work #work-list .plates .plate:nth-child(9){--x:13%!important;--y:58%!important;--w:6%!important}
 html.cover-stone #work #work-list .plates .plate:nth-child(10){--x:55%!important;--y:80%!important;--w:12%!important}
-html.cover-stone #work #work-list .plates .plate:nth-child(11){--x:74%!important;--y:68%!important;--w:14%!important}}</style></head>
+html.cover-stone #work #work-list .plates .plate:nth-child(11){--x:74%!important;--y:68%!important;--w:14%!important}}
+/* Roam only: unify map ink and remove detached contour effects. */
+html.cover-stone #top #masterplan .map-interactive :is(.map-negative-face,.map-negative-soft,.map-negative-emphasis,.map-negative-dark){transition:fill 140ms ease,stroke 140ms ease!important}
+html.cover-stone #top #masterplan .map-interactive:is(.map-hover,.map-active) .map-negative-face{fill:var(--blue)!important}
+html.cover-stone #top #masterplan .map-interactive:is(.map-hover,.map-active) .map-negative-face-edge{stroke:var(--paper)!important}
+html.cover-stone #top #masterplan .map-interactive:is(.map-hover,.map-active) .map-negative-dark{fill:var(--paper)!important}
+html.cover-stone #top #masterplan .map-interactive:is(.map-hover,.map-active) .map-negative-soft{fill:color-mix(in srgb,var(--blue) 30%,var(--paper))!important}
+html.cover-stone #top #masterplan .map-interactive:is(.map-hover,.map-active) .map-negative-line{stroke:var(--blue)!important}
+html.cover-stone #work #work-list .plates{
+ --hair:color-mix(in srgb,var(--blue) 8%,transparent);
+ background:linear-gradient(90deg,transparent calc(50% - .5px),var(--hair) 0 calc(50% + .5px),transparent 0) center/10% 20%,
+ linear-gradient(transparent calc(50% - .5px),var(--hair) 0 calc(50% + .5px),transparent 0) center/10% 20%}
+html.cover-stone #work #work-list .plates:before{opacity:.4}
+html.cover-stone #work #work-list .plate svg{overflow:visible;filter:none;animation:none;transform:none;color:var(--blue)}
+html.cover-stone #work #work-list .plate.lit svg :is(path,circle){animation:none;stroke-dasharray:none}
+html.cover-stone #work #work-list .plate .etch{transform-box:fill-box;transform-origin:center}
+html.cover-stone #work #work-list .plate.lit :is(i,b),html.cover-stone #work #work-list .plate-key.lit i{color:var(--hot)}
+@media(prefers-reduced-motion:no-preference){
+ #work .plate .etch{transition:transform .44s cubic-bezier(.2,.8,.2,1)}
+ #work .plate.lit .etch{transform:var(--motion);transition-delay:var(--lag)}
+ #work .plate:nth-child(10).lit .etch{animation:track .82s ease-in-out var(--lag) infinite alternate}
+ @keyframes track{to{transform:var(--motion);opacity:.4}}
+ html.cover-stone body{--timing:240ms cubic-bezier(.2,.8,.2,1)}
+ html.cover-stone body :is(.editorial-row strong,.recent-case-name,.recent-project-name,.recent-side-list>a strong,.plate-key b,.field-card-actions>a,#contact a,.jp-preview strong){display:inline-block;transition:translate var(--timing)!important}
+ html.cover-stone body #work .recent-primary:is(:hover,:focus-within):not(:has(.recent-case:is(:hover,:focus))) .recent-project-name,
+ html.cover-stone body #work :is(.recent-case,.recent-side-list>a):is(:hover,:focus-visible) :is(strong,.recent-case-name),
+ html.cover-stone body #journal .editorial-row:is(:hover,:focus-visible) strong,
+ html.cover-stone body :is(.plate-key.lit b,.field-card-actions>a:is(:hover,:focus-visible),#contact a:is(:hover,:focus-visible),.jp-preview a:is(:hover,:focus-visible) strong){translate:6px 0!important}
+ html.cover-stone body :is(.recent-case-name>span:last-child,.recent-side-list>a i,.recent-project-name>span,.editorial-row i){transition:translate var(--timing)!important;transform:none!important}
+ html.cover-stone body :is(.recent-case:is(:hover,:focus-visible) .recent-case-name>span:last-child,.recent-side-list>a:is(:hover,:focus-visible) i,.recent-project-name:is(:hover,:focus-visible)>span,.editorial-row:is(:hover,:focus-visible) i){translate:2px -2px!important}
+}
+@media(max-width:760px){html.cover-stone #work #work-list .plates{background-size:20% 10%}}
+</style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
   <header class="header">
@@ -341,7 +373,7 @@ html.cover-stone #work #work-list .plates .plate:nth-child(11){--x:74%!important
   <main>
     <div class="atlas-cover" id="top">
       <div class="hero-title-block">
-        <h1 id="hero-title"><span class="title-first"><span data-i18n="hero.first">一个不断展开的</span><svg class="title-hat" aria-hidden="true" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span><span class="study-title-zh" style="display:none">一个不断<br>展开的世界<span class="title-star" aria-hidden="true">✳</span></span></h1><div class="roam-byline"><span class="zh">张蔚　产品经理</span><span class="en">Wei Zhang · Product Manager</span><small>D5 Create · <span class="zh">三维建模工具</span><span class="en">3D Modeling</span> 0 → 1</small></div>
+        <h1 id="hero-title"><span class="title-first"><span data-i18n="hero.first">一个不断展开的</span><svg class="title-hat" aria-hidden="true" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span><span class="study-title-zh" style="display:none">一个不断<br>展开的世界<span class="title-star" aria-hidden="true">✳</span></span></h1><div class="roam-byline"><span class="zh">张蔚　产品经理</span><span class="en">Wei Zhang · Product Manager</span><small>3D × AI × HCI</small></div>
       </div>
       <aside class="atlas-signature">
         <div class="career-identity"><strong><span class="cn">张蔚</span><span class="us">Wei Zhang</span></strong><span class="career-role"><span class="cn">产品经理</span><span class="us">Product Manager</span></span></div>
@@ -512,7 +544,7 @@ select(0)
 </script>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/roam-concept.js?v=1').catch(error => console.error(error));
+      import('./design/atlas-next/roam-etch.js?v=2').catch(error => console.error(error));
     }
   </script>
 <script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/roam-field.js?v=3');</script>

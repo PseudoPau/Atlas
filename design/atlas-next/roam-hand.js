@@ -82,7 +82,7 @@ export function mountStone(header,nav){
  function look(X,Y,b,v){
    if(!pixels||b.bottom<0||b.top>innerHeight)return;
    const a=Math.atan2(Y-b.top-b.height*.18-9*v,X-10.4*v);
-   const dx=Math.round(Math.cos(a)*5),dy=Math.round(Math.sin(a)*34);
+   const dx=Math.round(Math.cos(a)*5),dy=Math.round(clamp(Math.sin(a)*34,-12,12));
    if(lastLook===dx+','+dy)return;lastLook=dx+','+dy;
    out.data.set(pixels);
    for(let j=36;j<137;j++)for(let i=40;i<145;i++){
@@ -108,7 +108,7 @@ export function mountStone(header,nav){
   if(drag||!panel.hidden)return;
   if(moved){
    if(Math.abs(s-manualAt)<h*.07){position(x,y);return}
-   returning=[s,x,y];moved=false;
+   returning=[manualAt+Math.sign(s-manualAt)*h*.07,x,y];moved=false;
   }
   const pen=get('#workshop'),eye=get('#about'),journal=get('#journal'),foot=get('.survey-word'),work=get('#work');
   if(!pen||!eye||!journal||!foot||!work)return;

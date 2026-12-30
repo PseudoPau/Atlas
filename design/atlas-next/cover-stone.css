@@ -74,3 +74,11 @@ html.cover-stone .stone-panel .header-utilities #theme span{display:inline;font:
  html.cover-stone .stone-panel{padding:15px 16px 8px}
 }
 @media(prefers-reduced-motion:reduce){html.cover-stone .stone-panel{animation:none}}
+
+html.cover-stone .stone-panel .field-nav a:after{display:none}
+html.cover-stone .stone-panel .stone-nav-arrow{font-size:13px;color:var(--muted)}
+html.cover-stone .stone-panel .field-nav a:is(:hover,:focus-visible,[aria-current=location]) .stone-nav-arrow{color:var(--hot)}
+html.cover-stone .stone-panel .header-utilities{justify-content:flex-start;justify-self:start;width:100%;gap:17px}
+html.cover-stone .stone-panel .header-utilities :is(#language,#theme){
+ display:flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:none;min-width:0;min-height:34px;
+}

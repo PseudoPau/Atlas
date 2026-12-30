@@ -9,10 +9,10 @@ if(root.classList.contains('cover-field')){
   ['about','Manifesto','Manifesto'],['journal','Journal','Journal']
  ].map(([id,zh,en])=>`<a href="#${id}"><span class="field-zh">${zh}</span><span class="field-en">${en}</span></a>`).join('');
  header.insertBefore(nav,header.querySelector('.header-utilities'));
- if(root.classList.contains('cover-stone'))import('./cover-stone.js?v=20261230d').then(({mountStone})=>mountStone(header,nav));
+ if(root.classList.contains('cover-stone'))import('./cover-stone.js?v=20261230e').then(({mountStone})=>mountStone(header,nav));
  const anchors=[...nav.querySelectorAll('a')],sections=anchors.map(a=>document.querySelector(a.hash));
  let scrolled=false;
- const mark=()=>{scrolled=false;let current=-1;const y=header.getBoundingClientRect().bottom+Math.min(innerHeight*.24,180);
+ const mark=()=>{scrolled=false;let current=-1;const y=(root.classList.contains('cover-stone')?0:header.getBoundingClientRect().bottom)+Math.min(innerHeight*.24,180);
  for(let i=0;i<sections.length;i++)if(sections[i]&&sections[i].getBoundingClientRect().top<=y)current=i;
  anchors.forEach((a,i)=>{if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});};
  const schedule=()=>{if(!scrolled){scrolled=true;requestAnimationFrame(mark)}};

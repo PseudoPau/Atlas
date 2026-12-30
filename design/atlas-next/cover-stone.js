@@ -11,6 +11,7 @@ export function mountStone(header,nav){
  panel.setAttribute('aria-label','Atlas');
  signature.querySelector('p:not(.atlas-open)').innerHTML='<span class="cn">D5 · 三维建模工具从 0 到 1</span><span class="us">D5 · 3D modeling, 0 to 1</span>';
  signature.querySelector('.atlas-open').innerHTML='<span class="cn">寻找 AI 产品经理机会</span><span class="us">Open to AI product roles</span>';
+ for(const a of nav.querySelectorAll('a')){const arrow=document.createElement('span');arrow.className='stone-nav-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='→';a.append(arrow);}
  panel.append(signature,nav,utilities);dock.append(trigger,panel);document.body.append(dock);root.classList.add('stone-ready');
  const fine=matchMedia('(pointer:fine) and (hover:hover)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -86,7 +87,7 @@ export function mountStone(header,nav){
  });
  // A small irregular convex rock, shaded in Atlas ink. Faces vary by shape and light.
  const verts=[],faces=[],rings=[[-.67,.54],[-.29,.98],[.29,.91],[.58,.51]],n=7;
- const offsets=[1.01,.89,1.11,.93,1.04,.88,1.10];
+ const offsets=[1.13,.82,1.10,.93,1.04,.86,1.06];
  for(let j=0;j<rings.length;j++){
   const [h,r]=rings[j];
   for(let i=0;i<n;i++){
@@ -130,7 +131,7 @@ export function mountStone(header,nav){
    const len=Math.hypot(...norm)||1;const light=clamp((norm[0]*-.36+norm[1]*-.65+norm[2]*.68)/len*.5+.48,0,1);
    const strength=clamp(.91-light*.61+Math.sin(i*26.1)*.055,.20,.96);
    const p=f.map(k=>to2(pts[k]));ctx.beginPath();ctx.moveTo(...p[0]);ctx.lineTo(...p[1]);ctx.lineTo(...p[2]);ctx.closePath();
-   ctx.fillStyle=rgb(mix(paper,base,strength));ctx.fill();ctx.strokeStyle=rgb(mix(paper,base,.82));ctx.lineWidth=.65;ctx.lineJoin='round';ctx.stroke();
+   ctx.fillStyle=rgb(mix(paper,base,strength));ctx.fill();ctx.strokeStyle=rgb(mix(paper,base,.58));ctx.lineWidth=.55;ctx.lineJoin='round';ctx.stroke();
   }
  }
  requestAnimationFrame(render);

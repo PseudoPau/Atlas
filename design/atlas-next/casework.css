@@ -1,0 +1,80 @@
+/* Shared typography and grid with the Atlas cover and editorial pages. */
+:root{--display:clamp(34px,4.4vw,72px);--reading:clamp(16px,1.08vw,19px);--meta:600 12px/1.5 var(--mono);--note:400 14px/1.5 var(--sans);--entry:600 clamp(17px,1.1vw,19px)/1.55 var(--sans);--section-gap:clamp(44px,5vw,76px)}
+body:not(.night){--paper:#fdfdff;--blue:#2846c4}
+html:lang(en) [data-locale="zh"],html:lang(zh) [data-locale="en"]{display:none!important}
+.case-site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--grid-gap)}
+.case-site-header .brand{justify-self:start}
+.case-utilities{display:flex;align-items:center;gap:5px;justify-self:end}
+.case-site-header .case-utilities :is(#case-language,#case-theme){display:grid;place-items:center;min-width:40px;min-height:40px;padding:0 7px;border:0;border-radius:0;color:var(--muted);font:500 13px/1 var(--mono);background:transparent}
+.case-site-header .case-utilities :is(#case-language,#case-theme):hover{color:var(--ink)}
+#case-theme i{width:16px;height:16px;border-radius:100%;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.case-main{margin:0 var(--page-gutter);padding:clamp(32px,4vw,60px) 0 72px}
+.case-breadcrumb{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font:var(--note);color:var(--muted);margin:0 0 30px}
+.case-breadcrumb a{color:var(--ink)}
+.case-breadcrumb a:hover,.case-footer a:hover{text-decoration:underline;text-underline-offset:4px}
+.case-grid,.case-unit{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--grid-gap);align-items:start}
+.case-main :is(h1,h2,h3,p,figure,dl,dd){margin:0}
+.case-main .eyebrow{font:var(--meta);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:0 0 14px}
+.case-main h1{font:400 var(--display)/1.12 var(--sans);letter-spacing:-.045em;text-wrap:balance;color:var(--ink);margin:0 0 18px}
+.case-main .overview-subtitle{font:400 clamp(19px,1.6vw,26px)/1.45 var(--sans);letter-spacing:-.02em;margin-bottom:20px}
+.case-main .case-intro p:not(.eyebrow):not(.overview-subtitle){font:400 var(--reading)/1.7 var(--sans);max-width:39em}
+.case-main .case-intro{grid-column:1/8}
+.case-main .case-facts{grid-column:9/-1;padding-top:5px}
+.case-main .facts{display:grid;gap:19px}
+.case-main .facts dt{font:var(--meta);color:var(--muted);margin:0 0 4px}
+.case-main .facts dd{font:400 var(--reading)/1.5 var(--sans)}
+.case-main .overview-head{border-top:1px solid var(--ink);padding:24px 0 40px}
+.case-main .overview-cases{border-top:1px solid var(--ink);padding:22px 0 0}
+.case-main .overview-cases>h2{grid-column:1/4;font:500 clamp(24px,2.2vw,32px)/1.35 var(--sans);letter-spacing:-.025em}
+.case-main .rows{grid-column:5/-1}
+.case-main .detail-row{display:grid;grid-template-columns:3ch minmax(0,1fr) auto;align-items:start;gap:14px;border-bottom:1px solid var(--line);padding:0 0 20px}
+.case-main .detail-row h3{font:500 clamp(20px,1.9vw,28px)/1.3 var(--sans);letter-spacing:-.02em;margin:0 0 5px}
+.case-main .detail-row p{font:var(--note);color:var(--muted);max-width:48em}
+.case-main .detail-row:is(:hover,:focus-visible) h3{text-decoration:underline;text-underline-offset:4px}
+.case-main .num{font:var(--meta);color:var(--muted)}
+.case-main .arrow{font:400 20px/1 var(--sans);color:var(--muted)}
+.case-main .detail-row:is(:hover,:focus-visible) .arrow{color:var(--ink)}
+.case-main .case-header{border-top:1px solid var(--ink);padding:24px 0 40px}
+.case-main .case-title{grid-column:1/9}
+.case-main .case-title h1{max-width:14em}
+.case-main .case-title .lead{font:400 clamp(18px,1.4vw,22px)/1.6 var(--sans);max-width:39em}
+.case-main .case-header>aside{grid-column:10/-1}
+.case-main .case-body{border-top:1px solid var(--ink)}
+.case-main .case-unit{padding:var(--section-gap) 0;border-bottom:1px solid var(--line)}
+.case-main .case-unit .prose{grid-column:1/8;min-width:0}
+.case-main .case-unit .plate{grid-column:8/-1;margin:0;padding-left:clamp(0px,1.6vw,24px);position:sticky;top:32px;min-width:0}
+.case-main .case-unit .num{display:block;margin:0 0 14px}
+.case-main .case-unit h2{font:600 clamp(24px,2.2vw,34px)/1.38 var(--sans);letter-spacing:-.025em;margin:0 0 22px;text-wrap:pretty}
+.case-main .case-unit .prose p{font:400 var(--reading)/1.8 var(--sans);max-width:39em;margin:0 0 1em}
+.case-main .case-unit .prose p:last-child{margin-bottom:0}
+.case-main .plate figcaption{font:400 13px/1.6 var(--sans);color:var(--muted);margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+.case-main .mini-table{border-collapse:collapse;width:100%;font:400 13px/1.5 var(--sans);table-layout:fixed}
+.case-main .mini-table th,.case-main .mini-table td{padding:11px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.case-main .mini-table thead{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.case-main .mini-table th{font-weight:600}.case-main .mini-table th:first-child{width:32%}.case-main .mini-table .yes{font-weight:600}.case-main .mini-table .no{color:var(--muted)}
+.case-main .taxonomy{display:grid;gap:0;border-top:1px solid var(--ink);list-style:none;padding:0;margin:0}
+.case-main .taxonomy li{display:grid;grid-template-columns:minmax(85px,1fr) 2fr;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:11px 0;font:var(--note)}
+.case-main .taxonomy b{font-weight:600}.case-main .taxonomy span{color:var(--muted)}
+.case-main .diagram{display:grid;gap:8px;color:var(--ink);font:var(--note)}
+.case-main .diagram .node{border:1px solid var(--ink);padding:12px;text-align:center}
+.case-main .diagram .node.primary{background:var(--ink);color:var(--paper)}
+.case-main .diagram .arrow-down{text-align:center;line-height:1;color:var(--muted);font-size:18px}
+.case-main .diagram .node.multi{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-color:var(--line);padding:8px}
+.case-main .diagram .node.multi span{padding:8px;border:1px solid var(--line);text-align:left;font:400 13px/1.5 var(--sans)}
+.case-main .case-footer{margin-top:30px;display:flex;justify-content:space-between;gap:16px;font:var(--note)}
+.case-main .case-footer a{font-weight:600}
+.case-site-footer{margin:0 var(--page-gutter);border-top:1px solid var(--line);padding:24px 0 34px;display:flex;justify-content:space-between;font:var(--note);color:var(--muted)}
+@media(max-width:760px){
+ .case-site-header{grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:10px 0;min-height:0;height:auto}
+ .case-site-header .case-utilities :is(#case-language,#case-theme){min-width:36px;min-height:36px}
+ .case-main{padding:32px 0 48px}.case-grid{display:block}.case-main .case-intro{margin-bottom:26px}.case-main .case-facts{border-top:1px solid var(--line);padding-top:16px}
+ .case-main .facts{grid-template-columns:1fr 1fr;gap:14px}
+ .case-main .overview-cases>h2{margin-bottom:22px}
+ .case-main .detail-row{gap:10px}
+ .case-main .case-header>aside{margin-top:26px}
+ .case-main .case-unit{display:flex;flex-direction:column;gap:23px;padding:36px 0}
+ .case-main .case-unit .prose,.case-main .case-unit .plate{width:100%;position:static;padding:0}
+ .case-main .case-unit .num{margin-bottom:12px}.case-main .case-unit h2{margin-bottom:17px}
+ .case-main .case-footer{flex-wrap:wrap}.case-main .case-title h1{font-size:clamp(35px,8.5vw,48px)}
+}
+@media print{.case-main .case-unit .plate{position:static}.case-site-header,.case-breadcrumb,.case-footer,.case-site-footer{display:none}}

@@ -371,6 +371,16 @@ let art=[
     for(const el of [plate,key])el.classList.toggle('lit',ev==='pointerenter'||ev==='focus');
    });
   }
+  if(document.documentElement.classList.contains('cover-stone')){
+   const preview=()=>{
+    if(plate.classList.contains('is-preview'))return;
+    board.querySelector('.is-preview')?.classList.remove('is-preview');
+    plate.classList.add('is-preview');
+   };
+   if(i===0)preview();
+   key.addEventListener('pointerenter',preview);
+   key.addEventListener('focus',preview);
+  }
   board.append(plate);legend.append(key);
  });
 }

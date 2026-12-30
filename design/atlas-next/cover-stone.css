@@ -166,3 +166,45 @@ html.cover-stone #work .plate:is(.lit,:focus-visible) svg{transform:none}
 }
 
 html.cover-stone #work .recent-primary,html.cover-stone #work .recent-primary .recent-case,html.cover-stone #work .recent-side-list>a{transition:none}
+
+/* Shared section rhythm */
+html.cover-stone :is(#work,#journal,#about),html.cover-stone #work #workshop{
+ border-top:1px solid var(--line);padding-top:var(--section-gap)
+}
+html.cover-stone #work .recent-projects{border-top:0;margin-bottom:var(--section-gap)}
+html.cover-stone #work #workshop{display:grid;grid-template-columns:1fr;gap:0;justify-items:start;margin-bottom:clamp(26px,3vw,42px)}
+html.cover-stone #work #workshop>span{grid-row:1;font:var(--meta);letter-spacing:.06em;margin:0 0 16px}
+html.cover-stone #work #workshop h3{grid-row:2;font:400 var(--display)/1.1 var(--sans);letter-spacing:-.04em}
+html.cover-stone :is(#work-title,#about-title,#journal-title)::after{content:none}
+html.cover-stone #about .statement-body .statement-point h3{
+ display:flex;align-items:baseline;font:500 clamp(15px,1.25vw,19px)/1.65 var(--sans);gap:14px
+}
+html.cover-stone #about .statement-body .statement-point h3::before{font:inherit;font-variant-numeric:tabular-nums;min-width:2.4ch}
+html.cover-stone #about .statement-body .statement-point ul{margin:0;padding:0}
+html.cover-stone #about .statement-body .statement-point{align-items:first baseline}
+@media(max-width:959px){
+ html.cover-stone #about .statement-body .statement-point ul{padding-left:calc(2.4ch + 14px);font-size:15px}
+ html.cover-stone #work #workshop>span{margin-bottom:12px}
+}
+html.cover-stone #work #work-list .plates{
+ background-color:color-mix(in srgb,var(--blue) 2%,var(--paper));
+ background-image:radial-gradient(circle,color-mix(in srgb,var(--blue) 18%,transparent) .75px,transparent .95px);
+ background-size:16px 16px
+}
+@media(min-width:960px){
+ html.cover-stone #work #work-list{grid-template-columns:32% minmax(0,1fr);gap:6%}
+ html.cover-stone #work #work-list .plates{align-self:stretch;aspect-ratio:auto;display:grid;place-items:center;min-height:360px;overflow:hidden}
+ html.cover-stone #work #work-list .plate{display:none}
+ html.cover-stone #work #work-list .plate.is-preview{display:grid;place-items:center;position:absolute;inset:0!important;width:100%!important;height:100%}
+ html.cover-stone #work #work-list .plate svg{width:66%;height:66%;position:absolute;filter:url(#atlas-field-duotone);transform:none}
+ html.cover-stone #work #work-list .plate i{left:20px;top:16px;margin:0;font:var(--meta)}
+ html.cover-stone #work #work-list .plate-key small{display:none}
+ html.cover-stone #work #work-list .plate-key{transition:color .18s, padding-left .22s ease}
+ html.cover-stone #work #work-list .plate-key.lit{color:var(--hot);padding-left:8px}
+ html.cover-stone #work #work-list .plate-key b{font-size:clamp(18px,1.6vw,25px)}
+}
+@media(min-width:960px) and (prefers-reduced-motion:no-preference){
+ html.cover-stone #work #work-list .plate.is-preview svg{animation:atlas-drawing-in .28s cubic-bezier(.2,.75,.25,1)}
+}
+@keyframes atlas-drawing-in{from{opacity:.25;transform:translateY(9px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html.cover-stone #work #work-list .plate-key{transition:none}}

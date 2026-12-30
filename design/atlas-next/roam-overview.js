@@ -365,13 +365,13 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   listen(card,'pointerleave',leavePreview);
   listen(card,'focusout',leavePreview);
   function bindPreview(scene,index){
-    listen(scene,'pointermove',e=>{
+    for(const event of ['pointerenter','pointermove'])listen(scene,event,e=>{
       if(e.pointerType==='touch'||e.buttons||drag||hoverIndex===index||card.matches(':focus-within'))return;
       cancelTimers();hoverIndex=index;
       if(index===active)return;
       openTimer=setTimeout(()=>{
-        if(!drag&&hoverIndex===index&&scene.matches(':hover'))setActive(index,true);
-      },200);
+        if(!drag&&hoverIndex===index)setActive(index,true);
+      },125);
     });
     listen(scene,'pointerleave',leavePreview);
     listen(scene,'pointerdown',cancelTimers);
@@ -426,8 +426,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const cx=(box.left+box.right)/2,cy=(box.top+box.bottom)/2;
     const candidates=[];
     const area=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
-    const xs=[box.right+14,box.left-w-14,cx-w/2];
-    const ys=[cy-h/2,box.top-h-14,box.bottom+14];
+    const xs=[box.right+9,box.left-w-9,cx-w/2];
+    const ys=[cy-h/2,box.top-h-9,box.bottom+9];
     for(const rawX of xs)for(const rawY of ys){
       const x=clamp(rawX,8,Math.max(8,rect.width-w-8)),y=clamp(rawY,8,Math.max(8,rect.height-h-8));
       const b={left:x,right:x+w,top:y,bottom:y+h};

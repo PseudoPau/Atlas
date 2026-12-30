@@ -360,6 +360,10 @@ html.cover-stone #work #work-list .plate.lit :is(i,b),html.cover-stone #work #wo
  html.cover-stone body :is(.recent-case:is(:hover,:focus-visible) .recent-case-name>span:last-child,.recent-side-list>a:is(:hover,:focus-visible) i,.recent-project-name:is(:hover,:focus-visible)>span,.editorial-row:is(:hover,:focus-visible) i){translate:2px -2px!important}
 }
 @media(max-width:760px){html.cover-stone #work #work-list .plates{background-size:20% 10%}}
+html.cover-stone #work #work-list .plates{background-position:0 0}
+html.cover-stone #work #work-list .plates:before{content:'';display:block;position:absolute;inset:0;width:100%;height:100%;transform:none;pointer-events:none;background:var(--blue);mask:linear-gradient(#000 0 0) 0 0/0 0 no-repeat;mask-image:radial-gradient(ellipse 5px 1px,black 90%,transparent),radial-gradient(ellipse 1px 5px,black 90%,transparent);mask-size:10% 20%;mask-repeat:repeat;mask-position:0 0;opacity:.38}
+html.cover-stone #top #map-card{background:var(--paper);box-shadow:none;z-index:14}
+@media(max-width:760px){html.cover-stone #work #work-list .plates:before{mask-size:20% 10%}}
 </style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -544,7 +548,7 @@ select(0)
 </script>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/roam-etch.js?v=2').catch(error => console.error(error));
+      import('./design/atlas-next/roam-etch.js?v=3').catch(error => console.error(error));
     }
   </script>
 <script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/roam-field.js?v=3');</script>

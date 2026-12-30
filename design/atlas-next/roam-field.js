@@ -9,7 +9,7 @@ if(root.classList.contains('cover-field')){
   ['about','复杂性宣言','Manifesto'],['journal','最近在想','Journal']
  ].map(([id,zh,en])=>`<a href="#${id}"><span class="field-zh">${zh}</span><span class="field-en">${en}</span></a>`).join('');
  header.insertBefore(nav,header.querySelector('.header-utilities'));
- if(root.classList.contains('cover-stone'))import('./roam-hand.js?v=10').then(({mountStone})=>mountStone(header,nav));
+ if(root.classList.contains('cover-stone'))import('./roam-hand.js?v=11').then(({mountStone})=>mountStone(header,nav));
  const anchors=[...nav.querySelectorAll('a')],sections=anchors.map(a=>document.querySelector(a.hash));
  let scrolled=false;
  const mark=()=>{scrolled=false;let current=-1;const y=(root.classList.contains('cover-stone')?0:header.getBoundingClientRect().bottom)+Math.min(innerHeight*.24,180);

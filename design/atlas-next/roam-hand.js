@@ -56,7 +56,7 @@ export function mountStone(header,nav){
   const rect=el=>el.getBoundingClientRect(),pr=rect(pen),er=rect(eye),jr=rect(journal),fr=rect(foot);
   const end=Math.max(1,document.documentElement.scrollHeight-h);
   const pinY=pr.top-pr.height*.15+24*v, pinX=.784*w;
-  const catchAt=Math.max(.65*h,s+pinY-.64*h),launch=Math.max(.34*h,catchAt-.63*h);
+  const catchAt=Math.max(.65*h,s+pinY-.64*h),launch=Math.max(.34*h,catchAt-.57*h);
   const watch=Math.max(catchAt+.43*h,s+er.top+er.height*.18+9*v-.49*h);
   const orbit=Math.min(end-.26*h,Math.max(watch+.3*h,s+jr.top-.33*h));
   let X=left,Y=.5*h,angle=0;
@@ -68,19 +68,24 @@ export function mountStone(header,nav){
   }else if(s<launch){
     const u=prog(0,.32*h);X=lerp(hx,left,ease(u));Y=lerp(hy,.5*h,u*u)+.08*h*Math.sin(Math.PI*u);angle=-2*release;
   }else if(s<catchAt){
-    X=lerp(left,pinX,ease(t));Y=lerp(.5*h,.64*h,t)-.32*h*Math.sin(Math.PI*t)+v*.55*give;angle=-2+t*6;
+    const seam=(rect(get('.recent-projects')||work).bottom+pr.top)/2;
+    const rise=ease(clamp(t/.19,0,1)),drop=ease(clamp((t-.72)/.28,0,1));
+    X=lerp(left,pinX,ease(clamp((t-.16)/.58,0,1)));
+    Y=lerp(lerp(.5*h,seam,rise),pinY,drop)+v*.55*give;angle=-2+t*6;
   }else if(s<watch){
     const u=prog(catchAt+.14*h,Math.min(watch,catchAt+.6*h)),q=ease(u);
     X=lerp(pinX,right,q)+v*.94*give;Y=lerp(pinY+v*.7*give,.49*h,q)+.16*h*Math.sin(Math.PI*u);angle=4+u*3;
   }else if(s<orbit){
-    const q=ease(prog(watch,orbit));X=lerp(right,left,q);Y=h*(.49-.23*Math.sin(Math.PI*q));angle=7-q*5;
+    const z=prog(Math.max(watch,orbit-.4*h),orbit),q=ease(clamp((z-.14)/.72,0,1));
+    X=lerp(right,left,q);Y=lerp(.49*h,jr.top,ease(clamp(Math.min(z,1-z)/.14,0,1)));angle=7-q*5;
   }else{
     const el=get('.jp-preview svg'),b=el?rect(el):jr;
     const u=prog(orbit,end),a=2*Math.PI*u-Math.PI;
     const enter=ease(clamp(u/.31,0,1)),exit=ease(clamp((u-.61)/.39,0,1));
     X=lerp(lerp(left,b.left+b.width*(.5+.29*Math.cos(a)),enter),fr.right-fr.width*.04-v*2.3,exit);
     Y=lerp(lerp(.49*h,b.top+b.height*(.5+.24*Math.sin(a*2)),enter),fr.bottom-v*5.8,exit);
-    angle=2+u*7;
+    const seam=rect(get('#contact')||foot).top-4*v;
+    Y=lerp(Y,seam,Math.sin(Math.PI*exit)**2);angle=2+u*7;
   }
   if(returning){let q=ease(clamp(Math.abs(s-returning[0])/(.22*h),0,1));X=lerp(returning[1]+r,X,q);Y=lerp(returning[2]+r,Y,q);if(q===1)returning=null}
   travel=angle;position(X-r,Y-r);

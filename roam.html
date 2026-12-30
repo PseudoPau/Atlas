@@ -287,7 +287,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
 </style>
 <link rel="stylesheet" href="./design/atlas-next/cover-study.css?v=20261230c">
 <link rel="stylesheet" href="./design/atlas-next/cover-field.css?v=20261230c">
-<link rel="stylesheet" href="./design/atlas-next/roam.css?v=2">
+<link rel="stylesheet" href="./design/atlas-next/roam.css?v=3">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -424,6 +424,11 @@ const rows=Array.from(document.querySelectorAll('#journal .editorial-row')),card
 let active=0,request=0,rect
 function select(i){
  if(reader.open)return
+ const direction=i>active?1:-1
+ if(i!==active&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const drawing=cards[i].querySelector('svg')
+  if(drawing){drawing.getAnimations().forEach(a=>a.cancel());drawing.animate([{opacity:.15,transform:'translateY('+(direction*16)+'px) scale(.965)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.75,.2,1)'})}
+ }
  active=i
  rows.forEach((a,j)=>{a.classList.toggle('selected',i===j);cards[j].hidden=i!==j})
 }
@@ -470,6 +475,6 @@ select(0)
       import('./design/atlas-next/roam-concept.js?v=1').catch(error => console.error(error));
     }
   </script>
-<script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/roam-field.js?v=1');</script>
+<script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/roam-field.js?v=3');</script>
 </body>
 </html>

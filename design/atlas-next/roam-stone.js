@@ -33,35 +33,14 @@ export function mountStone(header,nav){
   x=clamp(nx,margin,Math.max(margin,innerWidth-size()-margin));y=clamp(ny,margin,Math.max(margin,innerHeight-size()-margin));
   trigger.style.transform='translate3d('+x+'px,'+y+'px,0)';layoutPanel();
  }
- const park=()=>position(innerWidth-size()-Math.max(12,innerWidth*.018),8);
- const tour=!reduced.matches&&innerWidth>=760&&scrollY<20&&(!location.hash||location.hash==='#top');
- let touring=tour,moved=false,elapsed=0,near=false;
- function fly(dt){
-  if(!touring)return;
-  if(!panel.hidden)return;
-  if(moved||drag||reduced.matches||scrollY>25){
-   touring=false;if(!moved&&!drag&&panel.hidden)park();return;
-  }
-  if(near||trigger.matches(':focus-visible'))return;
-  elapsed+=dt;
-  const t=clamp(elapsed/6,0,1),a=t*t*(3-2*t);
-  const right=innerWidth-size()-Math.max(12,innerWidth*.018);
-  const low=Math.max(100,innerHeight-size()-100);
-  const high=Math.min(low,Math.max(154,innerHeight*.2));
-  position(28+(right-28)*a,high+(low-high)*a-36*Math.sin(a*Math.PI));
-  if(t===1){
-   const b=clamp((elapsed-6.6)/2.2,0,1);
-   position(right,low+(8-low)*b*b*(3-2*b));
-   if(b===1){touring=false;park()}
-  }
- }
- addEventListener('pointermove',e=>{near=Math.hypot(e.clientX-x-size()/2,e.clientY-y-size()/2)<size()*.92},{passive:true});
- if(tour)fly(0);else park();
- addEventListener('resize',()=>{if(!moved&&!touring)park();else position(x,y);resizeCanvas()},{passive:true});
+ let moved=false;
+ const park=()=>innerWidth>=1100?position(Math.max(8,(innerWidth*.105-size())/2), (innerHeight-size())/2):position(innerWidth-size()-10,8);
+ park();
+ addEventListener('resize',()=>{if(!moved)park();else position(x,y);resizeCanvas()},{passive:true});
  const panelResize=new ResizeObserver(layoutPanel);panelResize.observe(panel);
  function show(keep=false){
   clearTimeout(closeTimer);clearTimeout(showTimer);if(keep)pinned=true;
-  if(touring&&keep){touring=false;moved=true}
+  
   
   panel.hidden=false;trigger.setAttribute('aria-expanded','true');layoutPanel();
  }
@@ -87,7 +66,7 @@ export function mountStone(header,nav){
   lastClick=performance.now();if(pinned){close();blockedHover=true;}else show(true);
  });
  trigger.addEventListener('pointerdown',e=>{
-  if(e.button!==0||drag)return;touring=false;clearTimeout(showTimer);clearTimeout(closeTimer);
+  if(e.button!==0||drag)return;clearTimeout(showTimer);clearTimeout(closeTimer);
   drag={id:e.pointerId,px:e.clientX,py:e.clientY,bx:x,by:y,lx:e.clientX,ly:e.clientY,moving:false};
   trigger.setPointerCapture(e.pointerId);
  });
@@ -138,8 +117,8 @@ export function mountStone(header,nav){
  let prev=performance.now(),painted=0;
  function render(now){
   requestAnimationFrame(render);if(!ctx||document.hidden||now-painted<32)return;painted=now;
-  const dt=Math.min(.08,(now-prev)/1000);prev=now;fly(dt);
-  if(!reduced.matches&&!drag?.moving){rollX+=dt*(panel.hidden ? .27 : .09);rollY+=dt*(panel.hidden ? .52 : .16);rollZ+=dt*.075}
+  const dt=Math.min(.08,(now-prev)/1000);prev=now;
+  if(!reduced.matches&&!drag?.moving){rollX+=dt*(panel.hidden ? .14 : .05);rollY+=dt*(panel.hidden ? .27 : .08);rollZ+=dt*.075}
   const bump=reduced.matches?0:Math.max(0,1-(now-lastClick)/380)*Math.sin(Math.min(1,(now-lastClick)/380)*Math.PI)*5;
   const pts=verts.map(v=>rot(v,rollX,rollY,rollZ));const dark=document.body.classList.contains('night');
   const base=dark?[124,151,236]:[44,64,111],paper=dark?[25,34,53]:[237,241,250];

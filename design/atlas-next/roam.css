@@ -237,3 +237,29 @@ html.cover-stone #top .map-interactive:is(.map-hover,.map-active) .map-negative-
  html.cover-stone #work .recent-side-list>a,html.cover-stone #work .recent-side-list>a:last-child,html.cover-stone #work .recent-primary .recent-case{padding-inline:12px}
  html.cover-stone #work .recent-primary{padding-inline:12px;margin-inline:-12px}
 }
+
+/* Stationary navigation margin and shared reading measure */
+@media(min-width:1100px){
+ html.cover-stone .stone-trigger{width:clamp(92px,8vw,116px);height:clamp(92px,8vw,116px)}
+ html.cover-stone :is(#work,#about,#journal,#contact),html.cover-stone #top .hero-title-block{
+  width:min(78vw,1320px);max-width:100%;margin-inline:auto;box-sizing:border-box
+ }
+ html.cover-stone #top .hero-title-block{grid-column:1/-1}
+ html.cover-stone #top #masterplan{width:82vw;max-width:100%;justify-self:center;margin-inline:auto}
+ html.cover-stone #work .recent-projects{grid-template-columns:repeat(12,minmax(0,1fr))}
+ html.cover-stone #work .recent-primary{grid-column:1/8}
+ html.cover-stone #work .recent-side{grid-column:8/-1;padding-left:24px}
+ html.cover-stone #journal .jp-preview{grid-column:1/6}
+ html.cover-stone #journal .editorial-list{grid-column:7/-1}
+ html.cover-stone #journal .editorial-row strong{font-size:clamp(17px,1.42vw,23px);font-weight:500;letter-spacing:-.025em}
+}
+@media(max-width:1099px){html.cover-stone .stone-trigger{width:76px;height:76px}}
+html.cover-stone #journal .editorial-row{position:relative;isolation:isolate}
+html.cover-stone #journal .editorial-row:after{content:'';position:absolute;inset:auto 0 -1px;height:1px;background:var(--blue);transform:scaleX(0);transform-origin:left;pointer-events:none}
+html.cover-stone #journal .editorial-row:is(:hover,:focus-visible):after{transform:scaleX(1)}
+html.cover-stone #journal .editorial-row:is(:hover,:focus-visible) i{translate:3px -3px;color:var(--hot)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html.cover-stone #journal .editorial-row strong,html.cover-stone #journal .editorial-row i{transition:translate .24s cubic-bezier(.2,.8,.2,1)}
+ html.cover-stone #journal .editorial-row:after{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+ html.cover-stone #journal .editorial-row:is(:hover,:focus-visible) strong{translate:6px 0}
+}

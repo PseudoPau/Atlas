@@ -238,7 +238,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   }
   let preview=false,pinned=null,openTimer,closeTimer,hoverIndex=null;
   let resumeRide=false,restSeconds=0;
-  let active=null,visible=false,following=playing,progress=.13;
+  let active=null,visible=false,following=playing&&!document.documentElement.classList.contains("cover-study"),progress=.13;
   let cube={mode:'river',running:playing};
   let cubePoint=river.getPointAtLength(progress*total),journey=null;
   let nearbyScene=null,phase=0,show=null,showTime=0,press=null,holdTimer=null;

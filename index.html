@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <script>if(new URLSearchParams(location.search).get("cover")==="cobalt")document.documentElement.classList.add("cover-study");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f8fc">
   <meta name="description" content="张蔚的 Atlas。关于设计、技术，以及我们如何创造和理解世界。">
@@ -284,6 +285,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
  html:lang(en) #top #hero-title{font-size:clamp(39px,9.3cqi,74px)}
 }
 </style>
+<link rel="stylesheet" href="./design/atlas-next/cover-study.css?v=20261230">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -335,6 +337,23 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
       
     </section>
     </div>
+    <script>
+    (()=>{if(!document.documentElement.classList.contains('cover-study'))return;
+      const mq=matchMedia('(min-width:1000px) and (min-aspect-ratio:6/5)');
+      const cover=document.querySelector('#top'), directory=document.querySelector('.place-directory'),
+      index=directory.querySelector('.map-index'), summary=directory.querySelector('summary'),
+      projects=document.querySelector('#map-projects'), threads=index.querySelector('.field-topics');
+      const rail=document.createElement('aside');rail.className='cover-index-study';rail.innerHTML='<section class="study-place-group"><h2><span class="cn">场所索引</span><span class="us">Places</span></h2></section>';
+      const title=rail.querySelector('.study-place-group');
+      const oldSummary=summary.innerHTML;
+      function arrange(){if(mq.matches){
+        cover.append(rail);title.append(projects);rail.append(threads);summary.innerHTML='<span class="cn">更多场所</span><span class="us">More places</span>';
+      }else{
+        index.prepend(projects);index.append(threads);rail.remove();summary.innerHTML=oldSummary;
+      }}
+      arrange();mq.addEventListener('change',arrange);
+    })();
+    </script>
     <section class="work-section" id="work" aria-labelledby="work-title">
       <div class="section-heading"><div><p class="eyebrow">Work</p><h2 id="work-title"><span class="zh">近期项目</span><span class="en">Recent Projects</span></h2></div></div>
       <div class="recent-projects">
@@ -446,7 +465,7 @@ select(0)
 </script>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=manifesto-1230').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=cover-study-1230').catch(error => console.error(error));
     }
   </script>
 </body>

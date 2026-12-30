@@ -215,11 +215,9 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
 }
 </style>
 <style>
-/* Cover: primary navigation and display controls occupy separate, balanced areas. */
-.header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--grid-gap)}
+/* The cover is an exhibition entrance, not a navigation menu. */
+.header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--grid-gap)}
 .header .brand{justify-self:start}
-.header nav{width:auto;justify-self:center;justify-content:center;flex-wrap:nowrap;gap:clamp(20px,2.7vw,44px)}
-.header nav>a{white-space:nowrap}
 .header-utilities{display:flex;justify-self:end;align-items:center;gap:5px}
 .header .header-utilities :is(#language,#theme){display:grid;place-items:center;min-width:40px;min-height:40px;padding:0 7px;margin:0;border:0;border-radius:0;color:var(--muted);font:500 13px/1 var(--mono);background:transparent}
 .header .header-utilities :is(#language,#theme):hover{color:var(--ink);background:transparent}
@@ -228,11 +226,9 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
 #top .atlas-signature .career-links{margin-top:13px;gap:6px 16px}
 #top .atlas-signature .career-links a{font:400 13px/1.5 var(--sans)}
 @media(max-width:760px){
- .header{grid-template-columns:minmax(0,1fr) auto;gap:3px 16px;padding:12px 0 7px;min-height:0;height:auto}
+ .header{grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:10px 0;min-height:0;height:auto}
  .header .brand{grid-column:1;grid-row:1}
  .header-utilities{grid-column:2;grid-row:1}
- .header nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;justify-self:stretch;gap:24px}
- .header nav>a{min-height:34px;font-size:13px}
  .header .header-utilities :is(#language,#theme){min-width:36px;min-height:36px}
 }
 </style>
@@ -241,11 +237,6 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
   <header class="header">
     <a class="brand" href="#top" aria-label="Atlas 首页" data-i18n-aria="home"><span class="brand-mark" aria-hidden="true">✳</span><span>Atlas</span></a>
-    <nav aria-label="主导航" data-i18n-aria="nav.label">
-      <a href="#work" class="primary-nav"><span class="zh">作品</span><span class="en">Work</span></a>
-      <a href="#about">Manifesto</a>
-      <a href="#journal" data-i18n="nav.journal">Journal</a>
-    </nav>
     <div class="header-utilities">
       <button id="language" type="button" aria-label="Switch to English" data-i18n-aria="language.switch"><span>EN</span></button>
       <button id="theme" type="button" aria-pressed="false" aria-label="切换夜间配色"><i aria-hidden="true"></i><span>夜间</span></button>
@@ -293,7 +284,7 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
     </section>
     </div>
     <section class="work-section" id="work" aria-labelledby="work-title">
-      <div class="section-heading"><div><p class="eyebrow">Work</p><h2 id="work-title"><span class="zh">代表项目</span><span class="en">Selected Work</span></h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">Work</p><h2 id="work-title"><span class="zh">近期项目</span><span class="en">Recent Projects</span></h2></div></div>
       <div class="selected-work-grid">
         <a class="selected-work-item" href="https://pseudopau.github.io/create-junior/" target="_blank" rel="noopener noreferrer">
           <span class="selected-work-type"><span class="zh">AI · 三维设计工具</span><span class="en">AI · 3D Design Tool</span></span>

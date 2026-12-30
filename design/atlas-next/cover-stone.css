@@ -14,12 +14,12 @@ html.cover-stone .atlas-cover{height:max(620px,calc(100svh - 49px))}
 @media(max-width:999px),(aspect-ratio < 6/5){
  html.cover-stone .atlas-cover{height:auto;min-height:0}
  html.cover-stone .header{height:50px;min-height:50px;gap:0}
- html.cover-stone #top .hero-title-block{padding-right:42px}
+ html.cover-stone #top .hero-title-block{padding-right:63px}
  html.cover-stone #top #hero-title{font-size:clamp(36px,8.7cqi,70px)}
 }
 html.cover-stone .stone-dock{position:fixed;inset:0;z-index:95;pointer-events:none}
 html.cover-stone .stone-trigger{
- position:absolute;top:0;left:0;width:78px;height:78px;padding:0;border:0;margin:0;
+ position:absolute;top:0;left:0;width:120px;height:120px;padding:0;border:0;margin:0;
  display:grid;place-items:center;background:transparent;color:var(--blue);pointer-events:auto;
  cursor:grab;touch-action:none;user-select:none;overscroll-behavior:contain;
  -webkit-tap-highlight-color:transparent;outline-offset:0;
@@ -70,7 +70,7 @@ html.cover-stone .stone-panel .header-utilities button:is(:hover,:focus-visible)
 html.cover-stone .stone-panel .header-utilities #theme i{width:14px;height:14px}
 html.cover-stone .stone-panel .header-utilities #theme span{display:inline;font:400 12px/1 var(--sans)}
 @media(max-width:600px){
- html.cover-stone .stone-trigger{width:66px;height:66px}
+ html.cover-stone .stone-trigger{width:84px;height:84px}
  html.cover-stone .stone-panel{padding:15px 16px 8px}
 }
 @media(prefers-reduced-motion:reduce){html.cover-stone .stone-panel{animation:none}}
@@ -81,4 +81,44 @@ html.cover-stone .stone-panel .field-nav a:is(:hover,:focus-visible,[aria-curren
 html.cover-stone .stone-panel .header-utilities{justify-content:flex-start;justify-self:start;width:100%;gap:17px}
 html.cover-stone .stone-panel .header-utilities :is(#language,#theme){
  display:flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:none;min-width:0;min-height:34px;
+}
+
+/* Work: one featured project, and four independent compact cards. */
+html.cover-stone #work .recent-side{border:0;padding:0;display:flex;flex-direction:column;min-width:0}
+html.cover-stone #work .recent-side h3{margin:0 0 12px}
+html.cover-stone #work .recent-side-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;flex:1}
+html.cover-stone #work .recent-side-list>a,
+html.cover-stone #work .recent-side-list>a:last-child{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;
+ align-items:start;align-content:start;gap:9px 8px;min-height:96px;
+ padding:clamp(12px,1.35vw,19px);border:1px solid var(--line);
+ background:var(--paper);color:var(--ink);transition:background .18s,color .18s,border-color .18s;
+}
+html.cover-stone #work .recent-side-list>a strong{white-space:normal;grid-area:1/1;min-width:0;font-size:clamp(19px,1.8vw,26px)}
+html.cover-stone #work .recent-side-list>a>span{grid-area:2/1/3/3;align-self:end;line-height:1.4}
+html.cover-stone #work .recent-side-list>a i{grid-area:1/2;align-self:start}
+html.cover-stone #work .recent-side-list>a:is(:hover,:focus-visible){background:var(--blue);border-color:var(--blue);color:var(--paper)}
+html.cover-stone #work .recent-side-list>a:is(:hover,:focus-visible) :is(strong,span,i){color:var(--paper);text-decoration:none}
+html.cover-stone #work .recent-primary .recent-cases{border:0;margin-top:10px}
+html.cover-stone #work .recent-primary .recent-case{
+ border:1px solid var(--line);padding:13px 15px;gap:5px;transition:background .18s,color .18s,border-color .18s;
+}
+html.cover-stone #work .recent-primary .recent-case::before{display:none}
+html.cover-stone #work .recent-primary .recent-case-name>span:last-child{margin-left:auto}
+html.cover-stone #work .recent-primary:is(:hover,:focus-within) .recent-case{border-color:color-mix(in srgb,var(--paper) 46%,transparent)}
+/* The nested case has a distinct destination, so only it responds when targeted. */
+html.cover-stone #work .recent-primary:has(.recent-case:is(:hover,:focus)){
+ background:var(--paper);color:var(--ink);border-color:var(--line);border-top-color:var(--blue);
+}
+html.cover-stone #work .recent-primary:has(.recent-case:is(:hover,:focus)) :is(.recent-meta,.recent-project-name>span){color:var(--muted);opacity:1}
+html.cover-stone #work .recent-primary:has(.recent-case:is(:hover,:focus)) .recent-case{
+ background:var(--blue);color:var(--paper);border-color:var(--blue);
+}
+html.cover-stone #work .recent-primary:has(.recent-case:is(:hover,:focus)) .recent-case :is(.recent-case-name,.recent-case-detail,.recent-case-name>span:last-child){color:var(--paper);opacity:1}
+@media(max-width:420px){
+ html.cover-stone #work .recent-side-list{gap:8px}
+ html.cover-stone #work .recent-side-list>a,html.cover-stone #work .recent-side-list>a:last-child{min-height:88px;padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ html.cover-stone #work .recent-side-list>a,html.cover-stone #work .recent-primary .recent-case{transition:none}
 }

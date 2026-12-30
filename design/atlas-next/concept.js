@@ -1,4 +1,4 @@
-import {createMasterplan} from './masterplan.js?v=cover-field-1230c';
+import {createMasterplan} from './masterplan.js?v=cover-field-1230f';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=manifesto-1230';
 

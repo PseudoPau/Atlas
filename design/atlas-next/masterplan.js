@@ -241,7 +241,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   let preview=false,pinned=null,openTimer,closeTimer,hoverIndex=null;
   let resumeRide=false,restSeconds=0;
   const fieldCover=document.documentElement.classList.contains("cover-field");
-  let fieldIntro=fieldCover?2.8:0;
+  let fieldIntro=fieldCover&&!document.documentElement.classList.contains('cover-stone')?2.8:0;
   let active=null,visible=false,following=playing&&(!document.documentElement.classList.contains("cover-study")||fieldCover),progress=.13;
   let cube={mode:'river',running:playing};
   let cubePoint=river.getPointAtLength(progress*total),journey=null;

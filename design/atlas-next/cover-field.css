@@ -204,3 +204,13 @@ html.cover-field #journal .editorial-row.selected small b{color:var(--hot)}
 }
 
 html.cover-field #journal .jp-preview a[hidden]{display:none!important}
+
+/* Final spacing and hierarchy adjustments after desktop review. */
+html.cover-field .field-nav a{font-size:13.5px}
+@media(min-width:1000px) and (min-aspect-ratio:6/5){
+ html.cover-field:lang(zh) #top #hero-title,html.cover-field:lang(en) #top #hero-title{font-size:clamp(44px,5.65vw,96px)}
+ html.cover-field:lang(en) #top #hero-title>[data-i18n="hero.prefix"]{margin-left:.18em}
+ html.cover-field #top .atlas-signature p{font-size:15px}
+ html.cover-field #top .atlas-signature .atlas-open{font-size:14px}
+}
+@media(max-width:600px){html.cover-field .field-nav a{font-size:12px}}

@@ -34,15 +34,61 @@ export function mountStone(header,nav){
   trigger.style.transform='translate3d('+x+'px,'+y+'px,0)';layoutPanel();
  }
  let moved=false;
- const park=()=>innerWidth>=1100?position(innerWidth*.143-size()/2, Math.min(innerHeight*.41,370)-size()/2):position(innerWidth-size()-10,8);
- park();
- const trackHand=()=>{
-   const top=innerWidth>=1100&&scrollY<innerHeight*.55&&!moved;
-   trigger.classList.toggle('in-hand',top);
-   if(!moved&&innerWidth>=1100){if(top)park();else position(Math.max(10,(innerWidth*.1-size())/2),(innerHeight-size())/2)}
- };
- trackHand();addEventListener('scroll',trackHand,{passive:true});addEventListener('resize',trackHand);
- addEventListener('resize',()=>{if(!moved)park();else position(x,y);resizeCanvas()},{passive:true});
+ const hand=document.createElement('div');hand.className='pinch';hand.setAttribute('aria-hidden','true');document.body.append(hand);
+ const get=s=>document.querySelector(s);
+ const ease=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
+ let travel=0,queued=false,manualAt=0,returning=null,scrollTime=-1000;
+ function route(){
+  queued=false;
+  const w=innerWidth,h=innerHeight,s=scrollY,r=size()/2,wide=w>=1100,v=w/100;
+  const start=Math.min(.41*h,370),left=Math.max(r+10,.055*w),right=w-left;
+  const prog=(a,b)=>clamp((s-a)/(b-a),0,1);
+  const release=ease(prog(0,.32*h)),hx=.143*w,hy=start;
+  hand.style.transform='translate3d('+(hx-32*v*release)+'px,'+(hy-.14*h*release)+'px,0) rotate('+(-12*release)+'deg)';
+  hand.style.visibility=wide&&release<1?'visible':'hidden';
+  if(drag||!panel.hidden)return;
+  if(moved){
+   if(Math.abs(s-manualAt)<h*.07){position(x,y);return}
+   returning=[s,x,y];moved=false;
+  }
+  const pen=get('#workshop'),eye=get('#about'),journal=get('#journal'),foot=get('.survey-word'),work=get('#work');
+  if(!pen||!eye||!journal||!foot||!work)return;
+  const rect=el=>el.getBoundingClientRect(),pr=rect(pen),er=rect(eye),jr=rect(journal),fr=rect(foot);
+  const end=Math.max(1,document.documentElement.scrollHeight-h);
+  const pinY=pr.top-pr.height*.15+24*v, pinX=.784*w;
+  const catchAt=Math.max(.65*h,s+pinY-.64*h),launch=Math.max(.34*h,catchAt-.63*h);
+  const watch=Math.max(catchAt+.43*h,s+er.top+er.height*.18+9*v-.49*h);
+  const orbit=Math.min(end-.26*h,Math.max(watch+.3*h,s+jr.top-.33*h));
+  let X=left,Y=.5*h,angle=0;
+  const t=prog(launch,catchAt),give=Math.sin(Math.PI*prog(catchAt-.04*h,catchAt+.14*h));
+  pen.style.setProperty('--give',wide?(-2*give)+'deg':'0deg');
+  if(reduced.matches){X=wide?left:right;Y=wide?h*.48:r+12;hand.style.visibility='hidden';pen.style.setProperty('--give','0deg')}
+  else if(!wide){
+    X=right;Y=lerp(r+12,h*.68,ease(prog(0,h)));angle=s/h*2;
+  }else if(s<launch){
+    const u=prog(0,.32*h);X=lerp(hx,left,ease(u));Y=lerp(hy,.5*h,u*u)+.08*h*Math.sin(Math.PI*u);angle=-2*release;
+  }else if(s<catchAt){
+    X=lerp(left,pinX,ease(t));Y=lerp(.5*h,.64*h,t)-.32*h*Math.sin(Math.PI*t)+v*.55*give;angle=-2+t*6;
+  }else if(s<watch){
+    const u=prog(catchAt+.14*h,Math.min(watch,catchAt+.6*h)),q=ease(u);
+    X=lerp(pinX,right,q)+v*.94*give;Y=lerp(pinY+v*.7*give,.49*h,q)+.16*h*Math.sin(Math.PI*u);angle=4+u*3;
+  }else if(s<orbit){
+    const q=ease(prog(watch,orbit));X=lerp(right,left,q);Y=h*(.49-.23*Math.sin(Math.PI*q));angle=7-q*5;
+  }else{
+    const el=get('.jp-preview svg'),b=el?rect(el):jr;
+    const u=prog(orbit,end),a=2*Math.PI*u-Math.PI;
+    const enter=ease(clamp(u/.31,0,1)),exit=ease(clamp((u-.61)/.39,0,1));
+    X=lerp(lerp(left,b.left+b.width*(.5+.29*Math.cos(a)),enter),fr.right-fr.width*.04-v*2.3,exit);
+    Y=lerp(lerp(.49*h,b.top+b.height*(.5+.24*Math.sin(a*2)),enter),fr.bottom-v*5.8,exit);
+    angle=2+u*7;
+  }
+  if(returning){let q=ease(clamp(Math.abs(s-returning[0])/(.22*h),0,1));X=lerp(returning[1]+r,X,q);Y=lerp(returning[2]+r,Y,q);if(q===1)returning=null}
+  travel=angle;position(X-r,Y-r);
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(route)}}
+ addEventListener('scroll',()=>{scrollTime=performance.now();clearTimeout(showTimer);if(!pinned&&!panel.hidden&&!drag)close();schedule()},{passive:true});
+ addEventListener('resize',()=>{resizeCanvas();schedule()},{passive:true});
+ new ResizeObserver(schedule).observe(document.body);reduced.addEventListener('change',schedule);route();
  const panelResize=new ResizeObserver(layoutPanel);panelResize.observe(panel);
  function show(keep=false){
   clearTimeout(closeTimer);clearTimeout(showTimer);if(keep)pinned=true;
@@ -58,7 +104,7 @@ export function mountStone(header,nav){
   if(!pinned&&!drag)closeTimer=setTimeout(()=>{if(!pinned&&!trigger.matches(':hover')&&!panel.matches(':hover')&&!panel.contains(document.activeElement))close()},220);
  }
  trigger.addEventListener('pointerenter',e=>{
-  if(e.pointerType!=='mouse'||!fine.matches||drag||blockedHover)return;
+  if(e.pointerType!=='mouse'||!fine.matches||drag||performance.now()-scrollTime<160||blockedHover)return;
   clearTimeout(closeTimer);clearTimeout(showTimer);showTimer=setTimeout(()=>{if(!drag&&!blockedHover)show()},100);
  });
  trigger.addEventListener('pointerleave',()=>{blockedHover=false;leave()});
@@ -85,13 +131,13 @@ export function mountStone(header,nav){
  function release(e){
   if(drag?.id!==e.pointerId)return;
   if(drag.moving){suppressUntil=performance.now()+400;blockedHover=true;trigger.classList.remove('dragging')}
-  drag=null;if(trigger.hasPointerCapture(e.pointerId))trigger.releasePointerCapture(e.pointerId);
+  if(drag.moving)manualAt=scrollY;drag=null;if(trigger.hasPointerCapture(e.pointerId))trigger.releasePointerCapture(e.pointerId);
  }
  trigger.addEventListener('pointerup',release);trigger.addEventListener('pointercancel',release);trigger.addEventListener('lostpointercapture',release);
  trigger.addEventListener('keydown',e=>{
   const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(!directions[e.key])return;e.preventDefault();const [dx,dy]=directions[e.key],step=e.shiftKey?48:16;
-  moved=true;trigger.classList.remove("in-hand");close();position(x+dx*step,y+dy*step);rollY+=dx*.35;rollX+=dy*.35;
+  manualAt=scrollY;moved=true;trigger.classList.remove("in-hand");close();position(x+dx*step,y+dy*step);rollY+=dx*.35;rollX+=dy*.35;
  });
  // An original, irregular mineral: continuous surface, fine grain and diffuse lighting.
  const verts=[],faces=[],n=28,steps=14;
@@ -126,7 +172,7 @@ export function mountStone(header,nav){
   const dt=Math.min(.08,(now-prev)/1000);prev=now;
   if(!reduced.matches&&!drag?.moving){rollX+=dt*(panel.hidden ? .14 : .05);rollY+=dt*(panel.hidden ? .27 : .08);rollZ+=dt*.075}
   const bump=reduced.matches?0:Math.max(0,1-(now-lastClick)/380)*Math.sin(Math.min(1,(now-lastClick)/380)*Math.PI)*5;
-  const pts=verts.map(v=>rot(v,rollX,rollY,rollZ));const dark=document.body.classList.contains('night');
+  const pts=verts.map(v=>rot(v,rollX,rollY,rollZ+travel));const dark=document.body.classList.contains('night');
   const base=dark?[124,151,236]:[44,64,111],paper=dark?[25,34,53]:[237,241,250];
   const S=pxSize*.382,cx=pxSize/2,cy=pxSize/2-2-bump;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,pxSize,pxSize);

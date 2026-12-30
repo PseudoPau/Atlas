@@ -90,3 +90,18 @@ html.cover-study #top .atlas-signature .career-links a{color:var(--ink)}
  html.cover-study #top #hero-title{text-shadow:none}
  html.cover-study #top #map-viewport{height:clamp(320px,78vw,640px);border:1px solid var(--line)}
 }
+
+/* Full-view line weight is independent of scene scale. */
+.study-title-zh{display:none}
+html.cover-study #top .map-piece :is(path,rect,line,ellipse,circle,polyline,polygon)[stroke]:not([stroke="none"]){vector-effect:non-scaling-stroke}
+@media(min-width:1000px) and (min-aspect-ratio:6/5){
+ html.cover-study .atlas-cover{grid-template-columns:clamp(245px,24vw,390px) minmax(0,1fr);column-gap:clamp(18px,1.9vw,34px)}
+ html.cover-study:lang(zh) #top #hero-title{font-size:clamp(43px,4.4vw,71px);line-height:1.06;letter-spacing:-.058em}
+ html.cover-study:lang(zh) #top #hero-title>:not(.study-title-zh){display:none}
+ html.cover-study:lang(zh) #top .study-title-zh{display:block!important}
+ html.cover-study #top .atlas-signature p{font-size:15px}
+ html.cover-study .cover-index-study .map-projects button{font-size:13px;min-height:33px}
+ html.cover-study #top .cover-index-study .field-topics>div{font-size:14px}
+ html.cover-study #top #map-viewport{background-size:clamp(52px,5vw,80px) clamp(52px,5vw,80px)}
+ html.cover-study #top .masterplan-canvas{inset:5px}
+}

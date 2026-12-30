@@ -87,7 +87,7 @@ function applyStatic() {
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   document.body.dataset.lang = lang;
   const summary=$('#masterplan summary');
-  if(summary)summary.textContent=lang==='en'?'Places':'场所索引';
+  if(summary){const moved=!!document.querySelector('.cover-index-study');summary.textContent=lang==='en'?(moved?'More places':'Places'):(moved?'更多场所':'场所索引');}
   $('#map-projects').setAttribute('aria-label',lang==='en'?'Places':'场所');
   document.title = 'Atlas — ' + t('hero.title');
   for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);

@@ -285,7 +285,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
  html:lang(en) #top #hero-title{font-size:clamp(39px,9.3cqi,74px)}
 }
 </style>
-<link rel="stylesheet" href="./design/atlas-next/cover-study.css?v=20261230">
+<link rel="stylesheet" href="./design/atlas-next/cover-study.css?v=20261230b">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -299,7 +299,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
   <main>
     <div class="atlas-cover" id="top">
       <div class="hero-title-block">
-        <h1 id="hero-title"><span class="title-first"><span data-i18n="hero.first">一个不断展开的</span><svg class="title-hat" aria-hidden="true" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span></h1>
+        <h1 id="hero-title"><span class="title-first"><span data-i18n="hero.first">一个不断展开的</span><svg class="title-hat" aria-hidden="true" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span><span class="study-title-zh" style="display:none">一个不断<br>展开的世界<span class="title-star" aria-hidden="true">✳</span></span></h1>
       </div>
       <aside class="atlas-signature">
         <div class="career-identity"><strong><span class="cn">张蔚</span><span class="us">Wei Zhang</span></strong><span class="career-role"><span class="cn">产品经理</span><span class="us">Product Manager</span></span></div>
@@ -345,11 +345,11 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
       projects=document.querySelector('#map-projects'), threads=index.querySelector('.field-topics');
       const rail=document.createElement('aside');rail.className='cover-index-study';rail.innerHTML='<section class="study-place-group"><h2><span class="cn">场所索引</span><span class="us">Places</span></h2></section>';
       const title=rail.querySelector('.study-place-group');
-      const oldSummary=summary.innerHTML;
+      const summaryText=()=>summary.textContent=document.documentElement.lang.startsWith('en')?(mq.matches?'More places':'Places'):(mq.matches?'更多场所':'场所索引');
       function arrange(){if(mq.matches){
-        cover.append(rail);title.append(projects);rail.append(threads);summary.innerHTML='<span class="cn">更多场所</span><span class="us">More places</span>';
+        cover.append(rail);title.append(projects);rail.append(threads);summaryText();
       }else{
-        index.prepend(projects);index.append(threads);rail.remove();summary.innerHTML=oldSummary;
+        index.prepend(projects);index.append(threads);rail.remove();summaryText();
       }}
       arrange();mq.addEventListener('change',arrange);
     })();
@@ -465,7 +465,7 @@ select(0)
 </script>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=cover-study-1230').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=cover-study-1230b').catch(error => console.error(error));
     }
   </script>
 </body>

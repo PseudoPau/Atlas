@@ -257,7 +257,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     if(cube.mode==='parked' && advancing && !drag && !preview && !card.matches(':hover,:focus-within') &&
        !document.querySelector('dialog[open],.place-directory[open]')){
       restSeconds+=Math.min(.25,elapsed);
-      if(restSeconds>=15){clearSelection();rejoinRiver();hint('map.cubeReturn');}
+      if(restSeconds>=15){if(pinned===null)clearSelection();rejoinRiver();hint('map.cubeReturn');}
       else if(restSeconds>=10&&!show)playShow('sleep');
     }
     if(show&&show!=='sleep'&&visible){showTime+=dt;if(showTime> (show==='flex'?1.6:.65))resetShow();}
@@ -294,6 +294,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   $('#map-labels').append(leaderLayer);
   function stopRide(visit=false){resumeRide=visit&&(following||resumeRide);fieldIntro=0;following=false;$('#map-ride').setAttribute('aria-pressed','false');}
   const card=$('#map-card');
+  const mark=document.createElement('div');mark.className='site-mark';mark.hidden=true;host.append(mark);
+  lifetime.signal.addEventListener('abort',()=>mark.remove());
   const cardLeader=document.createElementNS(NS,'path');
   cardLeader.classList.add('field-card-leader');leaderLayer.append(cardLeader);
   const cardAnchor=document.createElementNS(NS,'circle');
@@ -319,9 +321,12 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   }
   listen(card,'pointerleave',leavePreview);
   listen(card,'focusout',leavePreview);
+  listen(host,'click',e=>{if(!suppressClick&&!e.target.closest('.map-interactive,.field-card,button,.map-traveler,.map-fire'))clearSelection()});
   function bindPreview(scene,index){
+    scene.setAttribute('role','button');scene.setAttribute('tabindex','0');scene.setAttribute('aria-label',placeName(index));
+    listen(scene,'keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();scene.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
     for(const event of ['pointerenter','pointermove'])listen(scene,event,e=>{
-      if(e.pointerType==='touch'||e.buttons||drag||hoverIndex===index||card.matches(':focus-within'))return;
+      if(pinned!==null||e.pointerType==='touch'||e.buttons||drag||hoverIndex===index||card.matches(':focus-within'))return;
       cancelTimers();hoverIndex=index;
       if(index===active)return;
       openTimer=setTimeout(()=>{
@@ -334,8 +339,10 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   function setActive(index,transient=false) {
     cancelTimers();preview=transient;
     if(!preview)pinned=index;
+    card.classList.toggle('locked',pinned!==null);
+    labelScenes.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===pinned)));
     labelLayoutDirty=true;
-    active=index;
+    active=index;mark.hidden=index===null;mark.classList.toggle("locked",pinned!==null);
     scenes.forEach((scene,i)=>{scene.classList.toggle('map-active',i===index);if(i===index)scene.classList.remove('map-clicked');});
     labels.slice(0,projects.length).forEach((label,i)=>label.setAttribute('aria-pressed',String(i===index)));
     chips.forEach((chip,i)=>chip.setAttribute('aria-pressed',String(i===index)));
@@ -343,7 +350,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       card.hidden=true;cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');
     }else{
       const stop=stops[index];
-      $('#map-card-number').textContent='';
+      $('#map-card-number').textContent=preview?'':tr('✓ 已选中','✓ Selected');
       $('#map-card-type').textContent=en?stop[0]:stop[1].toUpperCase();
       $('#map-focus-title').textContent=placeName(index);
       $('#map-focus-summary').textContent=stop[en?3:2];
@@ -375,8 +382,10 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   function positionCard(rect,box,obstacles,notes){
     if(active===null)return null;
     if(box.right<0||box.left>rect.width||box.bottom<0||box.top>rect.height){
-      card.style.visibility='hidden';cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');return null;
+      mark.hidden=true;card.style.visibility='hidden';cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');return null;
     }
+    mark.hidden=false;
+    Object.assign(mark.style,{left:box.left+'px',top:box.top+'px',width:(box.right-box.left)+'px',height:(box.bottom-box.top)+'px'});
     const w=card.offsetWidth,h=card.offsetHeight;
     const cx=(box.left+box.right)/2,cy=(box.top+box.bottom)/2;
     const candidates=[];
@@ -419,7 +428,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   function focus(index) {
     if(active===index&&!preview){clearSelection();$('#map-hint').textContent=t('map.free');return;}
     stopRide(true);setActive(index);if(projects[index].id!=='stage')onSelect(index);clickMark(scenes[index]);
-    const scene=scenes[index];framePlace(scene);
+    const scene=scenes[index];
     approachScene(scene);
     $('#map-hint').textContent=t('map.focus',{title:placeName(index)});
     invalidate();
@@ -466,7 +475,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     if(suppressClick)return;
     const [,name,action,english]=activities.find(a=>a[0]===id);
     const scene=gameNodes[id];
-    stopRide(true);clearSelection();
+    stopRide(true);setActive(labelScenes.indexOf(scene));
     if(locate)framePlace(scene);
     if(id==='11')toggleFire();
     else {play[name]?.(event?rootPoint(event):null);approachScene(scene);}
@@ -695,7 +704,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     tickCube(dt,elapsed);lightGrid(now);riverNote();
     host.classList.toggle('cube-motion-paused',!cube.running);
     if(fieldIntro>0&&visible&&cube.running)fieldIntro=Math.max(0,fieldIntro-dt);
-    if(following && fieldIntro<=0 && !preview && hoverIndex===null && !indicatedScenes.size && !drag && !reduced.matches){
+    if(following && pinned===null && fieldIntro<=0 && !preview && hoverIndex===null && !indicatedScenes.size && !drag && !reduced.matches){
       const w=1390,h=w*1120/1500;
       target={w,h,x:clamp(target.x,Math.max(0,Math.min(110,cubePoint.x-.73*w)),Math.min(110,Math.max(0,cubePoint.x-.27*w))),
         y:clamp(target.y,Math.max(0,Math.min(1120-h,cubePoint.y-.73*h)),Math.min(1120-h,Math.max(0,cubePoint.y-.27*h)))};

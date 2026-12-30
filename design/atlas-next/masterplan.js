@@ -629,6 +629,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   }
   captureAnchors();
   let previousView='';
+  const discover=document.documentElement.classList.contains('cover-stone');
+  let suggested=[];
   function updateLabels() {
     const view=svg.getAttribute('viewBox');
     if(!labelLayoutDirty && previousView===view)return;
@@ -651,8 +653,24 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const cardBounds=active===null?null:positionCard(rect,localBox(labelScenes[active]),obstacles,notes);
     if(cardBounds)obstacles.push(cardBounds);
     const indicated=Array.from(indicatedScenes).pop();
+    const guides=new Set();
+    if(discover&&!indicated&&active===null&&!drag){
+      const cx=m.e-rect.left+cubePoint.x*m.a,cy=m.f-rect.top+cubePoint.y*m.d;
+      const options=labelScenes.map((scene,i)=>{
+        const b=localBox(scene),x=(b.left+b.right)/2,y=(b.top+b.bottom)/2;
+        return {i,x,y,d:Math.hypot(x-cx,y-cy)-(suggested.includes(i)?64:0)};
+      }).filter(o=>o.x>60&&o.x<rect.width-60&&o.y>55&&o.y<rect.height-35).sort((a,b)=>a.d-b.d);
+      const first=options[0];
+      if(first){
+        guides.add(first.i);
+        const second=options.find(o=>Math.hypot(o.x-first.x,o.y-first.y)>Math.min(300,rect.width*.32));
+        if(second&&rect.width>720)guides.add(second.i);
+      }
+      suggested=[...guides];
+    }
     labelScenes.forEach((scene,i)=>{
-      if(scene!==indicated || (i===active&&cardBounds)){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
+      if(discover)labels[i].classList.toggle('map-guide',guides.has(i));
+      if((scene!==indicated&&!guides.has(i)) || (i===active&&cardBounds)){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
       const box=localBox(scene);
       const x=(box.left+box.right)/2,y=box.top;
       labels[i].hidden=box.right<8||box.left>rect.width-8||box.bottom<55||box.top>rect.height-8;

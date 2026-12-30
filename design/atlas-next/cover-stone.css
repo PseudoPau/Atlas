@@ -208,3 +208,31 @@ html.cover-stone #work #work-list .plates{
 }
 @keyframes atlas-drawing-in{from{opacity:.25;transform:translateY(9px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){html.cover-stone #work #work-list .plate-key{transition:none}}
+
+html.cover-stone .stone-cue{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 12px/1.5 var(--sans);background:var(--paper);color:var(--blue);padding:0 4px;pointer-events:none}
+html.cover-stone:lang(en) .stone-cue .cn,html.cover-stone:not(:lang(en)) .stone-cue .us{display:none}
+html.cover-stone #top #map-viewport{border:0;background-color:color-mix(in srgb,var(--blue) 3%,var(--paper));background-image:radial-gradient(circle,color-mix(in srgb,var(--blue) 13%,transparent) .7px,transparent .9px);background-size:20px 20px}
+html.cover-stone #top #masterplan .map-toolbar{border:0}
+html.cover-stone #top #map-labels .map-guide{background:var(--blue);color:var(--paper);border:0;padding:5px 9px;cursor:pointer;font:500 13px/1.4 var(--sans)}
+html.cover-stone #top #map-labels .map-guide:before{background:var(--hot);border:none;width:6px;height:6px;border-radius:50%}
+html.cover-stone #top #map-labels .map-guide:hover{background:var(--hot)}
+html.cover-stone :is(#work,#about,#journal),html.cover-stone #work #workshop{border-top:0}
+html.cover-stone #work #workshop{padding-top:0}
+html.cover-stone #work .recent-projects{margin-bottom:calc(var(--section-gap)*1.5)}
+html.cover-stone :is(#work,#about,#journal){padding-block:calc(var(--section-gap)*.78)}
+@media(min-width:960px){
+ html.cover-stone #work .recent-projects,html.cover-stone #work #work-list,html.cover-stone #about,html.cover-stone #journal{
+ display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--field-gap)}
+ html.cover-stone #work .recent-primary{grid-column:1/7}
+ html.cover-stone #work .recent-side{grid-column:8/-1}
+ html.cover-stone #work #work-list .plate-index{grid-area:1/1/2/5}
+ html.cover-stone #work #work-list .plates{grid-area:1/6/2/13}
+ html.cover-stone #about>div:first-child{grid-column:1/5}
+ html.cover-stone #about .about-copy{grid-column:6/-1}
+ html.cover-stone #journal .jp-preview{grid-column:1/5}
+ html.cover-stone #journal .editorial-list{grid-column:6/-1}
+}
+@media(prefers-reduced-motion:no-preference){
+ html.cover-stone #top #map-labels .map-guide:before{animation:atlas-guide 2.4s ease-in-out infinite}
+ @keyframes atlas-guide{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 30%,transparent)}}
+}

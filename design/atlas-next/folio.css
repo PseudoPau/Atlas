@@ -51,3 +51,15 @@ main.journal-article:has(.folio){width:90%}
 @media print{.folio .unit>.folio-plate{position:static}.folio .folio-plate{break-inside:avoid}}
 
 .folio figcaption b{display:inline-block} .folio .unit .copy .text p{color:var(--ink)}
+
+/* Design questions: a text-led seven/five folio within the Atlas grid. */
+.folio.design-questions .unit>.copy{grid-column:1/8}
+.folio.design-questions .unit>.folio-plate{grid-column:8/-1}
+.folio.design-questions :is(.num,.mastline,.part,figcaption b,a:not(.zoom)){color:var(--ink)}
+.folio.design-questions .part{font-size:clamp(18px,1.6vw,22px);font-weight:500;margin:0}
+.folio.design-questions .intro{max-width:39em;margin:0 0 64px}
+.folio.design-questions .plate-note{margin:10px 0 0;color:var(--ink)}
+.folio.design-questions .unit{min-height:min(520px,65vh)}
+.folio.design-questions .folio-plate.pair .zoom+.zoom{margin-top:12px}
+.folio.design-questions .folio-plate.pair img{max-height:26vh}
+@media(max-width:850px){.folio.design-questions .unit{min-height:0}.folio.design-questions .intro{margin-bottom:36px}.folio.design-questions .folio-plate.pair img{max-height:56vh}}

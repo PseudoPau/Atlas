@@ -190,7 +190,7 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
 #top .atlas-signature .career-links a{font-size:13px;color:var(--muted)}
 #top .atlas-signature .career-links a:hover{color:var(--ink)}
 #work .section-heading{margin-bottom:clamp(28px,3vw,44px)}
-.selected-work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-gap);margin-bottom:clamp(58px,7vw,100px)}
+.selected-work-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid-gap);margin-bottom:clamp(58px,7vw,100px)}
 .selected-work-item{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 0 22px}
 .selected-work-type{font:var(--meta);color:var(--muted)}
 .selected-work-name{display:flex;justify-content:space-between;align-items:baseline;width:100%;font:500 clamp(27px,2.7vw,43px)/1.15 var(--sans);letter-spacing:-.04em}
@@ -204,6 +204,9 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
  #top #hero-title{font-size:12.8cqi}
  html:lang(en) #top #hero-title{font-size:12cqi}
  #top .atlas-signature{width:clamp(265px,23vw,350px);box-shadow:0 0 0 8px var(--paper)}
+}
+@media(min-width:761px) and (max-width:1080px){
+ .selected-work-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
 }
 @media(max-width:760px){
  .selected-work-grid{grid-template-columns:1fr;gap:14px;margin-bottom:48px}
@@ -286,6 +289,11 @@ html:lang(zh) :is(.header,.selected-work-grid,.workshop-heading) .en{display:non
           <span class="selected-work-type"><span class="zh">AI Agent · 交互实验</span><span class="en">AI Agent · Interaction Experiment</span></span>
           <span class="selected-work-name">What If<span aria-hidden="true">↗</span></span>
           <span class="selected-work-summary"><span class="zh">探索 AI 的主动分享与个体化创造能力。</span><span class="en">Exploring proactive knowledge sharing and personalized creation.</span></span>
+        </a>
+        <a class="selected-work-item" href="https://pseudopau.github.io/graybox/" target="_blank" rel="noopener noreferrer">
+          <span class="selected-work-type"><span class="zh">AI · 空间创作研究</span><span class="en">AI · Spatial Design Research</span></span>
+          <span class="selected-work-name">Graybox<span aria-hidden="true">↗</span></span>
+          <span class="selected-work-summary"><span class="zh">通过三维世界构建，探索 AI 与人的协同设计和创作。</span><span class="en">Exploring human–AI co-creation through 3D worldbuilding.</span></span>
         </a>
       </div>
       <div class="workshop-heading"><h3><span class="zh">做过的东西</span><span class="en">Things I’ve Made</span></h3><span>Workshop</span></div>

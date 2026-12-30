@@ -1,4 +1,4 @@
-import {createMasterplan} from './roam-overview.js?v=5';
+import {createMasterplan} from './roam-overview.js?v=6';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=manifesto-1230';
 
@@ -370,6 +370,7 @@ const series=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
   const layoutPoint=[[6,23,14],[27,7,8],[44,13,14],[69,7,11],[84,39,10],[20,49,12],[41,48,14],[64,39,10],[8,66,7],[58,76,13],[76,78,13]][i];
   if(layoutPoint)['--x','--y','--w'].forEach((k,n)=>plate.style.setProperty(k,layoutPoint[n]+'%'));
   plate.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'">'+svg+'</svg>';
+  const hint=element('span',label+' ↗','etch-hint');plate.append(hint);
   for(const a of [plate,key]){
    a.append(element('i',num),element('b',name),element('small',label));
    for(const ev of ['pointerenter','pointerleave','focus','blur'])a.addEventListener(ev,()=>{

@@ -394,6 +394,35 @@ html.cover-stone footer #contact.social a{margin:0;font:500 clamp(15px,1.25vw,21
 .survey-word .rider{offset-path:path('M5 222L84 12H137L202 12H391V53H320V222H409V12H455V181H552V222L636 12H689L769 222L775 153C780 251 961 249 961 156C961 83 827 102 827 69C827 35 906 36 909 76H955');offset-anchor:center;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.survey-word .rider{animation:cross-atlas 25s linear infinite alternate}.survey-word .rings{transition:opacity .28s}.survey-word:hover .rider{animation-play-state:paused}}
 @keyframes cross-atlas{to{offset-distance:100%}}
+
+html.cover-stone #top #masterplan #masterplan-art .map-interactive{opacity:1!important;--poi-fill:color-mix(in srgb,var(--blue) 4%,var(--paper));--poi-line:color-mix(in srgb,var(--blue) 58%,var(--paper))}
+html.cover-stone #top #masterplan #masterplan-art .map-interactive:is(.map-hover,.map-active){--poi-fill:var(--blue);--poi-line:var(--paper);filter:url(#roam-rim)!important}
+html.cover-stone #top #masterplan #masterplan-art .map-interactive .atlas-face{fill:var(--poi-fill)!important;fill-opacity:1!important}
+html.cover-stone #top #masterplan #masterplan-art .map-interactive .atlas-edge{stroke:var(--poi-line)!important;stroke-opacity:1!important}
+#masterplan-art .map-interactive :is(.atlas-face,.atlas-edge){transition:none!important;opacity:1!important}
+#top .river-margin{display:none}
+@media(min-width:1150px){
+ #top .river-margin{display:block;position:absolute;top:64%;right:1.6vw;white-space:pre;text-align:right;font:11px/1.5 var(--mono);color:var(--blue);pointer-events:none}
+ #top .river-margin:after{content:"";display:block;width:52px;height:5px;margin:5px 0 0 auto;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10px);border-bottom:1px solid}
+}
+@media(pointer:fine) and (hover:hover){
+ html.cover-stone body,html.cover-stone #map-viewport,html.cover-stone #map-viewport svg *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2230%22%20height%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%232946b6%22%20stroke-width%3D%221.6%22%3E%3Cg%20stroke%3D%22white%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M4%2015H12M18%2015H26M15%204V12M15%2018V26%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M4%2015H12M18%2015H26M15%204V12M15%2018V26%22%2F%3E%3C%2Fsvg%3E") 15 15,crosshair!important}
+ html.cover-stone body :is(a,button,summary,[role=button],.map-interactive,.recent-primary),html.cover-stone body :is(a,button,summary,[role=button],.map-interactive,.recent-primary) *,html.cover-stone #map-viewport svg .map-interactive *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2230%22%20height%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%232946b6%22%20stroke-width%3D%221.6%22%3E%3Cg%20stroke%3D%22white%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M7%2023L23%207H10M23%207V20%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M7%2023L23%207H10M23%207V20%22%2F%3E%3C%2Fsvg%3E") 15 15,pointer!important}
+ html.cover-stone body .stone-trigger,html.cover-stone body .stone-trigger *{cursor:grab!important}
+ html.cover-stone #map-viewport.map-dragging *,html.cover-stone body .stone-trigger:active *{cursor:grabbing!important}
+ html.cover-stone .atlas-crosshair .axis-point{display:none}
+}
+html.cover-stone #work #work-list .plate .etch-hint{display:none}
+@media(min-width:761px){
+ html.cover-stone #work #work-list .plate{transition:opacity .18s}
+ html.cover-stone #work #work-list:has(.lit) .plate:not(.lit){opacity:.38}
+ html.cover-stone #work #work-list .plate.lit{z-index:5}
+ html.cover-stone #work #work-list .plate.lit .etch-hint{display:block;position:absolute;left:50%;top:100%;transform:translate(-50%,7px);background:var(--blue);color:var(--paper);font:500 13px/1.4 var(--sans);white-space:nowrap;padding:4px 8px;pointer-events:none}
+}
+html.cover-stone #journal .editorial-list .editorial-row:is(:hover,:focus-visible) :is(strong,small b,i){color:var(--hot)!important}
+html.cover-stone #journal .editorial-list .editorial-row:after{background:var(--hot)}
+html.cover-stone #journal .jp-preview a{isolation:isolate;position:relative}
+html.cover-stone #journal .jp-preview a:before{content:'';position:absolute;z-index:-1;left:16%;right:16%;top:48%;bottom:19%;background:radial-gradient(var(--blue) .8px,transparent 1px) 0 0/5px 5px;mask-image:linear-gradient(transparent,#000);opacity:.28;pointer-events:none}
 </style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -407,10 +436,10 @@ html.cover-stone footer #contact.social a{margin:0;font:500 clamp(15px,1.25vw,21
   <main>
     <div class="atlas-cover" id="top">
       <div class="hero-title-block">
-        <h1 id="hero-title"><span class="title-first"><span data-i18n="hero.first">一个不断展开的</span><svg class="title-hat" aria-hidden="true" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span><span class="study-title-zh" style="display:none">一个不断<br>展开的世界<span class="title-star" aria-hidden="true">✳</span></span></h1><div class="roam-byline"><span class="zh">张蔚　产品经理</span><span class="en">Wei Zhang · Product Manager</span><small>3D × AI × HCI</small></div>
+        <h1 id="hero-title"><span class="title-first"><span data-i18n="hero.first">一个不断展开的</span><svg class="title-hat" aria-hidden="true" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span><span class="study-title-zh" style="display:none">一个不断<br>展开的世界<span class="title-star" aria-hidden="true">✳</span></span></h1><div class="roam-byline"><span class="zh">张蔚　World Builder</span><span class="en">Wei Zhang · World Builder</span><small>3D × AI × HCI</small></div>
       </div>
       <aside class="atlas-signature">
-        <div class="career-identity"><strong><span class="cn">张蔚</span><span class="us">Wei Zhang</span></strong><span class="career-role"><span class="cn">产品经理</span><span class="us">Product Manager</span></span></div>
+        <div class="career-identity"><strong><span class="cn">张蔚</span><span class="us">Wei Zhang</span></strong><span class="career-role">World Builder</span></div>
         <p><span class="cn">曾在 D5 负责一款<span style="white-space:nowrap">从 0 到 1</span> 的三维建模工具。</span><span class="us">I helped build a 3D modeling tool from scratch at D5.</span></p>
         <p class="atlas-open"><span class="cn">正在寻找 AI 产品经理机会</span><span class="us">Open to AI product roles</span></p>
         
@@ -467,7 +496,7 @@ html.cover-stone footer #contact.social a{margin:0;font:500 clamp(15px,1.25vw,21
       <div class="recent-projects">
         <article class="recent-primary" aria-labelledby="create-name">
           <div class="recent-project-head">
-            <a class="recent-project-name create-route" id="create-name" href="./work/create/">Create<span aria-hidden="true">↗</span></a>
+            <a class="recent-project-name create-route" id="create-name" href="./work/create/">Create</a>
             <span class="recent-meta"><span class="zh">D5 · 产品经理 · 2026.03–11</span><span class="en">D5 · Product Manager · Mar–Nov 2026</span></span>
           </div>
           <p class="recent-summary"><span class="zh">从 0 到 1 参与三维建模工具的研发，负责建模工具体系、几何编辑规则与交互设计，参与产品迭代及 AI 能力验证。</span><span class="en">Helped build a 3D modeling tool from 0 to 1, defining modeling tools, geometry-editing rules and interactions, and contributing to product iteration and AI capability evaluation.</span></p>
@@ -578,9 +607,9 @@ select(0)
 </script>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/roam-etch.js?v=5').catch(error => console.error(error));
+      import('./design/atlas-next/roam-etch.js?v=6').catch(error => console.error(error));
     }
   </script>
-<script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/roam-field.js?v=3');</script>
+<script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/roam-field.js?v=6');</script>
 </body>
 </html>

@@ -5,8 +5,8 @@ if(root.classList.contains('cover-field')){
  const nav=document.createElement('nav');nav.className='field-nav';nav.setAttribute('aria-label','Page sections');
  nav.innerHTML=[
   ...(root.classList.contains('cover-stone')?[['top','地图','Map']]:[]),
-  ['work','近期项目','Work'],['workshop','Workshop','Workshop'],
-  ['about','Manifesto','Manifesto'],['journal','Journal','Journal']
+  ['work','近期项目','Work'],['workshop','做过的东西','Workshop'],
+  ['about','复杂性宣言','Manifesto'],['journal','最近在想','Journal']
  ].map(([id,zh,en])=>`<a href="#${id}"><span class="field-zh">${zh}</span><span class="field-en">${en}</span></a>`).join('');
  header.insertBefore(nav,header.querySelector('.header-utilities'));
  if(root.classList.contains('cover-stone'))import('./roam-stone.js?v=3').then(({mountStone})=>mountStone(header,nav));
@@ -30,7 +30,7 @@ if(root.classList.contains('cover-field')){
  cross.innerHTML='<i class="axis-x"></i><i class="axis-y"></i><i class="axis-point"></i>';document.body.append(cross);
  const pointer=matchMedia('(pointer:fine) and (hover:hover)'),motion=matchMedia('(prefers-reduced-motion:reduce)');
  let tx=-20,ty=-20,x=-20,y=-20,frame=0,shown=false;
- function draw(){frame=0;const k=motion.matches?1:.38;
+ function draw(){frame=0;const k=1;
  x+=(tx-x)*k;y+=(ty-y)*k;
  if(Math.abs(tx-x)<.2)x=tx;if(Math.abs(ty-y)<.2)y=ty;
  cross.style.setProperty('--cx',x.toFixed(2)+'px');cross.style.setProperty('--cy',y.toFixed(2)+'px');

@@ -49,43 +49,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     parts[id]=gameNodes[id]?.querySelector('#'+part);
   }
   const scenes=projects.map(project=>svg.querySelector(`#${sceneIDs[project.id]}`));
-  // Selection is semantic, not a blanket inversion of every filled path.
-  // Primary solids may reverse; broad terrain, platforms and water stay light.
-  // Unlisted groups are context, including figures, trees and vehicles.
-  const negativeScopes={
-    sitescout:{solid:['#balloon > rect'],soft:['#balloon']},
-    eveneedle:{soft:['#eveneedle-art']},
-    'spatial-canvas':{solid:['#stage'],soft:['#tiered-seating']},
-    createjunior:{solid:['#workbenches'],soft:['#workshop-floor']},
-    aicad:{solid:['#dish','#antenna-support'],soft:['#foundation']},
-    graybox:{solid:['#tractor-copy-2'],soft:['#quarry-terraces','#mountain-contours']},
-    'what-if':{solid:['#production-buildings']},
-    spark:{solid:['#radial-ride ellipse[rx="12"]'],soft:['#radial-ride']},
-    morphogenesis:{solid:['#waterfowl'],soft:['#pond']}
-  };
-  // Record these roles before the original SVG IDs are namespaced.
-  projects.forEach((project,index)=>{
-    const scene=scenes[index],scope=negativeScopes[project.id]??{};
-    if(!scene)return;
-    scene.dataset.atlasPlace=project.id;
-    for(const role of ['soft','solid'])for(const selector of scope[role]??[]){
-      for(const node of scene.querySelectorAll(selector))node.dataset.negativeScope=role;
-    }
-    // SiteScout: leave the entire field on paper; the balloon is the focal point.
-    if(project.id==='sitescout'){
-      const envelope=scene.querySelector('#balloon > path[fill="var(--map-paper)"]');
-      envelope?.style.setProperty('--atlas-negative-fill','32%');
-    }
-    // Graybox: group the quarry into two broad tonal masses, preserving
-    // the nested geometry without making each terrace a separate color.
-    if(project.id==='graybox'){
-      const tones=[18,18,44,44,44];
-      scene.querySelectorAll('#quarry-terraces > polygon').forEach((face,i)=>{
-        const tone=tones[i]??44;
-        face.style.setProperty('--atlas-negative-fill',tone+'%');
-      });
-    }
-  });
+  scenes.forEach((s,i)=>s.dataset.atlasPlace=projects[i].id);
   const en=document.documentElement.lang==='en';
   const tr=(zh,english)=>en?english:zh;
   // Locations follow the drawings. Their collections can overlap.
@@ -126,6 +90,9 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
   svg.removeAttribute('width');svg.removeAttribute('height');
   $('#masterplan-canvas').append(svg);
+  const inkFilter=document.createElementNS(NS,'defs');
+  inkFilter.innerHTML='<filter id="roam-rim" x="-20%" y="-25%" width="140%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="outline"/><feFlood flood-color="var(--blue)" result="ink"/><feComposite in="ink" in2="outline" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+  svg.prepend(inkFilter);
   const traveler=document.createElementNS(NS,'g');
   traveler.classList.add('map-traveler');
   traveler.innerHTML=`
@@ -200,28 +167,9 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     const inherited=(shape,key)=>{for(let p=shape;p&&p!==svg;p=p.parentElement){if(p.hasAttribute(key))return p.getAttribute(key);}return null;};
     for(const shape of [...scene.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse,use')]){
       if(shape===hit||shape.closest('[data-layer]'))continue;
-      const scope=shape.closest('[data-negative-scope]')?.dataset.negativeScope || 'solid';
-      if(!scope)continue;
-      const style=getComputedStyle(shape),width=parseFloat(style.strokeWidth),alpha=parseFloat(style.fillOpacity);
-      const hasStroke=style.stroke!=='none'&&Number.isFinite(width)&&width>0&&parseFloat(style.strokeOpacity)>0;
-      const fillRole=inherited(shape,'fill');
-      const hasFill=!['line','polyline'].includes(shape.localName)&&Boolean(fillRole)&&fillRole!=='none'&&fillRole!=='transparent'&&style.fill!=='none'&&alpha>0;
-      // Closed or explicitly filled artwork only. The source already defines
-      // its actual face, so we never close a contour or add a background.
-      const dark=fillRole==='var(--map-strong)';
-      const solid=scope==='solid'&&hasFill&&alpha>=.7;
-      const soft=hasFill&&!dark&&!solid;
-      if(soft)shape.classList.add('map-negative-soft');
-      if(solid)shape.classList.add(dark?'map-negative-dark':'map-negative-face',...(fillRole==='var(--map-wash)'?['map-negative-shaded']:[]));
-      if(hasStroke){
-        shape.style.setProperty('--atlas-emphasis-width',String(width));
-        shape.classList.add('map-negative-emphasis');
-        if(scope==='solid'){
-          const lightFace=solid&&!dark;
-          shape.classList.add(lightFace?'map-negative-face-edge':'map-negative-line');
-          // Stroke and fill stay on one moving SVG element.
-        }
-      }else if(solid&&dark)shape.classList.add('map-negative-dark-dot');
+      const fill=inherited(shape,'fill'),stroke=inherited(shape,'stroke'),style=getComputedStyle(shape);
+      if(fill && fill!=='none'&&fill!=='transparent'&&!['line','polyline'].includes(shape.localName)&&parseFloat(style.fillOpacity)>0)shape.classList.add('atlas-face');
+      if(stroke&&stroke!=='none'&&parseFloat(style.strokeOpacity)>0)shape.classList.add('atlas-edge');
     }
     let leaveTimer;
     const hovered=new Set(),focused=new Set();
@@ -704,14 +652,30 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       if(now-(history.get(scene)??-Infinity)<15000)continue;
       const part=scene.querySelector('[data-original-id=balloon],[data-original-id=dish],[data-original-id=stage],.map-fire-flame');
       if(games[key]&&play[games[key]])play[games[key]](null);
+      else if(part?.dataset.originalId==='balloon'){lift=now;}
       else if(part){
-        const prop=part.dataset.originalId==='balloon'?{translate:['0 0','0 -10px','0 0']}:part.dataset.originalId==='dish'?{rotate:['0deg','-10deg','0deg']}:{opacity:[1,.32,1]};
+        const prop=part.dataset.originalId==='dish'?{rotate:['0deg','-10deg','0deg']}:{opacity:[1,.32,1]};
         part.style.transformBox='fill-box';part.style.transformOrigin='center bottom';part.animate(prop,{duration:1250,easing:'ease-in-out'});
       }else continue;
       history.set(scene,now);lastAction=now;break;
     }
   }
+  const balloon=svg.querySelector('[data-original-id=balloon]');
+  let lift=-Infinity;
+  const margin=document.createElement('aside');margin.className='river-margin';margin.setAttribute('aria-hidden','true');
+  host.closest("#top").append(margin);lifetime.signal.addEventListener('abort',()=>margin.remove());
+  let lastMargin=-1;
   function frame(now) {
+    if(balloon&&Number.isFinite(lift)){
+      const t=Math.min(1,(now-lift)/1600);
+      balloon.setAttribute('transform','translate(0 '+(-19*Math.sin(Math.PI*t)**2)+')');
+      if(t===1)lift=-Infinity;
+    }
+    if(now-lastMargin>180){
+      lastMargin=now;
+      const xy=n=>String(Math.round(n)).padStart(4,'0');
+      margin.textContent='X '+xy(cubePoint.x)+'\nY '+xy(cubePoint.y)+'\n\n'+(cube.mode==='river'?Math.round(progress*100)+'%':'·');
+    }
     request=undefined;
     const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05);last=now;
     tickCube(dt,elapsed);lightGrid(now);riverNote();

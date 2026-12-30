@@ -288,7 +288,47 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
 <link rel="stylesheet" href="./design/atlas-next/cover-study.css?v=20261230c">
 <link rel="stylesheet" href="./design/atlas-next/cover-field.css?v=20261230c">
 <link rel="stylesheet" href="./design/atlas-next/roam.css?v=4">
-</head>
+<style id="roam-spacing">
+html:lang(zh) .roam-byline .en,html:lang(en) .roam-byline .zh{display:none}
+.roam-byline{font:500 16px/1.45 var(--sans);margin-top:12px;color:var(--ink)}
+.roam-byline small{display:block;font:400 13px/1.6 var(--sans);color:var(--muted)}
+@media(min-width:1100px){
+ html.cover-stone #top .hero-title-block{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+ html.cover-stone #top #hero-title{width:auto;max-width:73%}
+ .roam-byline{flex:none;text-align:right;margin:0;font-size:clamp(18px,1.4vw,21px)}
+ html.cover-stone #top #masterplan{width:min(75vw,1260px);margin:0;position:relative;left:min(1.5vw,30px)}
+ html.cover-stone #work .recent-projects{grid-template-columns:52fr 42fr;column-gap:6%}
+ html.cover-stone #work .recent-primary{grid-column:1;gap:10px}
+ html.cover-stone #work .recent-side{grid-column:2;padding-left:0}
+}
+html.cover-stone #work .recent-project-head{flex-direction:column;align-items:flex-start;gap:5px}
+html.cover-stone #work .recent-meta{order:-1}
+@media(min-width:761px){
+ html.cover-stone #work #work-list .plates{background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat;background:none}
+ html.cover-stone #work #work-list .plates:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(var(--blue) 0 100%);mask:radial-gradient(ellipse 4px .7px,#000 90%,transparent) center/10% 20%,radial-gradient(ellipse .7px 4px,#000 90%,transparent) center/10% 20%;opacity:.17}
+}
+html.cover-field #journal .jp-preview{background:transparent;color:var(--blue)}
+html.cover-field #journal .jp-preview :is(a,svg,strong){color:var(--blue)}
+html.cover-field #journal .jp-preview svg{width:86%}
+html.cover-field #journal .editorial-row.selected:not(:hover,:focus-visible) small b{color:inherit}
+html.cover-field #journal .editorial-row:is(:hover,:focus-visible) small b{color:var(--hot)}
+@media(prefers-reduced-motion:no-preference){
+ html.cover-stone #work .recent-side-list>a strong,html.cover-stone #work .recent-primary .recent-project-name{transition:translate .28s cubic-bezier(.2,.8,.2,1)}
+ html.cover-stone #work .recent-side-list>a i{transition:transform .25s .055s}
+ html.cover-stone #journal .editorial-row:is(:hover,:focus-visible) strong{translate:8px 0}
+}
+
+@media(min-width:761px){html.cover-stone #work #work-list .plates .plate:nth-child(1){--x:9%!important;--y:30%!important;--w:14%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(2){--x:25%!important;--y:12%!important;--w:8%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(3){--x:39%!important;--y:11%!important;--w:13%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(4){--x:66%!important;--y:6%!important;--w:11%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(5){--x:76%!important;--y:39%!important;--w:8.5%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(6){--x:22%!important;--y:54%!important;--w:12%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(7){--x:41%!important;--y:37%!important;--w:17%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(8){--x:62%!important;--y:39%!important;--w:10%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(9){--x:13%!important;--y:58%!important;--w:6%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(10){--x:55%!important;--y:80%!important;--w:12%!important}
+html.cover-stone #work #work-list .plates .plate:nth-child(11){--x:74%!important;--y:68%!important;--w:14%!important}}</style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
   <header class="header">
@@ -301,7 +341,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
   <main>
     <div class="atlas-cover" id="top">
       <div class="hero-title-block">
-        <h1 id="hero-title"><span class="title-first"><span data-i18n="hero.first">一个不断展开的</span><svg class="title-hat" aria-hidden="true" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span><span class="study-title-zh" style="display:none">一个不断<br>展开的世界<span class="title-star" aria-hidden="true">✳</span></span></h1>
+        <h1 id="hero-title"><span class="title-first"><span data-i18n="hero.first">一个不断展开的</span><svg class="title-hat" aria-hidden="true" viewBox="0 0 48 34"><path d="M8 24C11 16 16 7 24 6C31 5 37 9 40 14L34 13L32 24Z" fill="#d65c4c" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><path d="M13 19Q19 10 24 10" stroke="#fff" stroke-width=".8" opacity=".55" fill="none" stroke-linecap="round"/><path d="M8 22Q20 24 32 22L33 27Q20 30 7 27Z" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75" stroke-linejoin="round"/><circle cx="41" cy="14" r="3.2" fill="#fffdf8" stroke="var(--blue)" stroke-width=".75"/></svg></span><br><span data-i18n="hero.prefix"></span><em data-i18n="hero.last">世界</em><span class="title-star" aria-hidden="true">✳</span><span class="study-title-zh" style="display:none">一个不断<br>展开的世界<span class="title-star" aria-hidden="true">✳</span></span></h1><div class="roam-byline"><span class="zh">张蔚　产品经理</span><span class="en">Wei Zhang · Product Manager</span><small>D5 Create · <span class="zh">三维建模工具</span><span class="en">3D Modeling</span> 0 → 1</small></div>
       </div>
       <aside class="atlas-signature">
         <div class="career-identity"><strong><span class="cn">张蔚</span><span class="us">Wei Zhang</span></strong><span class="career-role"><span class="cn">产品经理</span><span class="us">Product Manager</span></span></div>
@@ -427,7 +467,7 @@ function select(i){
  const direction=i>active?1:-1
  if(i!==active&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   const drawing=cards[i].querySelector('svg')
-  if(drawing){drawing.getAnimations().forEach(a=>a.cancel());drawing.animate([{opacity:.15,transform:'translateY('+(direction*16)+'px) scale(.965)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.75,.2,1)'})}
+  if(drawing){drawing.getAnimations().forEach(a=>a.cancel());drawing.animate([{clipPath:direction>0?'inset(0 0 95% 0)':'inset(95% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:320,easing:'cubic-bezier(.2,.75,.2,1)'})}
  }
  active=i
  rows.forEach((a,j)=>{a.classList.toggle('selected',i===j);cards[j].hidden=i!==j})

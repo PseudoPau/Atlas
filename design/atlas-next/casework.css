@@ -54,7 +54,7 @@ html:lang(en) [data-locale="zh"],html:lang(zh) [data-locale="en"]{display:none!i
 .case-main .mini-table th{font-weight:600}.case-main .mini-table th:first-child{width:32%}.case-main .mini-table .yes{font-weight:600}.case-main .mini-table .no{color:var(--muted)}
 .case-main .taxonomy{display:grid;gap:0;border-top:1px solid var(--ink);list-style:none;padding:0;margin:0}
 .case-main .taxonomy li{display:grid;grid-template-columns:minmax(85px,1fr) 2fr;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:11px 0;font:var(--note)}
-.case-main .taxonomy b{font-weight:600}.case-main .taxonomy span{color:var(--muted)}
+.case-main .taxonomy b{display:block;font-weight:600}.case-main .taxonomy span{color:var(--muted)}
 .case-main .diagram{display:grid;gap:8px;color:var(--ink);font:var(--note)}
 .case-main .diagram .node{border:1px solid var(--ink);padding:12px;text-align:center}
 .case-main .diagram .node.primary{background:var(--ink);color:var(--paper)}
@@ -63,7 +63,7 @@ html:lang(en) [data-locale="zh"],html:lang(zh) [data-locale="en"]{display:none!i
 .case-main .diagram .node.multi span{padding:8px;border:1px solid var(--line);text-align:left;font:400 13px/1.5 var(--sans)}
 .case-main .case-footer{margin-top:30px;display:flex;justify-content:space-between;gap:16px;font:var(--note)}
 .case-main .case-footer a{font-weight:600}
-.case-site-footer{margin:0 var(--page-gutter);border-top:1px solid var(--line);padding:24px 0 34px;display:flex;justify-content:space-between;font:var(--note);color:var(--muted)}
+.case-site-footer{background:transparent;margin:0 var(--page-gutter);border-top:1px solid var(--line);padding:24px 0 34px;display:flex;justify-content:space-between;font:var(--note);color:var(--muted)}
 @media(max-width:760px){
  .case-site-header{grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:10px 0;min-height:0;height:auto}
  .case-site-header .case-utilities :is(#case-language,#case-theme){min-width:36px;min-height:36px}

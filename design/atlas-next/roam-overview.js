@@ -236,8 +236,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   let preview=false,pinned=null,openTimer,closeTimer,hoverIndex=null;
   let resumeRide=false,restSeconds=0;
   const fieldCover=document.documentElement.classList.contains("cover-field");
-  let fieldIntro=fieldCover&&!document.documentElement.classList.contains('cover-stone')?2.8:0;
-  let active=null,visible=false,following=false,progress=.13;
+  let fieldIntro=3;
+  let active=null,visible=false,following=!reduced.matches,progress=.13;
   let cube={mode:'river',running:playing};
   let cubePoint=river.getPointAtLength(progress*total),journey=null;
   let nearbyScene=null,phase=0,show=null,showTime=0,press=null,holdTimer=null;
@@ -659,6 +659,24 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   svg.prepend(atlasGrid);
   let previousCell='',lastAction=-Infinity;
   const history=new Map();
+  const note=document.createElement('div');
+  note.className='river-caption';note.hidden=true;host.append(note);
+  lifetime.signal.addEventListener('abort',()=>note.remove());
+  function riverNote(){
+    const free=cube.running && cube.mode==='river' && active===null && !drag && !indicatedScenes.size && hoverIndex===null && !reduced.matches;
+    let best=145,idx=-1;
+    if(free)for(const p of sceneCenters){
+      const i=labelScenes.indexOf(p.scene),d=Math.hypot(p.x-cubePoint.x,p.y-cubePoint.y);
+      if(i>=0&&d<best){idx=i;best=d}
+    }
+    note.hidden=idx<0;
+    if(idx<0)return;
+    const b=labelScenes[idx].getBoundingClientRect(),r=host.getBoundingClientRect();
+    const name=placeName(idx);
+    if(note.textContent!==name)note.textContent=name;
+    note.style.left=clamp(b.left+b.width/2-r.left,56,r.width-56)+'px';
+    note.style.top=clamp(b.top-r.top-25,4,r.height-28)+'px';
+  }
   function lightGrid(now){
     const x=Math.floor(cubePoint.x/stepSize),y=Math.floor(cubePoint.y/stepSize),id=x+','+y;
     if(previousCell===id)return;
@@ -696,11 +714,15 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   function frame(now) {
     request=undefined;
     const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05);last=now;
-    tickCube(dt,elapsed);lightGrid(now);
+    tickCube(dt,elapsed);lightGrid(now);riverNote();
     host.classList.toggle('cube-motion-paused',!cube.running);
     if(fieldIntro>0&&visible&&cube.running)fieldIntro=Math.max(0,fieldIntro-dt);
-    if(following&&fieldIntro<=0&&!preview&&hoverIndex===null){const w=fieldCover?940:host.closest(".atlas-cover") ? 810 : 660;target=limit({x:cubePoint.x-w/2,y:cubePoint.y-w*1120/3000,w,h:w*1120/1500});}
-    const ease=reduced.matches?1:.13;
+    if(following && fieldIntro<=0 && !preview && hoverIndex===null && !indicatedScenes.size && !drag && !reduced.matches){
+      const w=1390,h=w*1120/1500;
+      target={w,h,x:clamp(target.x,Math.max(0,Math.min(110,cubePoint.x-.73*w)),Math.min(110,Math.max(0,cubePoint.x-.27*w))),
+        y:clamp(target.y,Math.max(0,Math.min(1120-h,cubePoint.y-.73*h)),Math.min(1120-h,Math.max(0,cubePoint.y-.27*h)))};
+    }
+    const ease=reduced.matches?1:following?(hoverIndex!==null||indicatedScenes.size?0:1-Math.exp(-dt*1.75)):.13;
     let unsettled=false;
     for(const key of ['x','y','w','h']){
       const delta=target[key]-current[key];

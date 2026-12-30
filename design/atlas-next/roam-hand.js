@@ -39,6 +39,33 @@ export function mountStone(header,nav){
  const ease=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
  let travel=0,queued=false,manualAt=0,returning=null,scrollTime=-1000;
  const css=(el,k,v)=>el.style.setProperty('--'+k,v);
+ // Bend both digits in one continuous image, leaving the palm anchored.
+ const fingers=document.createElement('canvas');fingers.width=203;fingers.height=258;
+ const fc=fingers.getContext('2d'),photo=new Image();let palm,openStep=-1;
+ function flex(open){
+   const step=Math.round(open*42);if(!palm||step===openStep)return;
+   openStep=step;fc.clearRect(0,0,203,258);fc.imageSmoothingEnabled=false;
+   for(let i=0;i<203;i++){
+     const lift=step*.82*ease(clamp((i-55)/134,0,1));
+     const mid=133,split=clamp((i-137)/38,0,1)*lift;
+     fc.drawImage(palm,i,0,1,94,i,34-lift,1,94);
+     fc.drawImage(palm,i,94,1,39,i,128-lift,1,39+lift-split);
+     fc.drawImage(palm,i,mid,1,23,i,167+split,1,23+.83*lift-split);
+     fc.drawImage(palm,i,156,1,36,i,190+.83*lift,1,36);
+   }
+ }
+ function loadPhotos(){
+  if(innerWidth<1100)return;
+  const url=(el,p)=>getComputedStyle(el,p).backgroundImage.slice(4,-1).replace(/["']/g,'');
+  if(!photo.src)photo.src=url(hand,'::before');
+  if(!eyeImg.src)eyeImg.src=url(about,'::before');
+ }
+ photo.onload=()=>{
+   palm=document.createElement('canvas');palm.width=203;palm.height=192;
+   const c=palm.getContext('2d');
+   c.clip(new Path2D('M0 0H203V127L197 134L182 128L162 123L141 130L137 144L155 151L168 162L171 178L158 192H0Z'));
+   c.drawImage(photo,0,0);hand.append(fingers);hand.classList.add('flex');schedule();
+ };
  const spring=document.createElement('div');
  spring.className='rock-spring';spring.setAttribute('aria-hidden','true');
  spring.innerHTML='<svg viewBox="0 0 90 96" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 86H78M19 86l-7 7m19-7-7 7m19-7-7 7m19-7-7 7m19-7-7 7m19-7-7 7"/><g class="coil"><path d="M45 86v-9l-18-6 36-10-36-10 36-10-36-10 36-10-18-5v-6"/><path d="M12 6Q45 16 78 6" stroke-width="3"/><circle cx="45" cy="10" r="4" fill="#ff6025" stroke="none"/></g></svg>';
@@ -46,16 +73,16 @@ export function mountStone(header,nav){
  const about=get('#about'),iris=document.createElement('canvas');
  iris.className='tracking-eye';iris.width=197;iris.height=166;iris.setAttribute('aria-hidden','true');
  const eyeImg=new Image(),ec=iris.getContext('2d');let pixels,out,lastLook='';
- const src=getComputedStyle(about,'::before').backgroundImage;
+
  eyeImg.onload=()=>{
    ec.drawImage(eyeImg,0,0);pixels=ec.getImageData(0,0,197,166).data;out=ec.createImageData(197,166);
    about.append(iris);about.classList.add('eye-ready');schedule();
  };
- if(src.startsWith('url('))eyeImg.src=src.slice(4,-1).replace(/["']/g,'');
+ loadPhotos();addEventListener('resize',loadPhotos);
  function look(X,Y,b,v){
    if(!pixels||b.bottom<0||b.top>innerHeight)return;
    const a=Math.atan2(Y-b.top-b.height*.18-9*v,X-10.4*v);
-   const dx=Math.round(Math.cos(a)*5),dy=Math.round(Math.sin(a)*21);
+   const dx=Math.round(Math.cos(a)*5),dy=Math.round(Math.sin(a)*34);
    if(lastLook===dx+','+dy)return;lastLook=dx+','+dy;
    out.data.set(pixels);
    for(let j=36;j<137;j++)for(let i=40;i<145;i++){
@@ -75,7 +102,7 @@ export function mountStone(header,nav){
   hand.style.transform='translate3d('+(hx-32*v*release)+'px,'+(hy-.14*h*release)+'px,0) rotate('+(-12*release)+'deg)';
   hand.style.visibility=wide&&release<1?'visible':'hidden';
   const opening=moved||drag?.moving?1:ease(prog(.005*h,.13*h));
-  css(hand,'finger',-14*opening+'deg');css(hand,'thumb',11*opening+'deg');
+  flex(opening);
   spring.style.visibility='hidden';
   if((drag||moved)&&wide&&!reduced.matches)look(x+r,y+r,get('#about').getBoundingClientRect(),v);
   if(drag||!panel.hidden)return;
@@ -108,10 +135,10 @@ export function mountStone(header,nav){
     Y=lerp(Y,tipY,fall*fall);angle=-2+6*f;
   }else{
     const leave=prog(catchAt+.21*h,catchAt+.51*h),q=ease(leave);
-    const follow=prog(watch-.34*h,watch+.34*h);
+    const follow=prog(watch-.22*h,watch+.22*h);
     const settle=ease(prog(Math.max(catchAt+.51*h,end-.44*h),end));
     X=lerp(lerp(tipX,right,q),fr.right-fr.width*.04-v*2.3,settle);
-    Y=lerp(lerp(tipY,h*(.34+.31*ease(follow)),q)+.13*h*Math.sin(Math.PI*leave),fr.bottom-v*5.8,settle);
+    Y=lerp(lerp(tipY,h*(.245+.51*ease(follow)),q)+.13*h*Math.sin(Math.PI*leave),fr.bottom-v*5.8,settle);
     angle=4+3*q+2*follow+settle;
   }
   if(wide&&!reduced.matches){
@@ -122,7 +149,7 @@ export function mountStone(header,nav){
     if(t<.295)Y+=push;
     spring.style.visibility=rise>0&&hide<1?'visible':'hidden';
     spring.style.opacity=rise*(1-hide);
-    spring.style.transform='translate3d('+(left-2.5*v)+'px,'+(.5*h+r*.73-.55*v+(1-rise+hide)*5*v)+'px,0)';
+    spring.style.transform='translate3d('+(left-2.5*v)+'px,'+(.5*h+r*.66-.55*v+(1-rise+hide)*5*v)+'px,0)';
     css(spring,'compression',1-push/(4.22*v));
   }
   if(returning){let q=ease(clamp(Math.abs(s-returning[0])/(.22*h),0,1));X=lerp(returning[1]+r,X,q);Y=lerp(returning[2]+r,Y,q);if(q===1)returning=null}

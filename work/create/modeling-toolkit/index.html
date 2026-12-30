@@ -76,7 +76,7 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const project=([x,y,z=0])=>[80+(x-y)*.83,103+(x+y)*.42-z];
 const points=vs=>vs.map(p=>project(p).map(v=>v.toFixed(2)).join(',')).join(' ');
-const seg=(a,b,attr='')=>'<polyline points="'+points([a,b])+'" fill="none" stroke="currentColor" stroke-width="1" '+attr+'/>';
+const seg=(a,b,attr='')=>'<polyline points="'+points([a,b])+'" fill="none" stroke="currentColor" '+(attr.includes('stroke-width')?'':'stroke-width="1" ') +attr+'/>';
 const poly=(vs,attr='')=>'<polygon points="'+points(vs)+'" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round" '+attr+'/>';
 function cursor(v,alpha=1){
  const [x,y]=project(v);return '<g stroke="currentColor" stroke-width=".9" opacity="'+alpha+'"><path d="M'+(x-9)+' '+y+'h18 M'+x+' '+(y-9)+'v18"/><circle cx="'+x+'" cy="'+y+'" r="1.4" fill="currentColor"/></g>';

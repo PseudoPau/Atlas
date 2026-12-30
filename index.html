@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <script>if(new URLSearchParams(location.search).get("cover")==="cobalt")document.documentElement.classList.add("cover-study");</script>
+  <script>(()=>{const c=new URLSearchParams(location.search).get("cover");if(c==="cobalt"||c==="field")document.documentElement.classList.add("cover-study");if(c==="field")document.documentElement.classList.add("cover-field");})();</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f8fc">
   <meta name="description" content="张蔚的 Atlas。关于设计、技术，以及我们如何创造和理解世界。">
@@ -286,6 +286,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
 }
 </style>
 <link rel="stylesheet" href="./design/atlas-next/cover-study.css?v=20261230c">
+<link rel="stylesheet" href="./design/atlas-next/cover-field.css?v=20261230a">
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -347,7 +348,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
       const title=rail.querySelector('.study-place-group');
       const summaryText=()=>summary.textContent=document.documentElement.lang.startsWith('en')?(mq.matches?'More places':'Places'):(mq.matches?'更多场所':'场所索引');
       function arrange(){if(mq.matches){
-        cover.append(rail);title.append(projects);rail.append(threads);summaryText();
+        cover.append(rail);title.append(projects);(document.documentElement.classList.contains("cover-field")?cover:rail).append(threads);summaryText();
       }else{
         index.prepend(projects);index.append(threads);rail.remove();summaryText();
       }}
@@ -380,7 +381,7 @@ body:not(.night){--paper:#fdfdff;--blue:#2846c4}
           </div>
         </aside>
       </div>
-      <div class="workshop-heading"><h3><span class="zh">做过的东西</span><span class="en">Things I’ve Made</span></h3><span>Workshop</span></div>
+      <div class="workshop-heading" id="workshop"><h3><span class="zh">做过的东西</span><span class="en">Things I’ve Made</span></h3><span>Workshop</span></div>
       <div id="work-list"><p data-i18n="work.loading">正在展开作品坐标……</p></div>
     </section>
     <section class="about" id="about" aria-labelledby="about-title">
@@ -465,8 +466,9 @@ select(0)
 </script>
   <script type="module">
     if (location.hash !== '#return-graybox') {
-      import('./design/atlas-next/concept.js?v=cover-study-1230b').catch(error => console.error(error));
+      import('./design/atlas-next/concept.js?v=cover-field-1230a').catch(error => console.error(error));
     }
   </script>
+<script type="module">if(document.documentElement.classList.contains('cover-field'))import('./design/atlas-next/cover-field.js?v=20261230a');</script>
 </body>
 </html>

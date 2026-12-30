@@ -67,6 +67,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   projects.forEach((project,index)=>{
     const scene=scenes[index],scope=negativeScopes[project.id]??{};
     if(!scene)return;
+    scene.dataset.atlasPlace=project.id;
     for(const role of ['soft','solid'])for(const selector of scope[role]??[]){
       for(const node of scene.querySelectorAll(selector))node.dataset.negativeScope=role;
     }
@@ -107,6 +108,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   const camp=campScene?.querySelector('#camping');
   const labelScenes=[...scenes];
   const site=svg.querySelector('#site');
+  site.classList.add('atlas-site-boundary');
   site.setAttribute('fill','var(--map-paper)');
   site.setAttribute('stroke','var(--map-fine)');
   const route=svg.querySelector('#river-route');

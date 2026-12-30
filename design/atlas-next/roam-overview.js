@@ -634,7 +634,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     if(!anchors.size||!m||!host.clientWidth)return;
     previousView=view;labelLayoutDirty=false;
     const rect=host.getBoundingClientRect();
-    const placed=[],candidates=[];
+
     const localBox=element=>{
       const [l,r,t,b]=anchors.get(element);
       const x=m.e-rect.left,y=m.f-rect.top;
@@ -645,50 +645,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       const b=el.getBoundingClientRect();
       return {left:b.left-rect.left-12,right:b.right-rect.left+12,top:b.top-rect.top-12,bottom:b.bottom-rect.top+12};
     }).filter(n=>n.bottom>0&&n.top<rect.height);
-    const cardBounds=active===null?null:positionCard(rect,localBox(labelScenes[active]),obstacles,notes);
-    if(cardBounds)obstacles.push(cardBounds);
-    const indicated=Array.from(indicatedScenes).pop();
-    labelScenes.forEach((scene,i)=>{
-      if(scene!==indicated || (i===active&&cardBounds)){labels[i].hidden=true;leaders[i].setAttribute('d','');return;}
-      const box=localBox(scene);
-      const x=(box.left+box.right)/2,y=box.top;
-      labels[i].hidden=box.right<8||box.left>rect.width-8||box.bottom<55||box.top>rect.height-8;
-      if(labels[i].hidden){leaders[i].setAttribute('d','');return;}
-      const w=labels[i].offsetWidth,h=labels[i].offsetHeight;
-      candidates.push({i,anchorX:x,anchorY:y,w,h,box});
-    });
-    // Reserve the artwork itself, not just neighbouring text. If the viewport
-    // is too crowded, the permanent navigation below remains available.
-    const priority=i=>labelScenes[i].classList.contains('map-hover')?0:1;
-    candidates.sort((a,b)=>priority(a.i)-priority(b.i)||a.i-b.i);
-    candidates.forEach(candidate=>{
-      const {i,w,h,anchorX,anchorY,box}=candidate;
-      const positions=[];
-      // Object edges and nearby open rows provide stable attachment points.
-      const xs=[anchorX,box.left-w/2-4,box.right+w/2+4];
-      const ys=[anchorY-4,box.bottom+h+4];
-      ys.push(anchorY-h-12,box.bottom+2*h+16);
-      for(const rawX of xs)for(const rawY of ys){
-        const x=clamp(Math.round(rawX/8)*8,w/2+12,rect.width-w/2-12);
-        const y=clamp(Math.round(rawY/8)*8,58+h,rect.height-12);
-        const bounds={left:x-w/2-4,right:x+w/2+4,top:y-h-4,bottom:y+4};
-        const slot=xs.indexOf(rawX)*ys.length+ys.indexOf(rawY);
-        if(notes.some(n=>overlaps(bounds,n)))continue;
-        const blocked=[...obstacles,...placed].some(other=>overlaps(bounds,other));
-        if(!blocked||priority(i)===0)positions.push({x,y,bounds,slot,score:Math.hypot(x-anchorX,y-anchorY)+(blocked?150:0)-(priorSlots.get(i)===slot?90:0)});
-      }
-      positions.sort((a,b)=>a.score-b.score);
-      const position=positions[0];
-      labels[i].hidden=!position;
-      if(!position){leaders[i].setAttribute('d','');return;}
-      const {x,y,bounds}=position;
-      priorSlots.set(i,position.slot);placed.push(bounds);
-      labels[i].style.left=`${x}px`;
-      labels[i].style.top=`${y}px`;
-      const endX=clamp(x,box.left,box.right),endY=y>box.bottom?box.bottom:box.top;
-      const startY=y>box.bottom?y-h:y;
-      leaders[i].setAttribute('d',Math.hypot(x-endX,startY-endY)>12?`M${x} ${startY}L${endX} ${endY}`:'');
-    });
+    // The index provides text navigation. On the artwork only the full card opens.
+    if(active!==null) positionCard(rect,localBox(labelScenes[active]),obstacles,notes);
   }
   // Map coordinates stay fixed as the camera moves.
   const atlasGrid=document.createElementNS(NS,'g'),stepSize=60,litCells=new Map();

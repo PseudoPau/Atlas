@@ -206,7 +206,7 @@ html.cover-stone #top .map-interactive:is(.map-hover,.map-active) .map-negative-
 html.cover-stone #top .map-interactive:is(.map-hover,.map-active) .map-negative-dark{fill:var(--paper)!important}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  html.cover-stone #work :is(.recent-primary:hover:not(:has(.recent-case:hover)),.recent-case:hover,.recent-side-list>a:hover){
- background:linear-gradient(var(--blue),var(--blue)) var(--edge,left) / 100% 100% no-repeat!important;
+ background-image:linear-gradient(var(--blue),var(--blue))!important;background-color:transparent!important;background-position:var(--edge,left)!important;background-repeat:no-repeat!important;background-size:100% 100%;
  box-shadow:none!important;animation:ink-arrive .22s cubic-bezier(.2,.75,.25,1)}
  @keyframes ink-arrive{from{background-size:var(--wipe,0% 100%);color:var(--blue)}to{background-size:100% 100%;color:var(--paper)}}
  html.cover-stone #work :is(.recent-project-name,.recent-case-name,.recent-side-list>a strong){transition:translate .28s cubic-bezier(.2,.75,.25,1)}
@@ -216,7 +216,7 @@ html.cover-stone #top .map-interactive:is(.map-hover,.map-active) .map-negative-
 @media(min-width:761px){
  html.cover-stone #work #work-list .plates{background:linear-gradient(90deg,var(--line) 1px,transparent 1px) center/33.333% 100%,linear-gradient(var(--line) 1px,transparent 1px) center/100% 50%;width:100%;aspect-ratio:2.24;position:relative;display:block}
  html.cover-stone #work #work-list .plate{width:var(--w)!important;left:var(--x)!important;top:var(--y)!important;position:absolute}
- html.cover-stone #work #work-list .plate-index{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;width:82%;margin:28px auto 0;border:none;padding:0}
+ html.cover-stone #work #work-list .plate-index{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;width:min(85%,720px);margin:28px auto 0;border:none;padding:0}
  html.cover-stone #work #work-list .plate-key{display:flex;align-items:baseline;min-height:0;gap:6px;padding:2px 0}
  html.cover-stone #work #work-list .plate-key small{display:none}
  html.cover-stone #work #work-list .plate-key b{font:400 14px/1.5 var(--sans)}
@@ -230,4 +230,10 @@ html.cover-stone #top .map-interactive:is(.map-hover,.map-active) .map-negative-
  @keyframes folio-lift{45%{translate:0 -7px}100%{translate:0 0}}
  @keyframes folio-turn{to{rotate:360deg}}
  @keyframes folio-draw{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
+}
+
+@media(min-width:761px){
+ html.cover-stone #work #work-list .plate-index{row-gap:6px}
+ html.cover-stone #work .recent-side-list>a,html.cover-stone #work .recent-side-list>a:last-child,html.cover-stone #work .recent-primary .recent-case{padding-inline:12px}
+ html.cover-stone #work .recent-primary{padding-inline:12px;margin-inline:-12px}
 }

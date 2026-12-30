@@ -1,4 +1,4 @@
-import {createMasterplan} from './roam-overview.js?v=8';
+import {createMasterplan} from './roam-overview.js?v=9';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=manifesto-1230';
 import {whatIfCatArt, startWhatIfCatEyes} from './whatif-cat.js?v=1';

@@ -191,7 +191,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   let preview=false,pinned=null,openTimer,closeTimer,hoverIndex=null;
   let resumeRide=false,restSeconds=0;
   const fieldCover=document.documentElement.classList.contains("cover-field");
-  let fieldIntro=3;
+  let fieldIntro=1;
   let active=null,visible=false,following=!reduced.matches,progress=.13;
   let cube={mode:'river',running:playing};
   let cubePoint=river.getPointAtLength(progress*total),journey=null;
@@ -705,8 +705,8 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     host.classList.toggle('cube-motion-paused',!cube.running);
     if(fieldIntro>0&&visible&&cube.running)fieldIntro=Math.max(0,fieldIntro-dt);
     if(following && pinned===null && fieldIntro<=0 && !preview && hoverIndex===null && !indicatedScenes.size && !drag && !reduced.matches){
-      const w=1390,h=w*1120/1500;
-      target={w,h,x:clamp(target.x,Math.max(0,Math.min(110,cubePoint.x-.73*w)),Math.min(110,Math.max(0,cubePoint.x-.27*w))),
+      const w=1200,h=w*1120/1500;
+      target={w,h,x:clamp(target.x,Math.max(0,Math.min(1500-w,cubePoint.x-.73*w)),Math.min(1500-w,Math.max(0,cubePoint.x-.27*w))),
         y:clamp(target.y,Math.max(0,Math.min(1120-h,cubePoint.y-.73*h)),Math.min(1120-h,Math.max(0,cubePoint.y-.27*h)))};
     }
     const ease=reduced.matches?1:following?(hoverIndex!==null||indicatedScenes.size?0:1-Math.exp(-dt*1.75)):.13;

@@ -1,6 +1,7 @@
 import {createMasterplan} from './roam-overview.js?v=8';
 import {infoPages, renderProjectArtifact, bindProjectView} from '../../project-view.js?v=on-making-20261214';
 import {resolveLocale, translate, localizeProject} from './i18n.js?v=manifesto-1230';
+import {whatIfCatArt, startWhatIfCatEyes} from './whatif-cat.js?v=1';
 
 const $ = (selector) => document.querySelector(selector);
 const element = (tag, text, className) => {
@@ -339,7 +340,7 @@ const series=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
  ink(110,124,series(28,i=>'<path d="M55 63L'+(55+49*Math.cos(i*Math.PI/14))+' '+(63+25*Math.sin(i*Math.PI/14))+'"/>')+'<ellipse cx="55" cy="63" rx="49" ry="25"/>'+part(0,'<path d="M55 5V119M9 37L101 89" stroke-width="2"/>'+dot(55,63,7),'rotate(55deg)')),
  ink(150,94,series(5,i=>part(i,'<path transform="translate('+(5+i*18)+' '+(53-i*8)+')" fill="var(--paper)" d="M0 0V-14L19 -23L66 -4V10L47 19Z M0 -14L47 5L66 -4M47 5V19M6 -11V2M13 -8V5M20 -5V8M27 -2V11M34 1V14M41 4V17"/>','translate('+(i%2?9:-5)+'px,'+(i%2?4:-3)+'px)'))),
  ink(180,180,series(64,i=>'<g transform="rotate('+i*5.625+' 90 90)">'+part(i%8,'<ellipse cx="90" cy="65" rx="'+(20+10*Math.cos(i*.589))+'" ry="57" stroke-width=".85"/>','rotate(24deg)')+'</g>')),
- ink(120,100,'<g stroke-width="2.6"><path fill="var(--paper)" d="M34 76Q20 58 34 44Q44 32 68 43L89 57Q103 62 97 77L81 78L63 71Q53 80 34 76Z"/>'+part(0,'<path d="M34 65C7 70 4 35 18 31Q29 28 25 39" stroke-width="4"/>','rotate(-23deg)')+part(1,'<path fill="var(--paper)" d="M61 48L59 25L72 33Q81 30 89 34L102 26L99 49Q98 61 82 63Q62 61 61 48Z"/><path fill="currentColor" d="M62 31L69 35L63 38Z M92 36L99 31L97 39Z M78 51H84L81 54Z"/><path d="M70 46Q73 49 76 46M86 46Q89 49 92 46M69 52L55 50M69 56L56 59M94 52L108 50M94 56L107 59"/>','translateY(-4px)')+'<path d="M44 54Q61 49 57 66L74 69Q83 72 73 77H49M85 65L103 70Q111 77 100 77H86M20 82H105"/></g>'),
+ [0,0,120,100,whatIfCatArt],
  ink(86,110,series(13,i=>'<g transform="rotate('+(i-6)*10+' 43 93)">'+part(i,'<path fill="var(--paper)" d="M43 93L35 15L48 18Z"/>','rotate('+(i-6)*3+'deg)')+'</g>')+dot(43,93,4)),
  ink(150,70,series(8,i=>part(i,'<g transform="translate('+(10+i*18)+' '+(40+Math.sin(i*.9)*13+(i%2?6:-6))+') rotate(-55)"><ellipse rx="4" ry="6" fill="currentColor"/>'+dot(-5,-6,1.4)+dot(0,-8,1.4)+dot(5,-6,1.4)+'</g>','translate(6px,-5px)'))),
  ink(165,70,series(9,i=>'<path d="M27 35C63 '+(-42+i*12)+' 103 '+(112-i*12)+' 138 35"/>')+part(0,dot(27,35,13),'translate(16px,-10px)')+part(1,'<circle cx="138" cy="35" r="15" fill="var(--paper)" stroke-width="3"/>','translate(-16px,10px)'))
@@ -449,6 +450,7 @@ async function init() {
   buildWorkEntries();
   applyStatic();
   renderWorkList();
+  startWhatIfCatEyes();
   updateTheme();
   updateMotion();
   select(0);

@@ -4,7 +4,8 @@ html.cover-stone .header{
  justify-content:space-between;border:0;background:transparent;box-shadow:none;
 }
 html.cover-stone .header .brand{font-size:20px}
-html.cover-stone.stone-ready .header>.field-nav,html.cover-stone.stone-ready .header>.header-utilities,html.cover-stone.stone-ready #top>.atlas-signature{display:none}
+html.cover-stone #top>.atlas-signature{display:none}
+html.cover-stone.stone-ready .header>.field-nav,html.cover-stone.stone-ready .header>.header-utilities{display:none}
 html.cover-stone .atlas-cover{height:max(620px,calc(100svh - 49px))}
 @media(min-width:1000px) and (min-aspect-ratio:6/5){
  html.cover-stone .atlas-cover{grid-template-rows:clamp(95px,12vh,125px) minmax(0,1fr) 44px;padding-top:8px}

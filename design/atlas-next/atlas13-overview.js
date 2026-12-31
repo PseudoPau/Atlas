@@ -339,10 +339,9 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
   function setActive(index,transient=false) {
     cancelTimers();preview=transient;
     if(!preview)pinned=index;
-    card.classList.toggle('locked',pinned!==null);
     labelScenes.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===pinned)));
     labelLayoutDirty=true;
-    active=index;mark.hidden=index===null;mark.classList.toggle("locked",pinned!==null);
+    active=index;mark.hidden=index===null;
     scenes.forEach((scene,i)=>{scene.classList.toggle('map-active',i===index);if(i===index)scene.classList.remove('map-clicked');});
     labels.slice(0,projects.length).forEach((label,i)=>label.setAttribute('aria-pressed',String(i===index)));
     chips.forEach((chip,i)=>chip.setAttribute('aria-pressed',String(i===index)));
@@ -350,7 +349,7 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
       card.hidden=true;cardLeader.setAttribute('d','');cardAnchor.setAttribute('visibility','hidden');
     }else{
       const stop=stops[index];
-      $('#map-card-number').textContent=preview?'':tr('✓ 已选中','✓ Selected');
+      $('#map-card-number').textContent='';
       $('#map-card-type').textContent=en?stop[0]:stop[1].toUpperCase();
       $('#map-focus-title').textContent=placeName(index);
       $('#map-focus-summary').textContent=stop[en?3:2];
@@ -417,18 +416,20 @@ export async function createMasterplan({projects,works=projects,onVisit=()=>{},o
     view.x=clamp(view.x,-100,1600-view.w);view.y=clamp(view.y,-80,1200-view.h);
     return view;
   }
-  function framePlace(scene){
+  function framePlace(scene,visit=false){
     const b=scene.getBBox();
     // getCTM includes the current viewBox transform. Convert through the root.
     const localToRoot=svg.getCTM().inverse().multiply(scene.getCTM());
     const point=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(localToRoot);
-    const w=clamp(Math.max(b.width*Math.hypot(localToRoot.a,localToRoot.b)*3.1,b.height*Math.hypot(localToRoot.c,localToRoot.d)*4.1),520,920),h=w*1120/1500;
+    const fit=clamp(Math.max(b.width*Math.hypot(localToRoot.a,localToRoot.b)*3.1,b.height*Math.hypot(localToRoot.c,localToRoot.d)*4.1),520,920);
+    // A visit is a modest closer framing; do not zoom out if already close.
+    const w=visit?Math.min(current.w,Math.max(fit,600,current.w*.82)):fit,h=w*1120/1500;
     target=limit({x:point.x-w/2,y:point.y-h/2,w,h});
   }
   function focus(index) {
     if(active===index&&!preview){clearSelection();$('#map-hint').textContent=t('map.free');return;}
     stopRide(true);setActive(index);if(projects[index].id!=='stage')onSelect(index);clickMark(scenes[index]);
-    const scene=scenes[index];
+    const scene=scenes[index];framePlace(scene,true);
     approachScene(scene);
     $('#map-hint').textContent=t('map.focus',{title:placeName(index)});
     invalidate();

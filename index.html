@@ -643,6 +643,20 @@ body:not(.night) #work .career-case-button[aria-pressed=false]{color:#626b7c}
  #work .career-detail-figure{grid-template-columns:1fr}
  #work .career-detail-figure svg{height:clamp(168px,48vw,248px)}
 }
+</style><style>
+#work #career-create:not([hidden]){display:grid;grid-template-columns:32% 64%;gap:4%;align-items:center}
+#career-create h3{font:500 clamp(36px,3.6vw,62px)/1.1 var(--sans);letter-spacing:-.045em;margin:0}
+#career-create small{display:block;margin:12px 0 26px;color:var(--muted);font:14px/1.5 var(--sans)}
+#career-create p{font:16px/1.75 var(--sans);margin:0 0 14px}
+.crows{margin-top:34px;border-bottom:1px solid var(--line)}
+.crow{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding:18px 0;font:17px/1.45 var(--sans);text-decoration:none;color:inherit}
+.crow em{margin-left:auto;font-style:normal}.crow b{font:13px monospace}.crow img,.cvisual [hidden]{display:none}
+.crow[data-on=true]{color:var(--blue);border-color:currentColor}
+.cvisual a{position:relative;display:block;overflow:hidden}.cvisual img{width:100%;aspect-ratio:1.67;object-fit:cover;display:block;transition:transform .45s}
+.cvisual a>span{position:absolute;right:16px;bottom:16px;border-radius:32px;background:#111;color:white;font:14px/1.4 var(--sans);padding:10px 18px}
+.cvisual a:hover>span{background:#183dbb}
+@media(prefers-reduced-motion:no-preference){.cvisual a:hover img{transform:scale(1.025)}}
+@media(max-width:760px){#work #career-create:not([hidden]){display:block}.cvisual,.crow b{display:none}.crow img{display:block;width:35%;flex:none}.crow{font-size:15px;gap:12px}.crow[data-on=true]{color:inherit;border-color:var(--line)}#career-create p{font-size:15px}.crows{margin-top:22px}}
 </style></head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">跳到作品</a>
@@ -724,48 +738,7 @@ body:not(.night) #work .career-case-button[aria-pressed=false]{color:#626b7c}
           <a class="career-entry" id="career-research-tab" href="#career-research" role="tab" aria-controls="career-research" aria-selected="false" tabindex="-1"><span class="career-entry-num">04</span><span class="career-entry-label"><span class="zh">研究与创作</span><span class="en">Research & creation</span></span><span class="career-entry-short" aria-hidden="true"><span class="zh">研究创作</span><span class="en">Research</span></span><span class="career-entry-evidence">Graybox · Workshop · Journal</span><span class="career-entry-arrow" aria-hidden="true">↓</span></a>
       </nav>
       <div class="career-panels">
-<section class="career-panel" id="career-create" role="tabpanel" aria-labelledby="career-create-tab">
-          <div class="career-index">
-            <h3><a class="create-route" href="./work/create/"><span class="zh">Create</span><span class="en">Create</span></a></h3>
-            <p class="career-index-meta"><span class="zh">D5 · 产品经理 · 2026.03–11</span><span class="en">D5 · Product Manager · Mar–Nov 2026</span></p>
-            <p class="career-index-desc"><span class="zh">三维建模工具 · 0 到 1</span><span class="en">3D modeling tool · 0 to 1</span></p>
-            <div class="career-case-list" aria-label="Cases / 案例索引">
-              <button type="button" class="career-case-button" data-case="0" aria-controls="career-create-case-0" aria-pressed="true"><span class="career-case-num">01</span><span><span class="zh">工具体系与交互</span><span class="en">Toolkit & interaction</span></span><i aria-hidden="true">→</i></button>
-              <button type="button" class="career-case-button" data-case="1" aria-controls="career-create-case-1" aria-pressed="false"><span class="career-case-num">02</span><span><span class="zh">任务验收</span><span class="en">Task evaluation</span></span><i aria-hidden="true">→</i></button>
-              <button type="button" class="career-case-button" data-case="2" aria-controls="career-create-case-2" aria-pressed="false"><span class="career-case-num">03</span><span><span class="zh">AI 产品方向</span><span class="en">AI product direction</span></span><i aria-hidden="true">→</i></button>
-            </div>
-            <a class="career-all create-route" href="./work/create/"><span class="zh">全部 Create 案例</span><span class="en">All Create cases</span> ↗</a>
-          </div>
-          <div class="career-details" aria-live="polite">
-            <article class="career-detail" id="career-create-case-0">
-              <h4><span class="zh">工具体系与交互</span><span class="en">Toolkit & interaction</span></h4>
-              <p class="career-detail-copy"><span class="zh">自由空间移动需要三轴推导；绘制平面几何时，垂直捕捉反而会干扰操作。</span><span class="en">Free-space movement needs inference along three axes, while vertical snapping can interfere with planar drawing.</span></p>
-              <figure class="career-detail-figure">
-                <svg viewBox="0 0 365 180" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M20 89 108 45 196 89 108 133Z M42 78 130 122 M65 67 153 111 M86 56 174 100 M42 100 130 56 M65 111 153 67 M86 122 174 78" stroke-width="1"/><path d="M63 112 151 68m-12 1 12-1-6 10" stroke-width="1.6"/><path d="M246 66 295 41 344 66 295 91Z M246 66v51l49 25 49-25V66 M295 91v51 M246 117 295 92 344 117 M295 41v51" stroke-width="1.5"/><path d="M295 92V17m-5 9 5-9 5 9" stroke="#ff6236" stroke-width="2"/></g><circle cx="108" cy="89" r="4" fill="#ff6236"/></svg>
-                <figcaption><strong><span class="zh">共享推导能力</span><span class="en">Shared inference</span></strong><span><span class="zh">平面绘制：平面优先；自由空间移动：三轴候选。</span><span class="en">Drawing: plane first. Free-space movement: three-axis candidates.</span></span></figcaption>
-              </figure>
-              <div class="career-detail-action"><a class="create-route" href="./work/create/modeling-toolkit/"><span class="zh">阅读案例</span><span class="en">Read case</span> ↗</a></div>
-            </article>
-            <article class="career-detail" id="career-create-case-1" hidden>
-              <h4><span class="zh">任务验收</span><span class="en">Task evaluation</span></h4>
-              <p class="career-detail-copy"><span class="zh">从单个工具走察转向完整建模路径，定位在连续编辑中阻断用户任务的基础问题。</span><span class="en">Shifted walkthroughs from individual tools to entire modeling tasks to locate the underlying blockers that interrupt editing.</span></p>
-              <figure class="career-detail-figure">
-                <svg viewBox="0 0 365 180" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M55 88h250m-10-6 10 6-10 6"/><rect x="28" y="68" width="55" height="40"/><rect x="110" y="68" width="55" height="40"/><rect x="191" y="68" width="55" height="40"/><rect x="273" y="68" width="55" height="40"/><path d="M137 108v28h82v-28" stroke-dasharray="4 4"/><circle cx="219" cy="136" r="5" stroke="#ff6236"/></g></svg>
-                <figcaption><strong><span class="zh">Golden Path</span><span class="en">Golden Path</span></strong><span><span class="zh">对象访问 → 几何关系 → 操作 → 后续编辑。</span><span class="en">Object access → geometric relations → operation → further editing.</span></span></figcaption>
-              </figure>
-              <div class="career-detail-action"><a class="create-route" href="./work/create/modeling-toolkit/"><span class="zh">阅读案例</span><span class="en">Read case</span> ↗</a></div>
-            </article>
-            <article class="career-detail" id="career-create-case-2" hidden>
-              <h4><span class="zh">AI 产品方向</span><span class="en">AI product direction</span></h4>
-              <p class="career-detail-copy"><span class="zh">参与 AI 建模能力评估和产品方向讨论，关注生成对象能否继续进入人的编辑流程。</span><span class="en">Contributed to AI modeling evaluation and product direction, focusing on whether generated objects could remain editable in the human workflow.</span></p>
-              <figure class="career-detail-figure">
-                <svg viewBox="0 0 365 180" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="22" y="65" width="77" height="55"/><rect x="145" y="65" width="77" height="55"/><rect x="268" y="65" width="77" height="55"/><path d="M100 92h44m-8-5 8 5-8 5 M223 92h44m-8-5 8 5-8 5 M306 65V34H60v31" stroke-dasharray="5 3"/><path d="m163 93 13 12 28-27" stroke="#ff6236" stroke-width="2"/></g></svg>
-                <figcaption><strong><span class="zh">生成与编辑</span><span class="en">Generation & editing</span></strong><span><span class="zh">生成结果、领域约束与可继续编辑的设计状态。</span><span class="en">Generated results, domain constraints and editable design state.</span></span></figcaption>
-              </figure>
-              <div class="career-detail-action"><a class="create-route" href="./work/create/modeling-toolkit/"><span class="zh">阅读复盘</span><span class="en">Read retrospective</span> ↗</a></div>
-            </article>
-          </div>
-        </section>
+<section class="career-panel" id="career-create" role="tabpanel" aria-labelledby="career-create-tab"><div><h3>D5 Create</h3><small><span class="zh">产品经理</span><span class="en">Product Manager</span>　/　2026.03–11</small><p><span class="zh">一款面向空间设计的三维建模软件，将自由建模、程序化生成与 AI 生成结合在同一工作环境中。</span><span class="en">A 3D design tool combining freeform modeling, procedural generation and AI.</span></p><p><span class="zh">我负责建模工具与交互体系，参与 AI 建模能力评测及产品方向探索。</span><span class="en">I defined the modeling tools and interactions, evaluated AI modeling capabilities and explored product directions.</span></p><div class="crows"><a href="./work/create/modeling-toolkit/" class="create-route crow" data-on="true"><img src="./work/create/pavilion.webp" alt="建筑屋顶轴向移动"><b>01</b><span><span class="zh">三维建模工具体系的产品定义</span><span class="en">Defining the 3D modeling toolkit</span></span><em>↗</em></a><a href="./work/create/ai/" class="create-route crow" data-on="false"><img src="./work/create/stair.webp" alt="旋转楼梯与分解的踏步"><b>02</b><span><span class="zh">Create 与 AI</span><span class="en">Create and AI · 中文</span></span><em>↗</em></a></div></div><div class="cvisual"><a class="create-route" href="./work/create/modeling-toolkit/" ><img src="./work/create/pavilion.webp" alt="建筑屋顶轴向移动"><span><span class="zh">阅读复盘</span><span class="en">Read case</span> ↗</span></a><a class="create-route" href="./work/create/ai/" hidden><img src="./work/create/stair.webp" alt="旋转楼梯与分解的踏步"><span><span class="zh">阅读复盘</span><span class="en">Read case</span> ↗</span></a></div></section>
 <section class="career-panel" id="career-ai" role="tabpanel" aria-labelledby="career-ai-tab">
           <div class="career-index">
             <h3><span class="zh">Product Lab</span><span class="en">Product Lab</span></h3>
@@ -874,7 +847,7 @@ body:not(.night) #work .career-case-button[aria-pressed=false]{color:#626b7c}
       (()=>{
         const root=document.querySelector('#work'), tabs=[...root.querySelectorAll('.career-entry')], panels=[...root.querySelectorAll('.career-panel')];
         const byId=id=>Math.max(0,panels.findIndex(p=>p.id===id));
-        let tabHoverTimer=0;
+        const rows=root.querySelectorAll('.crow'),covers=root.querySelectorAll('.cvisual a');rows.forEach((r,i)=>{const select=()=>rows.forEach((q,j)=>{q.dataset.on=String(i===j);covers[j].hidden=i!==j});r.onfocus=select;r.onpointerenter=e=>{if(e.pointerType==='mouse')select()}});let tabHoverTimer=0;
         function pickTab(i,changeHash=false){
           clearTimeout(tabHoverTimer);
           tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});

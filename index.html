@@ -874,11 +874,19 @@ body:not(.night) #work .career-case-button[aria-pressed=false]{color:#626b7c}
       (()=>{
         const root=document.querySelector('#work'), tabs=[...root.querySelectorAll('.career-entry')], panels=[...root.querySelectorAll('.career-panel')];
         const byId=id=>Math.max(0,panels.findIndex(p=>p.id===id));
+        let tabHoverTimer=0;
         function pickTab(i,changeHash=false){
+          clearTimeout(tabHoverTimer);
           tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});
           if(changeHash)history.replaceState(history.state,'','#'+panels[i].id);
         }
         tabs.forEach((tab,i)=>{
+          tab.addEventListener('pointerenter',e=>{
+            if(e.pointerType!=='mouse'||!matchMedia('(any-hover:hover) and (any-pointer:fine)').matches)return;
+            clearTimeout(tabHoverTimer);
+            if(tab.getAttribute('aria-selected')!=='true')tabHoverTimer=setTimeout(()=>pickTab(i,true),90);
+          });
+          tab.addEventListener('pointerleave',()=>clearTimeout(tabHoverTimer));
           tab.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();pickTab(i,true)});
           tab.addEventListener('keydown',e=>{let j;if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else if(e.key===' '){e.preventDefault();pickTab(i,true);return}else return;e.preventDefault();pickTab(j,true);tabs[j].focus()});
         });

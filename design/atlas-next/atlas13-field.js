@@ -107,6 +107,7 @@ function mountInspector(cross,pointer){
 .atlas-inspector-tip small{display:block;color:var(--muted);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
 .atlas-inspector-tip code{display:block;font:10px/1.5 var(--mono);white-space:pre-line;color:var(--muted);margin-top:6px;padding-top:5px;border-top:1px solid var(--line)}
 .atlas-crosshair.inspecting .axis-x,.atlas-crosshair.inspecting .axis-y{opacity:.32}
+#work :is(.plate,.plate-key)[data-inspector-open] small,#work .plate[data-inspector-open] .etch-hint{visibility:hidden!important}
 @media(pointer:coarse),(hover:none){.atlas-inspector{display:none!important}}
 `;
  document.head.append(style);
@@ -147,7 +148,7 @@ function mountInspector(cross,pointer){
    return {title:localized('近期项目','Recent projects'),info:localized('按职业经验与作品分类浏览','Explore by experience and project type'),kind:'H2'};
  }
  function clear(){
-   clearTimeout(timer);target=null;settled=false;locked={x:null,y:null};layer.hidden=true;tip.hidden=true;cross.classList.remove('inspecting');guide.removeAttribute('d');ref.removeAttribute('d');point.setAttribute('visibility','hidden');
+   clearTimeout(timer);target?.removeAttribute('data-inspector-open');target=null;settled=false;locked={x:null,y:null};layer.hidden=true;tip.hidden=true;cross.classList.remove('inspecting');guide.removeAttribute('d');ref.removeAttribute('d');point.setAttribute('visibility','hidden');
  }
  const queue=()=>{if(!frame)frame=requestAnimationFrame(render)};
  function render(){
@@ -159,7 +160,7 @@ function mountInspector(cross,pointer){
    if(!zone){clear();return}
    const found=hit.closest(all);
    if(target!==found){
-     target=found;settled=false;clearTimeout(timer);locked={x:null,y:null};
+     target?.removeAttribute('data-inspector-open');target=found;settled=false;clearTimeout(timer);locked={x:null,y:null};
      if(target)timer=setTimeout(()=>{settled=true;queue()},300);
    }
    layer.hidden=false;cross.classList.add('inspecting');
@@ -196,6 +197,7 @@ function mountInspector(cross,pointer){
    const label=(settled||shift)?semantic(target):null;
    const show=!!label;
    tip.hidden=!show;
+   if(target?.matches('.plate,.plate-key'))target.setAttribute('data-inspector-open','');
    if(show){
      title.textContent=label.title;info.textContent=label.info;
      measure.hidden=!shift;

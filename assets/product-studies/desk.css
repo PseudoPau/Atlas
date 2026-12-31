@@ -1,0 +1,15 @@
+.desk{box-sizing:border-box;display:block;position:relative;isolation:isolate;border-radius:12px;overflow:hidden;margin:0;padding:5% 6% 7%;background:radial-gradient(ellipse 95% 62% at 18% 0%,#e8edff 5%,#c6d4fc 70%,transparent 72%),linear-gradient(145deg,#91aff3,#dee5ff 40%,#97b0f4 62%,#597bd9 70%,#d5e2ff 82%,#859fe7);text-decoration:none}
+.desk:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 110% 65% at 90% 120%,#a6bdf9 63%,#f3f6ff 66%,transparent 71%);filter:blur(6px)}
+.desk .win{display:block;overflow:hidden;border-radius:9px;box-shadow:0 12px 28px #132b7438,0 2px 5px #142a5c26,0 0 0 1px #192d5614;background:white}
+.win:before{display:block;content:"";height:clamp(12px,1.55vw,24px);background:radial-gradient(circle at 12px 50%,#fc7164 3px,transparent 3.6px),radial-gradient(circle at 23px 50%,#f6bf49 3px,transparent 3.6px),radial-gradient(circle at 34px 50%,#51bc62 3px,transparent 3.6px),linear-gradient(#fafafa,#e3e5eb)}
+.desk .win img{width:100%;height:auto;display:block;margin:0;object-fit:contain;aspect-ratio:auto}
+.desk .cta{position:absolute;right:1.6%;bottom:1.5%;font:13px/1.4 var(--sans);background:#15171c;color:white;border-radius:40px;padding:7px 14px}
+.desk:hover .cta{background:#1c42c5}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){a.desk .win{transition:transform .25s}a.desk:hover .win{transform:translateY(-4px)}}
+#work .cvisual .desk{display:block}#work .cvisual .desk[hidden]{display:none}#work .cvisual .desk img{transform:none}
+#work .career-detail .desk{margin-top:18px;max-width:820px}
+#work .career-detail .study-note{font:13px/1.6 var(--sans);color:var(--muted);margin:10px 0}
+.study-cover{max-width:1000px;margin:0 auto 56px}.study-cover figcaption{font:13px/1.6 var(--sans);margin-top:10px;color:var(--muted)}
+.overview-cases .desk{margin:18px 0 36px}
+@media(max-width:760px){.desk{padding:5% 4% 10%}.desk .cta{font-size:11px;padding:5px 11px}.desk .win{border-radius:5px}.study-cover{margin-bottom:30px}}
+@media(max-width:760px){#work .crow img{border:4px solid #c1d0fb;border-radius:6px;box-sizing:border-box}.desk .win:before{background-size:auto}}

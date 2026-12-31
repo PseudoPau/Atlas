@@ -9,7 +9,7 @@ if(root.classList.contains('cover-field')){
   ['about','复杂性宣言','Manifesto'],['journal','最近在想','Journal']
  ].map(([id,zh,en])=>`<a href="#${id}"><span class="field-zh">${zh}</span><span class="field-en">${en}</span></a>`).join('');
  header.insertBefore(nav,header.querySelector('.header-utilities'));
- if(root.classList.contains('cover-stone'))import('./atlas13-hand.js?v=13').then(({mountStone})=>mountStone(header,nav));
+ if(root.classList.contains('cover-stone'))import('./atlas13-hand.js?v=14').then(({mountStone})=>mountStone(header,nav));
  const anchors=[...nav.querySelectorAll('a')],sections=anchors.map(a=>document.querySelector(a.hash));
  let scrolled=false;
  const mark=()=>{scrolled=false;let current=-1;const y=(root.classList.contains('cover-stone')?0:header.getBoundingClientRect().bottom)+Math.min(innerHeight*.24,180);
@@ -48,9 +48,9 @@ if(root.classList.contains('cover-field')){
 }
 
 const primary=document.querySelector('.recent-primary');
-const caseLink=primary.querySelector('.recent-case');
+const caseLink=primary?.querySelector('.recent-case');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-for(const a of [primary,caseLink,...document.querySelectorAll('.recent-side-list>a')]){
+for(const a of [primary,caseLink,...document.querySelectorAll('.recent-side-list>a,.career-case-button,.career-entry')].filter(Boolean)){
  let last='';
  a.addEventListener('pointerenter',e=>{
   if(e.pointerType==='touch'||motion.matches)return;

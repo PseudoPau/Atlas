@@ -128,7 +128,7 @@ export function mountStone(header,nav){
   else if(s<launch){
     X=lerp(hx,left,release);Y=lerp(hy,.5*h,release)+.09*h*Math.sin(Math.PI*release);angle=-2*release;
   }else if(s<catchAt){
-    const seam=(rect(get('.recent-projects')||work).bottom+pr.top)/2;
+    const seam=(rect(get('.career-panels')||get('.recent-projects')||work).bottom+pr.top)/2;
     const f=ease(clamp((t-.28)/.52,0,1)),fall=clamp((t-.79)/.21,0,1);
     X=lerp(left,tipX,f);
     Y=lerp(.5*h,seam,ease(clamp((t-.25)/.16,0,1)))-Math.sin(f*Math.PI)*Math.min(2*v,28);

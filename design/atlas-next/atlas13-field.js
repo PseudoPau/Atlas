@@ -45,6 +45,9 @@ if(root.classList.contains('cover-field')){
   if(!frame)frame=requestAnimationFrame(draw)
  },{passive:true});
  document.documentElement.addEventListener('pointerleave',hide);addEventListener('blur',hide);pointer.addEventListener('change',hide);
+ // Lightweight semantic and geometric inspector, confined to Work and Workshop.
+ mountInspector(cross,pointer);
+
 }
 
 const primary=document.querySelector('.recent-primary');
@@ -87,3 +90,139 @@ const queueRail=()=>{if(!queued){queued=true;requestAnimationFrame(refreshRail)}
 pen.onclick=()=>{if(live>=0){document.getElementById(toolspec[live][0]).classList.toggle('tool-on');refreshRail()}};
 addEventListener('pointermove',e=>{px=Math.round(e.clientX);py=Math.round(e.clientY);queueRail()},{passive:true});
 addEventListener('scroll',queueRail,{passive:true});addEventListener('resize',queueRail);refreshRail();
+
+function mountInspector(cross,pointer){
+ const work=document.getElementById('work');
+ if(!work)return;
+ const style=document.createElement('style');
+ style.textContent=`
+.atlas-inspector{position:fixed;inset:0;z-index:10001;pointer-events:none;color:var(--blue);overflow:hidden}
+.atlas-inspector[hidden],.atlas-inspector-tip[hidden],.atlas-inspector-tip code[hidden]{display:none!important}
+.atlas-inspector svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.atlas-inspector .inference{stroke:currentColor;stroke-width:1;stroke-dasharray:3 4;opacity:.52;fill:none}
+.atlas-inspector .reference{stroke:currentColor;stroke-width:1;fill:none;opacity:.9}
+.atlas-inspector .intersection{fill:var(--hot);stroke:var(--paper);stroke-width:1}
+.atlas-inspector-tip{position:absolute;left:0;top:0;max-width:min(235px,calc(100vw - 24px));padding:7px 9px 8px 10px;white-space:normal;font:12px/1.45 var(--sans);background:var(--paper);color:var(--blue);border-left:2px solid var(--blue);box-shadow:0 2px 12px color-mix(in srgb,var(--blue) 9%,transparent)}
+.atlas-inspector-tip b{display:block;font-weight:550;letter-spacing:.005em}
+.atlas-inspector-tip small{display:block;color:var(--muted);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+.atlas-inspector-tip code{display:block;font:10px/1.5 var(--mono);white-space:pre-line;color:var(--muted);margin-top:6px;padding-top:5px;border-top:1px solid var(--line)}
+.atlas-crosshair.inspecting .axis-x,.atlas-crosshair.inspecting .axis-y{opacity:.32}
+@media(pointer:coarse),(hover:none){.atlas-inspector{display:none!important}}
+`;
+ document.head.append(style);
+ const layer=document.createElement('div');
+ layer.className='atlas-inspector';layer.setAttribute('aria-hidden','true');layer.hidden=true;
+ layer.innerHTML='<svg aria-hidden="true"><path class="inference"/><path class="reference"/><circle class="intersection" r="3" visibility="hidden"/></svg><div class="atlas-inspector-tip" hidden><b></b><small></small><code hidden></code></div>';
+ document.body.append(layer);
+ const guide=layer.querySelector('.inference'),ref=layer.querySelector('.reference'),point=layer.querySelector('.intersection'),tip=layer.querySelector('.atlas-inspector-tip');
+ const title=tip.querySelector('b'),info=tip.querySelector('small'),measure=tip.querySelector('code');
+ let px=-1,py=-1,lastX=-1,lastY=-1,target=null,frame=0,timer=0,settled=false,shift=false,locked={x:null,y:null};
+ const all=' .career-entry,.career-case-button,.career-detail-figure,.career-detail h4,.career-detail-action a,.career-all,.career-index h3,.career-intro a,.section-heading h2,.workshop-heading,.plate,.plate-key ';
+ const isEn=()=>document.documentElement.lang.startsWith('en'), localized=(zh,en)=>isEn()?en:zh;
+ const visibleText=el=>el?.innerText?.replace(/\s+/g,' ').trim()||'';
+ const elementName=(el,selector)=>visibleText(el?.querySelector(selector));
+ const rect=el=>el?.getBoundingClientRect();
+ function semantic(el){
+   if(!el)return null;
+   if(el.matches('.plate,.plate-key')){
+     const name=elementName(el,'b'),desc=elementName(el,'small'),num=elementName(el,'i');
+     return {title:name||localized('作品','Work'),info:desc+' · '+localized('作品 '+num+' / 11','Work '+num+' / 11'),kind:'Workshop'};
+   }
+   if(el.matches('.career-entry')){
+     const panel=document.getElementById(el.getAttribute('aria-controls'));
+     const count=panel?.querySelectorAll('.career-case-button').length||0;
+     const label=elementName(el,' .career-entry-label .'+(isEn()?'en':'zh'));
+     const names=el.querySelector('.career-entry-evidence')?.textContent?.trim()||'';
+     return {title:label,info:names+' · '+count+localized(' 项内容',' items'),kind:'Tab'};
+   }
+   if(el.matches('.career-case-button')){
+     const section=el.closest('.career-panel'),detail=document.getElementById(el.getAttribute('aria-controls'));
+     return {title:elementName(section,'.career-index h3')+' / '+visibleText(detail?.querySelector('h4')).trim() || visibleText(el),info:detail?.querySelector('.career-detail-figure figcaption strong .'+(isEn()?'en':'zh'))?.textContent?.trim()||localized('切换专题预览','Preview topic'),kind:'Topic'};
+   }
+   if(el.matches('.career-detail-figure'))return {title:elementName(el,'figcaption strong'),info:elementName(el,'figcaption>span'),kind:'Diagram'};
+   if(el.matches('.career-detail h4'))return {title:visibleText(el),info:localized('案例专题 · 查看下方图示','Case topic · See diagram'),kind:'H4'};
+   if(el.matches('.career-index h3'))return {title:visibleText(el),info:elementName(el.closest('.career-index'),'.career-index-meta'),kind:'H3'};
+   if(el.matches('.career-detail-action a,.career-all,.career-intro a'))return {title:visibleText(el),info:localized('打开详细内容','Open details'),kind:'Link'};
+   if(el.matches('.workshop-heading'))return {title:'Workshop',info:localized('11 件作品 · 点击图示探索','11 works · Select a diagram'),kind:'H3'};
+   return {title:localized('近期项目','Recent projects'),info:localized('按职业经验与作品分类浏览','Explore by experience and project type'),kind:'H2'};
+ }
+ function clear(){
+   clearTimeout(timer);target=null;settled=false;locked={x:null,y:null};layer.hidden=true;tip.hidden=true;cross.classList.remove('inspecting');guide.removeAttribute('d');ref.removeAttribute('d');point.setAttribute('visibility','hidden');
+ }
+ const queue=()=>{if(!frame)frame=requestAnimationFrame(render)};
+ function render(){
+   frame=0;
+   if(!pointer.matches||px<0||py<0||document.querySelector('dialog[open]')){clear();return}
+   const hit=document.elementFromPoint(px,py);
+   if(!hit||!work.contains(hit)){clear();return}
+   const zone=hit.closest('#work-list,#workshop')||hit.closest('.career-panels,.career-entries,.career-intro,.section-heading');
+   if(!zone){clear();return}
+   const found=hit.closest(all);
+   if(target!==found){
+     target=found;settled=false;clearTimeout(timer);locked={x:null,y:null};
+     if(target)timer=setTimeout(()=>{settled=true;queue()},300);
+   }
+   layer.hidden=false;cross.classList.add('inspecting');
+   const zr=rect(zone),wr=rect(work),r=rect(target);
+   const near=(v,a,b,t=10)=>v>=a-t&&v<=b+t;
+   const options={x:[],y:[]};
+   function addRect(r,priority,kind,includeCenter){
+     if(!r||!r.width||!r.height)return;
+     if(near(py,r.top,r.bottom,16)){options.x.push({v:r.left,p:priority,kind},{v:r.right,p:priority,kind});if(includeCenter)options.x.push({v:r.left+r.width/2,p:priority+.5,kind:'center'})}
+     if(near(px,r.left,r.right,16)){options.y.push({v:r.top,p:priority,kind},{v:r.bottom,p:priority,kind});if(includeCenter)options.y.push({v:r.top+r.height/2,p:priority+.5,kind:'center'})}
+   }
+   addRect(r,0,'edge',true);addRect(zr,2,'section',false);addRect(wr,3,'margin',false);
+   // In Workshop, use the actual repeated cross-grid centers when the grid is visible.
+   const board=hit.closest('.plates');
+   if(board&&root.classList.contains('cover-stone')&&!document.querySelector('#workshop.tool-on')&&innerWidth>760){
+     const br=rect(board);
+     if(near(px,br.left,br.right)&&near(py,br.top,br.bottom)){
+       for(let j=0;j<10;j++)options.x.push({v:br.left+br.width*(j+.5)/10,p:1.5,kind:'grid'});
+       for(let j=0;j<5;j++)options.y.push({v:br.top+br.height*(j+.5)/5,p:1.5,kind:'grid'});
+     }
+   }
+   function best(axis,value){
+     const keep=locked[axis],candidates=options[axis];
+     if(keep&&Math.abs(keep.v-value)<=12&&candidates.some(c=>Math.abs(c.v-keep.v)<1&&c.kind===keep.kind))return keep;
+     return candidates.filter(c=>Math.abs(c.v-value)<=7).sort((a,b)=>(Math.abs(a.v-value)+a.p*1.5)-(Math.abs(b.v-value)+b.p*1.5))[0]||null;
+   }
+   locked.x=best('x',px);locked.y=best('y',py);
+   const sx=locked.x?.v??px,sy=locked.y?.v??py;
+   let path='',marker='';
+   if(locked.x){path+='M'+sx+' '+Math.max(0,sy-72)+'V'+Math.min(innerHeight,sy+72)+' ';marker+='M'+(sx-4)+' '+sy+'h8 '}
+   if(locked.y){path+='M'+Math.max(0,sx-72)+' '+sy+'H'+Math.min(innerWidth,sx+72)+' ';marker+='M'+sx+' '+(sy-4)+'v8 '}
+   guide.setAttribute('d',path);ref.setAttribute('d',marker);
+   point.setAttribute('visibility',locked.x&&locked.y?'visible':'hidden');point.setAttribute('cx',sx);point.setAttribute('cy',sy);
+   const label=(settled||shift)?semantic(target):null;
+   const show=!!label;
+   tip.hidden=!show;
+   if(show){
+     title.textContent=label.title;info.textContent=label.info;
+     measure.hidden=!shift;
+     if(shift&&r){
+       const num=n=>Math.round(n);
+       const origin=board?rect(board):zr;
+       const scope=board?'Workshop':localized('当前板块','Section');
+       measure.textContent=label.kind+' · '+scope+'\nX '+num(r.left-origin.left)+'  Y '+num(r.top-origin.top)+'\n'+num(r.width)+' × '+num(r.height)+' px';
+     }
+     const tw=tip.offsetWidth,th=tip.offsetHeight;
+     const left=px+18+tw>innerWidth-10?Math.max(10,px-tw-18):px+18;
+     const top=py+18+th>innerHeight-10?Math.max(10,py-th-18):py+18;
+     tip.style.transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px)';
+   }
+ }
+ document.addEventListener('pointermove',e=>{
+   if(!pointer.matches||e.pointerType!=='mouse'){clear();return}
+   px=e.clientX;py=e.clientY;shift=e.shiftKey;
+   if(Math.hypot(px-lastX,py-lastY)>8){settled=false;clearTimeout(timer);if(target)timer=setTimeout(()=>{settled=true;queue()},300);lastX=px;lastY=py}
+   queue();
+ },{passive:true});
+ document.addEventListener('pointerdown',()=>{settled=false;clearTimeout(timer);tip.hidden=true},{passive:true});
+ document.documentElement.addEventListener('pointerleave',()=>{px=-1;py=-1;clear()});
+ window.addEventListener('blur',()=>{shift=false;px=-1;py=-1;clear()});
+ window.addEventListener('scroll',()=>{settled=false;clearTimeout(timer);tip.hidden=true;queue()},{passive:true});
+ window.addEventListener('resize',queue,{passive:true});
+ window.addEventListener('keydown',e=>{if(e.key==='Shift'&&px>=0){shift=true;queue()}});
+ window.addEventListener('keyup',e=>{if(e.key==='Shift'){shift=false;queue()}});
+ pointer.addEventListener('change',()=>{if(!pointer.matches)clear()});
+}

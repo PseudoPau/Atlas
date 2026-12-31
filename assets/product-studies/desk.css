@@ -13,3 +13,4 @@
 .overview-cases .desk{margin:18px 0 36px}
 @media(max-width:760px){.desk{padding:5% 4% 10%}.desk .cta{font-size:11px;padding:5px 11px}.desk .win{border-radius:5px}.study-cover{margin-bottom:30px}}
 @media(max-width:760px){#work .crow img{border:4px solid #c1d0fb;border-radius:6px;box-sizing:border-box}.desk .win:before{background-size:auto}}
+.desk .win.dual{background:transparent;box-shadow:none;overflow:visible}.desk .win.dual:before{display:none}#work .career-detail .desk:has(.dual){padding:2% 3% 7%}
